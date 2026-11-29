@@ -2,11 +2,13 @@
     display: inline-flex;
     box-shadow: none;
     box-sizing: content-box;
+    width: var(--tx-component-width);
 }
 
 .tx-text {
+    width: 100%;
     box-shadow: none;
-    box-sizing: content-box;
+    box-sizing: border-box;
     color: var(--tx-edit-fg-color);
     background-color: var(--tx-edit-bg-color);
 
