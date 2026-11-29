@@ -1,6 +1,6 @@
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { OptionModelBase } from "../appkit/OptionModelBase"
-import { button, svg, path, div, li } from "../util/lsx"
+import { div, li } from "../util/lsx"
 import { placePopupVertical } from "../menu/PopupMenu"
 import { specialStyle } from "../style/tx-special"
 import txComboboxCss from "../style/tx-combobox.css?inline"
@@ -48,21 +48,18 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
         this.wheel = this.wheel.bind(this)
         this.keydown = this.keydown.bind(this)
 
-        let s
-        const b = button(
-            (s = svg(
-                path(
-                    "M3 9.95a.875.875 0 01-.615-1.498L5.88 5 2.385 1.547A.875.875 0 013.615.302L7.74 4.377a.876.876 0 010 1.246L3.615 9.698A.872.872 0 013 9.95z"
-                )
-            ))
-        )
+        const b = (
+            <button>
+                <svg width="10" height="10">
+                    <path d="M3 9.95a.875.875 0 01-.615-1.498L5.88 5 2.385 1.547A.875.875 0 013.615.302L7.74 4.377a.876.876 0 010 1.246L3.615 9.698A.872.872 0 013 9.95z" />
+                </svg>
+            </button>
+        ) as HTMLButtonElement
 
         // BUTTON
         this.button = b
         b.tabIndex = -1
         b.style.outline = "none"
-        s.style.width = "100%"
-        s.style.height = "100%"
 
         // that we use the button to capture pointer events has no special
         // meaning other that we use any child for the capture

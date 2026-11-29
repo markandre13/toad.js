@@ -16,7 +16,8 @@ export enum TAB {
     TABLE = "table",
     TABS = "tabs",
     MENU = "menu",
-    SPECIAL = "special"
+    SPECIAL = "special",
+    DESIGN = "design"
 }
 
 window.onload = () => {
@@ -42,6 +43,7 @@ window.onload = () => {
             <Tab value={TAB.TABS} label="Tabs" content={() => import("./09_tabs")} />
             <Tab value={TAB.MENU} label="Menu" content={() => import("./10_menu")} />
             <Tab value={TAB.SPECIAL} label="Special" content={() => import("./11_special")} />
+            <Tab value={TAB.DESIGN} label="Design" content={() => import("./12_design")} />
         </Tabs>
     </>)
 }

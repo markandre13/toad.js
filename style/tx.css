@@ -1,3 +1,11 @@
+/**
+ * windows 96 dpi, macos 72 dpi
+ *
+ * 1pt = 1/72 inch
+ *
+ * The default font size in most web browsers is 16px (which equals 12pt or 1rem when the root element size is unset)
+ */
+
 :root {
     font-size: 100%;
     text-size-adjust: none;
@@ -35,8 +43,19 @@
     --tx-outline-color: var(--tx-blue-500);
     --tx-border-color: var(--tx-gray-400);
     --tx-border-color-hover: var(--tx-gray-500);
+
     --tx-border-width: 1px;
     --tx-border-radius: 4px;
+    --tx-component-width: 163px;
+    --tx-component-height: 24px;
+    --tx-component-line-height: 22px;
+    --tx-component-margin: 2px;
+}
+
+.tx-panel {
+    --tx-border-radius: 2px;
+    --tx-component-height: 18px;
+    --tx-component-line-height: 16px;
 }
 
 body {

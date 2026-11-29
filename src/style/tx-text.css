@@ -1,11 +1,12 @@
 :host {
-    display: inline-block;
+    display: inline-flex;
+    box-shadow: none;
+    box-sizing: content-box;
 }
 
 .tx-text {
-    width: 100%;
     box-shadow: none;
-    box-sizing: border-box;
+    box-sizing: content-box;
     color: var(--tx-edit-fg-color);
     background-color: var(--tx-edit-bg-color);
 
@@ -18,12 +19,13 @@
 
     font-weight: var(--tx-edit-font-weight);
     font-size: var(--tx-edit-font-size);
-    line-height: 18px;
 
-    padding: 4px 8px 4px 8px;
+    line-height: var(--tx-component-line-height);
+    padding: 0px 4px;
+
     text-indent: 0;
     vertical-align: top;
-    margin: 0;
+    margin: var(--tx-component-margin);
     overflow: visible;
     text-overflow: ellipsis;
 }
@@ -49,3 +51,11 @@
 .tx-text.tx-error {
     border-color: var(--tx-warning-color)
 }
+
+/* @container panel style(--tx-panel-density: compact) {
+    .tx-text {
+        line-height: 16px;
+        padding: 0px 2px;
+        border-radius: 2px;
+    }
+} */

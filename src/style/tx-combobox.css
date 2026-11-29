@@ -3,13 +3,14 @@
     align-items: flex-start;
     position: relative;
     vertical-align: top;
-    width: 200px;
+    width: var(--tx-component-width);
+    margin: var(--tx-component-margin);
 }
 :host > :first-child {
     box-sizing: border-box;
     width: 100%;
-    height: 32px;
-    line-height: 30px; /* center text vertically */
+    /* height: 32px; */
+    line-height: var(--tx-component-line-height); /* center text vertically */
     overflow: hidden; /* children shall not overlap our border */
     margin: 0;
     padding: 0;
@@ -18,7 +19,7 @@
     outline: none;
     display: inline-block;
     border: 1px solid var(--tx-gray-400);
-    border-radius: 4px;
+    border-radius: var(--tx-border-radius);
     background-color: var(--tx-gray-50);
     
     color: var(--tx-gray-900);  
@@ -46,17 +47,18 @@
     box-sizing: border-box;
     overflow: visible;
     margin: 0;
+    padding: 0;
     text-transform: none;
 
-    width: 32px;
-    height: 32px;
+    width: var(--tx-component-height);
+    height: var(--tx-component-height);
     background-color: var(--tx-gray-75);
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--tx-border-radius) var(--tx-border-radius) 0;
     border: 1px solid var(--tx-gray-400);
 }
 :host > button > svg {
     fill: var(--tx-gray-700);
-    transform: rotate(90deg) translate(5px, 8px);
+    transform: rotate(90deg);
 }
 
 :host > :first-child:hover {
