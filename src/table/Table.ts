@@ -554,6 +554,8 @@ export class Table extends View {
         this.editing = new TablePos(col, row)
         cell.classList.add("edit")
         this.adapter!.editCell(this.editing, cell)
+        cell.setAttribute("contenteditable", "")
+        cell.focus()
         // cell.onkeydown = this.cellKeyDown
     }
 
@@ -569,6 +571,9 @@ export class Table extends View {
         // cell.onkeydown = null
         cell.classList.remove("edit")
         this.adapter!.saveCell(this.editing, cell)
+        if (this.selection?.mode !== TableEditMode.EDIT_CELL) {
+            cell.removeAttribute("contenteditable")
+        }
         this.editing = undefined
         this.focus()
     }
