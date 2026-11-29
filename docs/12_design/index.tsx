@@ -7,6 +7,7 @@ import { Search } from "@toad/viewkit/Search"
 import { TextField } from "@toad/viewkit/TextField"
 
 const text = new TextModel("hello world.")
+const searchText = new TextModel("")
 
 const Layout = (props: { height: number; margin?: number }) => {
     const color = "#08f"
@@ -145,7 +146,7 @@ export default () => (
                 <Layout height={24} />
             </div>
             <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }}>
-                <Search model={text} />
+                <Search model={searchText} />
             </div>
         </div>
 
@@ -154,7 +155,7 @@ export default () => (
                 <Layout height={18} />
             </div>
             <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }} class="tx-panel">
-                <Search model={text} />
+                <Search model={searchText} />
             </div>
         </div>
 

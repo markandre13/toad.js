@@ -60,6 +60,9 @@
     border-radius: 0 var(--tx-border-radius) var(--tx-border-radius) 0;
 
 }
+:host > button[hidden] {
+    display: none;
+}
 :host > button > svg {
     display: inline-block;
     pointer-events: none;
