@@ -100,7 +100,7 @@ describe("NumberModel", function () {
         })
         // TODO: expressions don't honor about min/max???
         // TODO: text field expressions should only be evaluated on enter key or focus lost
-        // TODO: in expression code: use BigDecimal
+        // TODO: in expression code: use BigNumber
         // TODO: in expression code: reject table cell in lexer
         // TODO: error cases
     })

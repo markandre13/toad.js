@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { BigDecimal } from "../util/BigDecimal"
+import BigNumber from "bignumber.js"
 import { expression } from "../util/expressions/expression"
 import { AUTOCORRECT_VALUE, MAX_VALUE, MIN_VALUE, NumericModel, type NumericModelEvent, type NumericModelOptions, STEP_VALUE } from "./NumericModel"
 import { isSpecialValue, type SpecialValue } from "./ValueModel"
@@ -34,16 +34,12 @@ export class NumberModel extends NumericModel<number> {
     // }
     increment() {
         if (this.step !== undefined && !this.hasSpecialValue()) {
-            const value = new BigDecimal(this.value)
-            const step = new BigDecimal(this.step)
-            this.value = this.clip(parseFloat(value.add(step).toString()))
+            this.value = this.clip(BigNumber(this.value).plus(this.step).toNumber())
         }
     }
     decrement() {
         if (this.step !== undefined && !this.hasSpecialValue()) {
-            const value = new BigDecimal(this.value)
-            const step = new BigDecimal(this.step)
-            this.value = this.clip(parseFloat(value.sub(step).toString()))
+            this.value = this.clip(BigNumber(this.value).minus(this.step).toNumber())
         }
     }
 
