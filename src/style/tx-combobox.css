@@ -27,7 +27,7 @@
     font-size: var(--tx-edit-font-size);
 }
 :host > input:first-child {
-    padding: 0 32px 0 11px;
+    padding: 0 32px 0 7px;
 }
 :host > :first-child > :first-child {
     padding-left: 7px;
