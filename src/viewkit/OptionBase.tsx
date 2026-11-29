@@ -266,8 +266,10 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
     protected closePopup() {
         this.hover = undefined
         if (this.popup !== undefined) {
-            this.shadowRoot!.removeChild(this.popup!)
+            // clear first: removing the popup may blur the input, which calls closePopup() again
+            const popup = this.popup
             this.popup = undefined
+            this.shadowRoot!.removeChild(popup)
             this.displayElement.focus()
         }
     }

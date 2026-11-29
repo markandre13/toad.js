@@ -17,7 +17,7 @@
  */
 
 import { span, text } from "../util/lsx"
-import { ValueModel, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 export interface OptionMapping {
     /**
@@ -39,6 +39,12 @@ export function makeOptionMapping(
 
 export interface OptionModelOptions<V> extends ValueModelOptions<V> {
     mapper?: (value: V) => OptionMapping
+    /**
+     * when true, a ComboBox only changes the value when an item is selected
+     * with the enter key or the mouse. when false, the value changes right away
+     * while navigating with the arrow keys.
+     */
+    delayUpdate?: boolean
 }
 
 /**
@@ -154,16 +160,42 @@ export abstract class OptionModelBase<V, E = void, O extends OptionModelOptions<
         return enabled
     }
     /**
+     * 'true' when the value may be set to a value which is not in the list
+     */
+    get isEditable(): boolean {
+        return false
+    }
+    get delayUpdate(): boolean {
+        return this.options?.delayUpdate === true
+    }
+    override get value(): V {
+        return super.value
+    }
+    override set value(value: V | SpecialValue) {
+        if (!this.isEditable && !isSpecialValue(value) && this.indexOf(value) === undefined) {
+            throw new RangeError(`${String(value)} is not a valid value`)
+        }
+        super.value = value
+    }
+    /**
      * select value at 'index'
      * 
-     * if the index is not valid, it will be ignored.
+     * throws a RangeError if there is no value at 'index'
      */
     set index(idx: number | undefined) {
+        if (idx === undefined) {
+            return
+        }
+        let found = false
         this.forEach((value, _label, index) => {
             if (index === idx) {
                 this.value = value
+                found = true
             }
         })
+        if (!found) {
+            throw new RangeError(`index ${idx} is not a valid index`)
+        }
     }
     /**
      * get index of currently selected value
@@ -178,25 +210,27 @@ export abstract class OptionModelBase<V, E = void, O extends OptionModelOptions<
         return idx
     }
     /**
-     * select next value
+     * select next value, does nothing when there is no next value
      */
     next() {
         const idx = this.index
         if (idx === undefined) {
-            this.index = 0
-        } else {
-            this.index = idx + 1
+            return
         }
+        try {
+            this.index = idx + 1
+        } catch (e) { }
     }
     /**
-     * select previous value
+     * select previous value, does nothing when there is no previous value
      */
     prev() {
         const idx = this.index
         if (idx === undefined) {
-            this.index = 0
-        } else {
-            this.index = idx - 1
+            return
         }
+        try {
+            this.index = idx - 1
+        } catch (e) { }
     }
 }

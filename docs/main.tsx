@@ -13,6 +13,7 @@ export enum TAB {
     NUMBER = "number",
     BOOLEAN = "boolean",
     CHOICE = "choice",
+    COMBOBOX = "combobox",
     TABLE = "table",
     TABS = "tabs",
     MENU = "menu",
@@ -39,6 +40,7 @@ window.onload = () => {
             <Tab value={TAB.NUMBER} label="Number" content={() => import("./05_number")} />
             <Tab value={TAB.BOOLEAN} label="Boolean" content={() => import("./06_boolean")} />
             <Tab value={TAB.CHOICE} label="Choice" content={() => import("./07_choice")} />
+            <Tab value={TAB.COMBOBOX} label="ComboBox" content={() => import("./13_combobox")} />
             <Tab value={TAB.TABLE} label="Table" content={() => import("./08_table")} />
             <Tab value={TAB.TABS} label="Tabs" content={() => import("./09_tabs")} />
             <Tab value={TAB.MENU} label="Menu" content={() => import("./10_menu")} />

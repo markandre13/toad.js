@@ -45,6 +45,12 @@
 .tx-menu > li:focus {
     border-left-color: var(--tx-outline-color);
 }
+.tx-menu > li.tx-caret {
+    border-left-color: var(--tx-outline-color);
+}
+.tx-menu > li.tx-selected {
+    font-weight: 600;
+}
 .tx-menu > li[role=separator] {
     display: block;
     box-sizing: content-box;

@@ -8,13 +8,18 @@ import { describe, it } from "vitest"
 
 describe("OptionModel", function () {
     describe("value", function () {
-        it("can be set to a value not in the list", function () {
+        it("throws RangeError when set to a value not in the list", function () {
             const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
             expect(model.value).equals("Down")
 
-            model.value = "NIL"
+            expect(() => { model.value = "NIL" }).to.throw(RangeError)
 
-            expect(model.value).equals("NIL")
+            expect(model.value).equals("Down")
+        })
+        it("can be set to VALUE_UNKNOWN", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+            model.value = VALUE_UNKNOWN
+            expect(model.isUnknown()).to.equal(true)
         })
         it("value change triggers ModelReason.VALUE signal", function () {
             const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
@@ -23,6 +28,44 @@ describe("OptionModel", function () {
 
             model.value = "Left"
             expect(reason.type).to.equal(VALUE)
+        })
+    })
+    describe("index", function () {
+        it("throws RangeError when set to an index not in the list", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+            expect(() => { model.index = 8 }).to.throw(RangeError)
+            expect(model.value).equals("Down")
+        })
+    })
+    describe("next() and prev()", function () {
+        it("move to the next and previous value", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+            model.next()
+            expect(model.value).equals("Left")
+            model.prev()
+            model.prev()
+            expect(model.value).equals("Up")
+        })
+        it("do nothing at the end of the list", function () {
+            const model = new OptionModel("Right", ["Up", "Down", "Left", "Right"])
+            model.next()
+            expect(model.value).equals("Right")
+        })
+        it("do nothing when the value is not in the list", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+            model.value = VALUE_UNKNOWN
+            model.next()
+            expect(model.isUnknown()).to.equal(true)
+        })
+    })
+    describe("delayUpdate option", function () {
+        it("is false by default", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+            expect(model.delayUpdate).to.equal(false)
+        })
+        it("can be set to true", function () {
+            const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"], { delayUpdate: true })
+            expect(model.delayUpdate).to.equal(true)
         })
     })
     describe("setMapping()", function () {
