@@ -17,7 +17,7 @@
  */
 
 import BigNumber from "bignumber.js"
-import { expression } from "../util/expressions/expression"
+import { evaluate } from "../util/expressions/expression"
 import { AUTOCORRECT_VALUE, MAX_VALUE, MIN_VALUE, NumericModel, type NumericModelEvent, type NumericModelOptions, STEP_VALUE } from "./NumericModel"
 import { isSpecialValue, type SpecialValue } from "./ValueModel"
 export { AUTOCORRECT_VALUE, MAX_VALUE, MIN_VALUE, STEP_VALUE }
@@ -51,8 +51,7 @@ export class NumberModel extends NumericModel<number> {
         let number: number
         if (typeof value === "string") {
             // const lexer = new Lexer(value)
-            const ex = expression(value)
-            number = ex!.eval()
+            number = evaluate(value)!.toNumber()
         } else {
             number = value
         }

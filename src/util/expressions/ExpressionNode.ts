@@ -1,38 +1,49 @@
-import { SpreadsheetModel } from "../../table/model/SpreadsheetModel"
+// import { SpreadsheetModel } from "../../table/model/SpreadsheetModel"
+
+import BigNumber from "bignumber.js"
+import type { Unit } from "../../appkit/units/Unit"
 
 export class ExpressionNode {
     // string: one of the tokens
     // number: fixed number
     // number[]: col, row
     // undefined: error?
-    value: string | number | number[] | undefined
+    value: string | BigNumber | undefined
     down?: ExpressionNode
     next?: ExpressionNode
-    constructor(value: string | number | number[] | undefined) {
+    constructor(value: string | BigNumber | undefined) {
         this.value = value
     }
-    eval(model?: SpreadsheetModel): number {
-        if (typeof this.value === "number") {
-            return this.value
-        }
-        if (this.value instanceof Array) {
-            if (model === undefined) {
-                throw Error(`yikes: no model to get cell [${this.value[0]},${this.value[1]}]`)
+    eval(unit?: Unit): BigNumber {
+        // console.log(`eval %o`, this)
+        // console.log(this.down)
+        if (this.value instanceof BigNumber) {
+            // console.log(`node.value = ${this.value.toNumber()}`)
+            if (this.down && this.down.value) {
+                if (unit === undefined) {
+                    throw Error(`unexpected unit '${this.down.value}'`)
+                }
+                const symbol = this.down.value as string
+                const scale = unit?.symbol2scale.get(symbol)
+                if (scale === undefined) {
+                    throw Error(`unknown unit '${this.down.value}', expected on of ${Array.of(unit?.symbol2scale.keys()).join(", ")}`)
+                }
+                return this.value.times(scale)
             }
-            return model.getCell(this.value[0], this.value[1])._calculatedValue!
+            return this.value
         }
         switch (this.value) {
             case '+':
-                return this.down!.eval(model) + this.down!.next!.eval(model)
+                return this.down!.eval(unit).plus(this.down!.next!.eval(unit))
             case '-':
                 if (this.down?.next) {
-                    return this.down!.eval(model) - this.down!.next!.eval(model)
+                    return this.down!.eval(unit).minus(this.down!.next!.eval())
                 }
-                return -this.down!.eval(model)
+                return this.down!.eval(unit).negated()
             case '*':
-                return this.down!.eval(model) * this.down!.next!.eval(model)
+                return this.down!.eval(unit).times(this.down!.next!.eval(unit))
             case '/':
-                return this.down!.eval(model) / this.down!.next!.eval(model)
+                return this.down!.eval(unit).div(this.down!.next!.eval(unit))
             default:
                 throw Error(`unexpected token '${this.value}'`)
         }
@@ -48,18 +59,18 @@ export class ExpressionNode {
             n.next = node
         }
     }
-    dependencies(deps: Array<Array<number>> = []) {
-        if (this.value instanceof Array) {
-            deps.push(this.value)
-        }
-        if (this.next) {
-            this.next.dependencies(deps)
-        }
-        if (this.down) {
-            this.down.dependencies(deps)
-        }
-        return deps
-    }
+    // dependencies(deps: Array<Array<number>> = []) {
+    //     if (this.value instanceof Array) {
+    //         deps.push(this.value)
+    //     }
+    //     if (this.next) {
+    //         this.next.dependencies(deps)
+    //     }
+    //     if (this.down) {
+    //         this.down.dependencies(deps)
+    //     }
+    //     return deps
+    // }
     toString() {
         return this._toString()
     }

@@ -16,8 +16,8 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ExpressionNode } from '../../util/expressions/ExpressionNode'
-import { assignmentExpression } from '../../util/expressions/expression'
+import { ExpressionNode } from '../expressions/ExpressionNode'
+import { assignmentExpression } from '../expressions/expression'
 import { SpreadsheetModel } from './SpreadsheetModel'
 
 /**

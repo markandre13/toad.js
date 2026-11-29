@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import { ExpressionNode } from './ExpressionNode'
 
 export class Lexer {
@@ -7,30 +8,34 @@ export class Lexer {
     constructor(str: string) {
         this.str = str
     }
-    isspace(c: string) {
+    static isspace(c: string) {
         return c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == '\t'
     }
-    isnumber(c: string) {
+    static isnumber(c: string) {
         const code = c.charCodeAt(0)
         return code >= 0x30 && code <= 0x39
     }
-    isalpha(c: string) {
+    static isalpha(c: string) {
+        // hack to handle units with special symbols
+        if ("²³°%".includes(c)) {
+            return true
+        }
         const code = c.charCodeAt(0)
+        // console.log(`isalpha ${c} 0x${code.toString(16).padStart(2, '0')} ${code >= 0x41 && code <= 0x5a || code >= 0x7a && code <= 0x91}`)
         return code >= 0x41 && code <= 0x5a || code >= 0x61 && code <= 0x7a
     }
-    isalnum(c: string) {
-        return this.isnumber(c) || this.isalpha(c)
+    static isalnum(c: string) {
+        return Lexer.isnumber(c) || Lexer.isalpha(c)
     }
-    unlex(node: ExpressionNode) {
-        this.stack.push(node)
+    unlex(node: ExpressionNode | undefined) {
+        if (node !== undefined) {
+            this.stack.push(node)
+        }
     }
     lex() {
         if (this.stack.length > 0) {
             return this.stack.pop()
         }
-
-        let col = 0, row = 0
-
         let state = 0
         if (this.i >= this.str.length) {
             return undefined
@@ -38,23 +43,22 @@ export class Lexer {
         const start = this.i
         while (true) {
             let c = this.str.at(this.i)
-            // console.log(`state=${state}, i=${this.i}, c=${c}, col=${col}, row=${row}`)
+            // console.log(`state=${state}, i=${this.i}, c=${c}`)
             switch (state) {
                 case 0:
                     if (c === undefined) {
                         return undefined
                     }
-                    if (this.isspace(c)) {
+                    if (Lexer.isspace(c)) {
                         ++this.i
                         break
                     }
-                    if (this.isnumber(c)) {
+                    if (Lexer.isnumber(c)) {
                         ++this.i
                         state = 1
                         break
                     }
-                    if (this.isalpha(c)) {
-                        col = 0
+                    if (Lexer.isalpha(c)) {
                         state = 3
                         break
                     }
@@ -71,7 +75,7 @@ export class Lexer {
                     }
                     return undefined
                 case 1: // [0-9]?
-                    if (c !== undefined && this.isnumber(c)) {
+                    if (c !== undefined && Lexer.isnumber(c)) {
                         ++this.i
                         break
                     }
@@ -80,49 +84,19 @@ export class Lexer {
                         state = 2
                         break
                     }
-                    return new ExpressionNode(parseFloat(this.str.substring(start, this.i)))
+                    return new ExpressionNode(BigNumber(this.str.substring(start, this.i)))
                 case 2: // [0-9]+[.eE]?
-                    if (c !== undefined && this.isnumber(c)) {
+                    if (c !== undefined && Lexer.isnumber(c)) {
                         ++this.i
                         break
                     }
-                    return new ExpressionNode(parseFloat(this.str.substring(start, this.i)))
+                    return new ExpressionNode(BigNumber(this.str.substring(start, this.i)))
                 case 3: // [a-zA-Z]+?
-                    if (c !== undefined) {
-                        // isnumber(c: string) {
-                        const code = c.charCodeAt(0)
-
-                        if (code >= 0x30 && code <= 0x39) {
-                            row = code - 0x30
-                            state = 4
-                            ++this.i
-                            break
-                        }
-                        if (code >= 0x41 && code <= 0x5a) {
-                            col *= 26
-                            col += code - 0x40
-                            ++this.i
-                            break
-                        }
-                        if (code >= 0x91 && code <= 0x7a) {
-                            col *= 26
-                            col += code - 0x90
-                            ++this.i
-                            break
-                        }
+                    if (c !== undefined && Lexer.isalpha(c)) {
+                        ++this.i
+                        break
                     }
                     return new ExpressionNode(this.str.substring(start, this.i))
-                case 4: // [a-zA-Z][0-9]+?
-                    if (c !== undefined) {
-                        const code = c.charCodeAt(0)
-                        if (code >= 0x30 && code <= 0x39) {
-                            row *= 10
-                            row += code - 0x30
-                            ++this.i
-                            break
-                        }
-                    }
-                    return new ExpressionNode([col - 1, row - 1])
             }
         }
     }

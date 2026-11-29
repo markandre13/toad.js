@@ -1,191 +1,200 @@
-import { expect } from 'chai'
-import { xit } from '../spec'
-import { Lexer } from 'src/util/expressions/Lexer'
-import { assignmentExpression } from 'src/util/expressions/expression'
-import { describe, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { fit, xit } from '../spec'
+import BigNumber from 'bignumber.js'
+import type { ExpressionNode } from '@toad/util/expressions/ExpressionNode'
+import { evaluate, expression } from '@toad/util/expressions/expression'
+import { LengthUnit } from '@toad/appkit/units/LengthModel'
+import { Lexer } from '@toad/util/expressions/Lexer'
 
-describe("expressions", function () {
-    describe("lexer", function () {
-        describe("single token", function () {
-            it("1", function () {
+function num(node: ExpressionNode | undefined): number {
+    if (node?.value instanceof BigNumber) {
+        return node?.value.toNumber()
+    }
+    throw Error(`${node} is not a number`)
+}
+
+describe("expressions", () => {
+    describe("lexer", () => {
+        describe("single token", () => {
+            it("1", () => {
                 const lexer = new Lexer("1")
-                expect(lexer.lex()?.value).to.equal(1)
+                const n = lexer.lex()?.value as BigNumber
+                expect((n as BigNumber).eq(1)).is.true
             })
-            it("1.9", function () {
+            it("1.9", () => {
                 const lexer = new Lexer("1.9")
-                expect(lexer.lex()?.value).to.equal(1.9)
+                const n = lexer.lex()?.value as BigNumber
+                expect((n as BigNumber).eq(1.9)).is.true
             })
-            it("1e9", function () {
+            it("1e9", () => {
                 const lexer = new Lexer("1e9")
-                expect(lexer.lex()?.value).to.equal(1e9)
+                const n = lexer.lex()?.value as BigNumber
+                expect((n as BigNumber).eq(1e9)).is.true
             })
-            it("1E9", function () {
+            it("1E9", () => {
                 const lexer = new Lexer("1E9")
-                expect(lexer.lex()?.value).to.equal(1e9)
+                const n = lexer.lex()?.value as BigNumber
+                expect((n as BigNumber).eq(1e9)).is.true
             })
-            it("+", function () {
+            it("+", () => {
                 const lexer = new Lexer("+")
                 expect(lexer.lex()?.value).to.equal('+')
             })
-            it("-", function () {
+            it("-", () => {
                 const lexer = new Lexer("-")
                 expect(lexer.lex()?.value).to.equal('-')
             })
-            it("*", function () {
+            it("*", () => {
                 const lexer = new Lexer("*")
                 expect(lexer.lex()?.value).to.equal('*')
             })
-            it("/", function () {
+            it("/", () => {
                 const lexer = new Lexer("/")
                 expect(lexer.lex()?.value).to.equal('/')
             })
-            it("(", function () {
+            it("(", () => {
                 const lexer = new Lexer("(")
                 expect(lexer.lex()?.value).to.equal('(')
             })
-            it(")", function () {
+            it(")", () => {
                 const lexer = new Lexer(")")
                 expect(lexer.lex()?.value).to.equal(')')
             })
-            it("A1", function () {
-                const lexer = new Lexer("A1")
-                expect(lexer.lex()?.value).to.deep.equal([0, 0])
-            })
-            it("Z9", function () {
-                const lexer = new Lexer("Z9")
-                expect(lexer.lex()?.value).to.deep.equal([25, 8])
-            })
-            it("AA10", function () {
-                const lexer = new Lexer("AA10")
-                expect(lexer.lex()?.value).to.deep.equal([26, 9])
-            })
-            it("AB13", function () {
-                const lexer = new Lexer("AB11")
-                expect(lexer.lex()?.value).to.deep.equal([27, 10])
-            })
-            xit("SUM(<cell>, ...)", function () {
-                const lexer = new Lexer(")")
-                expect(lexer.lex()?.value).to.equal(')')
-            })
-            it("? is illegal", function () {
-                const lexer = new Lexer("?")
-                expect(lexer.lex()).to.be.undefined
+            it("text", () => {
+                const lexer = new Lexer("cm")
+                expect(lexer.lex()?.value).to.equal("cm")
             })
         })
-        describe("multiple tokens", function () {
-            it("1+2", function () {
+        describe("multiple tokens", () => {
+            it("1+2", () => {
                 const lexer = new Lexer("1+2")
-                expect(lexer.lex()?.value).to.equal(1)
+                const a = lexer.lex()?.value as BigNumber
+                expect((a as BigNumber).eq(1)).is.true
                 expect(lexer.lex()?.value).to.equal('+')
-                expect(lexer.lex()?.value).to.equal(2)
+                const b = lexer.lex()?.value as BigNumber
+                expect((b as BigNumber).eq(2)).is.true
                 expect(lexer.lex()).to.be.undefined
             })
-            it(" 1 + 2 ", function () {
+            it(" 1 + 2 ", () => {
                 const lexer = new Lexer(" 1 + 2 ")
-                expect(lexer.lex()?.value).to.equal(1)
+                const a = lexer.lex()?.value as BigNumber
+                expect((a as BigNumber).eq(1)).is.true
                 expect(lexer.lex()?.value).to.equal('+')
-                expect(lexer.lex()?.value).to.equal(2)
+                const b = lexer.lex()?.value as BigNumber
+                expect((b as BigNumber).eq(2)).is.true
+                expect(lexer.lex()).to.be.undefined
+            })
+            it("1cm", () => {
+                const lexer = new Lexer("1cm")
+                const a = lexer.lex()?.value as BigNumber
+                expect((a as BigNumber).eq(1)).is.true
+                expect(lexer.lex()?.value).to.equal('cm')
                 expect(lexer.lex()).to.be.undefined
             })
         })
     })
-    describe("parser", function () {
-        it("1", function () {
-            const tree = assignmentExpression("=1")
-            expect(tree?.value).to.equal(1)
+    describe("parse", () => {
+        it("1", () => {
+            const tree = expression("1")
+            expect(num(tree)).to.equal(1)
         })
-        it("1+2", function () {
-            const tree = assignmentExpression("=1+2")
+        it("1+2", () => {
+            const tree = expression("1+2")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(num(tree?.down)).to.equal(1)
+            expect(num(tree?.down?.next)).to.equal(2)
         })
-        it("1*2", function () {
-            const tree = assignmentExpression("=1*2")
+        it("1*2", () => {
+            const tree = expression("1*2")
             expect(tree?.value).to.equal('*')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(num(tree?.down)).to.equal(1)
+            expect(num(tree?.down?.next)).to.equal(2)
         })
-        it("1+2*3", function () {
-            const tree = assignmentExpression("=1+2*3")
+        it("1+2*3", () => {
+            const tree = expression("1+2*3")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
+            expect(num(tree?.down)).to.equal(1)
             expect(tree?.down?.next?.value).to.equal('*')
-            expect(tree?.down?.next?.down?.value).to.equal(2)
-            expect(tree?.down?.next?.down?.next?.value).to.equal(3)
+            expect(num(tree?.down?.next?.down)).to.equal(2)
+            expect(num(tree?.down?.next?.down?.next)).to.equal(3)
         })
-        it("1*2+3", function () {
-            const tree = assignmentExpression("=1*2+3")
+        it("1*2+3", () => {
+            const tree = expression("1*2+3")
             expect(tree?.value).to.equal('+')
             expect(tree?.down?.value).to.equal('*')
-            expect(tree?.down?.down?.value).to.equal(1)
-            expect(tree?.down?.down?.next?.value).to.equal(2)
-            expect(tree?.down?.next?.value).to.equal(3)
+            expect(num(tree?.down?.down)).to.equal(1)
+            expect(num(tree?.down?.down?.next)).to.equal(2)
+            expect(num(tree?.down?.next)).to.equal(3)
         })
-        it("(1)", function () {
-            const tree = assignmentExpression("=(1)")
-            expect(tree?.value).to.equal(1)
+        it("(1)", () => {
+            const tree = expression("(1)")
+            expect(num(tree)).to.equal(1)
         })
-        it("(1+2)", function () {
-            const tree = assignmentExpression("=(1+2)")
+        it("(1+2)", () => {
+            const tree = expression("(1+2)")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(num(tree?.down)).to.equal(1)
+            expect(num(tree?.down?.next)).to.equal(2)
         })
-        it("((1+2))", function () {
-            const tree = assignmentExpression("=((1+2))")
+        it("((1+2))", () => {
+            const tree = expression("((1+2))")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(num(tree?.down)).to.equal(1)
+            expect(num(tree?.down?.next)).to.equal(2)
         })
-        it("(1+2)*3", function () {
-            const tree = assignmentExpression("=(1+2)*3")
+        it("(1+2)*3", () => {
+            const tree = expression("(1+2)*3")
             expect(tree?.value).to.equal('*')
             expect(tree?.down?.value).to.equal('+')
-            expect(tree?.down?.down?.value).to.equal(1)
-            expect(tree?.down?.down?.next?.value).to.equal(2)
-            expect(tree?.down?.next?.value).to.equal(3)
+            expect(num(tree?.down?.down)).to.equal(1)
+            expect(num(tree?.down?.down?.next)).to.equal(2)
+            expect(num(tree?.down?.next)).to.equal(3)
         })
-        it("-1", function () {
-            const tree = assignmentExpression("=-1")
+        it("-1", () => {
+            const tree = expression("-1")
             expect(tree?.value).to.equal('-')
-            expect(tree?.down?.value).to.equal(1)
+            expect(num(tree?.down)).to.equal(1)
         })
-        it("-1", function () {
-            const tree = assignmentExpression("=1+-2")
+        it("-1", () => {
+            const tree = expression("1+-2")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
+            expect(num(tree?.down)).to.equal(1)
             expect(tree?.down?.next?.value).to.equal('-')
-            expect(tree?.down?.next?.down?.value).to.equal(2)
+            expect(num(tree?.down?.next?.down)).to.equal(2)
         })
     })
-    describe("eval", function () {
-        it("1+2", function () {
-            expect(assignmentExpression("=1+2")?.eval()).to.equal(3)
+    describe("evaluate", () => {
+        it("0.1+0.2", () => {
+            expect(evaluate("0.1+0.2")?.toNumber()).to.equal(0.3)
         })
-        it("3-2", function () {
-            expect(assignmentExpression("=3-2")?.eval()).to.equal(1)
+        it("1+2", () => {
+            expect(evaluate("1+2")?.toNumber()).to.equal(3)
         })
-        it("2*3", function () {
-            expect(assignmentExpression("=2*3")?.eval()).to.equal(6)
+        it("3-2", () => {
+            expect(evaluate("3-2")?.toNumber()).to.equal(1)
         })
-        it("6/2", function () {
-            expect(assignmentExpression("=6/2")?.eval()).to.equal(3)
+        it("2*3", () => {
+            expect(evaluate("2*3")?.toNumber()).to.equal(6)
         })
-        it("-1", function () {
-            expect(assignmentExpression("=-1")!.eval()).to.equal(-1)
+        it("6/2", () => {
+            expect(evaluate("6/2")?.toNumber()).to.equal(3)
         })
-        it("1+-4", function () {
-            expect(assignmentExpression("=1+-4")!.eval()).to.equal(-3)
+        it("-1", () => {
+            expect(evaluate("-1")?.toNumber()).to.equal(-1)
         })
-        it("6*2+14/7-3", function () {
-            expect(assignmentExpression("=6*2+14/7-3")?.eval()).to.equal(11)
+        it("1+-4", () => {
+            expect(evaluate("1+-4")?.toNumber()).to.equal(-3)
+        })
+        it("6*2+14/7-3", () => {
+            expect(evaluate("6*2+14/7-3")?.toNumber()).to.equal(11)
         })
     })
-    describe("dependencies", function () {
-        it("A2 + 2 * C4", function () {
-            const t = assignmentExpression("=A2+2*C4")
-            expect(t?.dependencies()).to.deep.equal([[0, 1], [2, 3]])
+    describe("expressions with units", () => {
+        it("1cm", () => {
+            expect(evaluate("1cm", LengthUnit)?.toNumber()).equals(0.01)
+        })
+        it("1m + 2cm + 3mm + 4um", () => {
+            expect(evaluate("1m + 2cm + 3mm + 4um", LengthUnit)?.toNumber()).equals(1.023004)
         })
     })
 })
