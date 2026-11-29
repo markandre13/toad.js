@@ -30,7 +30,7 @@ import { RemoveRowAnimation } from "./detail/RemoveRowAnimation"
 import { InsertColumnAnimation } from "./detail/InsertColumnAnimation"
 import { RemoveColumnAnimation } from "./detail/RemoveColumnAnimation"
 
-import { type HTMLElementProps, setInitialProperties } from "toad.jsx"
+import { type HTMLElementProps } from "toad.jsx"
 
 import { span, div, text } from "../util/lsx"
 import { scrollIntoView } from "../util/scrollIntoView"
@@ -189,9 +189,8 @@ export class Table extends View {
     private animator = new Animator()
 
     constructor(props?: TableProps) {
-        super()
+        super(props)
         this.logger = new Table.loggerType()
-        // super(props) // FIXME: this breaks toggling the trees in the treeview.
         this.logger.log("Table::constructor()")
 
         this.arrangeAllMeasuredInGrid = this.arrangeAllMeasuredInGrid.bind(this)
@@ -243,8 +242,11 @@ export class Table extends View {
         this.shadowRoot!.appendChild(this.root)
         this.shadowRoot!.appendChild(this.measure)
 
+        // the View constructor calls setModel() before the table is built, see setModel()
         if (props) {
-            setInitialProperties(this, props)
+            if (props.model !== undefined) {
+                this.setModel(props.model)
+            }
             if (props.selectionModel) {
                 this.setModel(props.selectionModel)
             }
@@ -591,6 +593,11 @@ export class Table extends View {
     }
 
     override setModel(model?: TableModel | SelectionModel): void {
+        // called by the View constructor before the table is built (root, logger and
+        // selection are not set yet), the constructor sets the models afterwards
+        if (this.root === undefined) {
+            return
+        }
         if (model === undefined) {
             this.logger.log(`Table::setModel(undefined) => remove all models`)
             if (this.selection) {

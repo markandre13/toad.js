@@ -41,7 +41,7 @@ export class MenuButton extends ModelView<TextModel> {
     master?: MenuButtonContainer // FIXME: rename into container
     popup?: PopupMenu
 
-    action?: Action
+    declare action?: Action
 
     constructor(master: MenuButtonContainer, node: MenuNode) {
         super()

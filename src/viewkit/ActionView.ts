@@ -32,7 +32,7 @@ export interface ActionViewProps extends HTMLElementProps {
  * @category View
  */
 export abstract class ActionView extends ModelView<TextModel> {
-    action?: Action
+    declare action?: Action
 
     constructor(init?: ActionViewProps) {
         super(init)
