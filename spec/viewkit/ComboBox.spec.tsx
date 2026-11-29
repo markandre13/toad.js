@@ -40,10 +40,38 @@ describe("ComboBox", function () {
     })
 
     describe("OptionModel (read-only text field)", function () {
-        it("the text field is read-only", function () {
+        it("the text field is editable", function () {
             const { input } = setup(new OptionModel("Bravo", list))
             expect(input.value).equals("Bravo")
-            expect(input.readOnly).to.equal(true)
+            expect(input.readOnly).to.equal(false)
+        })
+        it("typing filters the popup and applies only a label of an item", function () {
+            const model = new OptionModel("Bravo", list)
+            const { input, popup, visible } = setup(model)
+            type(input, "Brav")
+            expect(popup()).not.to.equal(null)
+            expect(visible()).deep.equals(["Bravo"])
+            expect(model.value).equals("Bravo")
+
+            type(input, "Charly")
+            expect(model.value).equals("Charly")
+        })
+        it("Enter with text which is not a valid value restores the value's label", function () {
+            const model = new OptionModel("Bravo", list)
+            const { input, popup } = setup(model)
+            type(input, "Forward")
+            press(input, "Enter")
+            expect(model.value).equals("Bravo")
+            expect(input.value).equals("Bravo")
+            expect(popup()).to.equal(null)
+        })
+        it("Escape restores the value's label", function () {
+            const model = new OptionModel("Bravo", list)
+            const { input } = setup(model)
+            type(input, "Brav")
+            press(input, "Escape")
+            expect(input.value).equals("Bravo")
+            expect(model.value).equals("Bravo")
         })
         it("ArrowDown changes the value right away when delayUpdate is false", function () {
             const model = new OptionModel("Bravo", list)

@@ -15,8 +15,8 @@ function labelText(label: string | number | HTMLElement): string {
 /**
  * @category View
  *
- * A text field with a popup list. Works with an OptionModel (the text field is read-only)
- * and with a TextOptionModel (the user can type a value, which filters the list).
+ * A text field with a popup list. Typing filters the list. With a TextOptionModel any typed
+ * text becomes the value, with an OptionModel only the text of one of the items does.
  */
 export class ComboBox<V> extends OptionBase<string | number> {
     override displayElement: HTMLInputElement
@@ -37,6 +37,7 @@ export class ComboBox<V> extends OptionBase<string | number> {
             if (this.popup && !(ev.relatedTarget instanceof Node && this.popup.contains(ev.relatedTarget))) {
                 this.closePopup()
             }
+            this.revertText()
         }
 
         this.finalize()
@@ -67,21 +68,25 @@ export class ComboBox<V> extends OptionBase<string | number> {
                 }
             } break
             case "Enter": {
-                if (this.popup === undefined && !this.model.isEditable) {
-                    break
-                }
-                ev.preventDefault()
-                if (this.caret !== -1) {
-                    this.select(this.caret)
-                } else {
+                if (this.popup !== undefined) {
+                    ev.preventDefault()
+                    if (this.caret !== -1) {
+                        this.select(this.caret)
+                    } else {
+                        this.commitText()
+                    }
+                    this.closePopup()
+                } else if (this.model.isEditable) {
+                    ev.preventDefault()
                     this.commitText()
                 }
-                this.closePopup()
+                this.revertText()
             } break
             case "Escape": {
                 if (this.popup !== undefined) {
                     ev.preventDefault()
                     this.closePopup()
+                    this.revertText()
                 }
             } break
         }
@@ -125,7 +130,7 @@ export class ComboBox<V> extends OptionBase<string | number> {
         if (this.hasMatch()) {
             if (this.popup === undefined) {
                 // while the typed text differs from the value, no item has the caret
-                this.caret = this.displayElement.value === `${this.model.value}` ? this.model.index ?? -1 : -1
+                this.caret = this.displayElement.value === this.displayText() ? this.model.index ?? -1 : -1
                 super.openPopup()
             }
             this.updatePopup()
@@ -134,12 +139,59 @@ export class ComboBox<V> extends OptionBase<string | number> {
         }
     }
 
+    /**
+     * applies the typed text to the model: a TextOptionModel takes any text, other
+     * models only take the text when it is the label of one of their items
+     */
     protected commitText() {
-        if (!this.model?.isEditable) {
+        if (!this.model) {
             return
         }
         const text = this.displayElement.value
-        this.model.value = (typeof this.model.value === "number" ? Number.parseFloat(text) : text) as any
+        if (this.model.isEditable) {
+            this.model.value = (typeof this.model.value === "number" ? Number.parseFloat(text) : text) as any
+            return
+        }
+        const idx = this.indexOfText(text)
+        if (idx !== undefined) {
+            this.model.index = idx
+        }
+    }
+
+    /**
+     * shows the label of the model's value again, discarding text which is not a valid value
+     */
+    protected revertText() {
+        if (this.model && !this.model.isEditable) {
+            this.displayElement.value = this.displayText()
+        }
+    }
+
+    protected indexOfText(text: string): number | undefined {
+        let found: number | undefined
+        this.model!.forEach((_value, label, idx) => {
+            if (found === undefined && labelText(label) === text) {
+                found = idx
+            }
+        })
+        return found
+    }
+
+    /**
+     * the text shown for the model's value: the label of the item, or the value itself
+     */
+    protected displayText(): string {
+        const model = this.model!
+        if (model.isUnknown() || model.isLoading()) {
+            return ""
+        }
+        let text = `${model.value}`
+        model.forEach((value, label) => {
+            if (value === model.value) {
+                text = labelText(label)
+            }
+        })
+        return text
     }
 
     override updateModel() {
@@ -159,7 +211,7 @@ export class ComboBox<V> extends OptionBase<string | number> {
             return true
         }
         const text = this.displayElement.value
-        if (this.model!.delayUpdate && text === `${this.model!.value}`) {
+        if (this.model!.delayUpdate && text === this.displayText()) {
             return true
         }
         return labelText(label).toLowerCase().includes(text.toLowerCase())
@@ -216,8 +268,7 @@ export class ComboBox<V> extends OptionBase<string | number> {
     override updateView() {
         super.updateView()
         if (this.model !== undefined) {
-            this.displayElement.readOnly = !this.model.isEditable
-            this.displayElement.value = this.model.isUnknown() || this.model.isLoading() ? "" : `${this.model.value}`
+            this.displayElement.value = this.displayText()
         }
         this.focusToItem()
     }
