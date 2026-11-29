@@ -1,7 +1,7 @@
 import { expect } from 'chai'
 import { xit } from '../spec'
 import { Lexer } from 'src/table/expressions/Lexer'
-import { assignmentExpression } from 'src/table/expressions/expression'
+import { assignmentExpression, expression } from 'src/table/expressions/expression'
 import { describe, it } from 'vitest'
 
 describe("expressions", function () {
@@ -180,6 +180,57 @@ describe("expressions", function () {
         })
         it("6*2+14/7-3", function () {
             expect(assignmentExpression("=6*2+14/7-3")?.eval()).to.equal(11)
+        })
+        it("5-2-1 is left-associative", function () {
+            expect(assignmentExpression("=5-2-1")?.eval()).to.equal(2)
+        })
+        it("8/4/2 is left-associative", function () {
+            expect(assignmentExpression("=8/4/2")?.eval()).to.equal(1)
+        })
+        it("2*3*4", function () {
+            expect(assignmentExpression("=2*3*4")?.eval()).to.equal(24)
+        })
+        it("-(1+2)", function () {
+            expect(assignmentExpression("=-(1+2)")?.eval()).to.equal(-3)
+        })
+        it("2*-3", function () {
+            expect(assignmentExpression("=2*-3")?.eval()).to.equal(-6)
+        })
+        it("(1+2)*3", function () {
+            expect(assignmentExpression("=(1+2)*3")?.eval()).to.equal(9)
+        })
+        it("a cell reference is read from the model", function () {
+            const model = { getCell: (col: number, row: number) => ({ _calculatedValue: col * 10 + row + 1 }) } as any
+            expect(assignmentExpression("=A1+1")?.eval(model)).to.equal(2)
+            expect(assignmentExpression("=C4*2")?.eval(model)).to.equal(48)
+        })
+        it("a cell reference without a model throws", function () {
+            expect(() => assignmentExpression("=A1")?.eval()).to.throw()
+        })
+    })
+    describe("assignmentExpression", function () {
+        it("returns undefined when the expression does not start with '='", function () {
+            expect(assignmentExpression("1+2")).to.equal(undefined)
+        })
+        it("returns undefined for an empty string", function () {
+            expect(assignmentExpression("")).to.equal(undefined)
+        })
+    })
+    describe("errors", function () {
+        it("an operator without a right operand is an error", function () {
+            expect(() => expression("1+")).to.throw("unexpected '+'")
+        })
+        it("a closing parenthesis without an opening one is an error", function () {
+            expect(() => expression("1)")).to.throw("unexpected ')'")
+        })
+        it("an incomplete formula is an error", function () {
+            expect(() => assignmentExpression("=1+")).to.throw("unexpected '+'")
+        })
+        it("a missing operand after '*' throws", function () {
+            expect(() => expression("2*")).to.throw()
+        })
+        it("a missing ')' throws", function () {
+            expect(() => expression("(1")).to.throw()
         })
     })
     describe("dependencies", function () {

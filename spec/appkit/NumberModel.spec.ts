@@ -3,6 +3,19 @@ import { AUTOCORRECT_VALUE, MAX_VALUE, MIN_VALUE, NumberModel, STEP_VALUE } from
 import { describe, it } from "vitest"
 
 describe("NumberModel", function () {
+    describe("string values", function () {
+        it("an expression is evaluated", function () {
+            const model = new NumberModel(1)
+            model.value = "2*3"
+            expect(model.value).to.equal(6)
+        })
+        it("an incomplete expression sets the error and keeps the value", function () {
+            const model = new NumberModel(1)
+            model.value = "1+"
+            expect(model.error).to.equal("unexpected '+'")
+            expect(model.value).to.equal(1)
+        })
+    })
     describe("properties", function() {
         describe("value", () => {
             it("initialized via constructor", () => {

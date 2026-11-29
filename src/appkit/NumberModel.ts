@@ -50,8 +50,17 @@ export class NumberModel extends NumericModel<number> {
         }
         let number: number
         if (typeof value === "string") {
-            // const lexer = new Lexer(value)
-            number = evaluate(value)!.toNumber()
+            try {
+                const result = evaluate(value)
+                if (result === undefined) {
+                    this.error = `'${value}' is not a number`
+                    return
+                }
+                number = result.toNumber()
+            } catch (e) {
+                this.error = e instanceof Error ? e.message : `${e}`
+                return
+            }
         } else {
             number = value
         }

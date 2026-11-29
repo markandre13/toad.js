@@ -4,55 +4,72 @@ import { Lexer } from './Lexer'
 import type { Unit } from '../../appkit/units/Unit'
 
 export function evaluate(expr: string, unit?: Unit): BigNumber | undefined {
-    return additive_expression(new Lexer(expr))?.eval(unit)
+    const lexer = new Lexer(expr)
+    return complete(lexer, additive_expression(lexer))?.eval(unit)
 }
 export function expression(expr: string): ExpressionNode | undefined {
     const lexer = new Lexer(expr)
-    return additive_expression(lexer)
+    return complete(lexer, additive_expression(lexer))
 }
+/**
+ * the whole input must be consumed, e.g. '1+' or '1)' are errors
+ */
+function complete(lexer: Lexer, node: ExpressionNode | undefined): ExpressionNode | undefined {
+    if (node !== undefined) {
+        const rest = lexer.lex()
+        if (rest !== undefined) {
+            throw Error(`unexpected '${rest.value}'`)
+        }
+    }
+    return node
+}
+
 function additive_expression(lexer: Lexer): ExpressionNode | undefined {
-    const n0 = multiplicative_expression(lexer)
-    if (n0 === undefined) {
+    let left = multiplicative_expression(lexer)
+    if (left === undefined) {
         return undefined
     }
-
-    const n1 = lexer.lex()
-    if (n1 === undefined) {
-        return n0
-    }
-    if (n1.value === "+" || n1.value === "-") {
-        const n2 = additive_expression(lexer)
-        if (n2 === undefined) {
-            lexer.unlex(n1)
-            return n0
+    for (;;) {
+        const op = lexer.lex()
+        if (op === undefined) {
+            return left
         }
-        n1.append(n0)
-        n1.append(n2)
-        return n1
+        if (op.value !== "+" && op.value !== "-") {
+            lexer.unlex(op)
+            return left
+        }
+        const right = multiplicative_expression(lexer)
+        if (right === undefined) {
+            lexer.unlex(op)
+            return left
+        }
+        op.append(left)
+        op.append(right)
+        left = op
     }
-    lexer.unlex(n1)
-    return n0
 }
 function multiplicative_expression(lexer: Lexer): ExpressionNode | undefined {
-    const n0 = unary_expression(lexer)
-    if (n0 === undefined) {
+    let left = unary_expression(lexer)
+    if (left === undefined) {
         return undefined
     }
-    const n1 = lexer.lex()
-    if (n1 === undefined) {
-        return n0
-    }
-    if (n1.value === "*" || n1.value === "/") {
-        const n2 = multiplicative_expression(lexer)
-        if (n2 === undefined) {
-            throw Error(`expexted expression after ${n1.value}`)
+    for (;;) {
+        const op = lexer.lex()
+        if (op === undefined) {
+            return left
         }
-        n1.append(n0)
-        n1.append(n2)
-        return n1
+        if (op.value !== "*" && op.value !== "/") {
+            lexer.unlex(op)
+            return left
+        }
+        const right = unary_expression(lexer)
+        if (right === undefined) {
+            throw Error(`expexted expression after ${op.value}`)
+        }
+        op.append(left)
+        op.append(right)
+        left = op
     }
-    lexer.unlex(n1)
-    return n0
 }
 function unary_expression(lexer: Lexer): ExpressionNode | undefined {
     const n0 = lexer.lex()

@@ -164,6 +164,24 @@ describe("expressions", () => {
         })
     })
     describe("evaluate", () => {
+        it("'1+' is an error", () => {
+            expect(() => evaluate("1+")).to.throw("unexpected '+'")
+        })
+        it("'1)' is an error", () => {
+            expect(() => evaluate("1)")).to.throw("unexpected ')'")
+        })
+        it("5-2-1 is left-associative", () => {
+            expect(evaluate("5-2-1")?.toNumber()).to.equal(2)
+        })
+        it("8/4/2 is left-associative", () => {
+            expect(evaluate("8/4/2")?.toNumber()).to.equal(1)
+        })
+        it("2*3*4", () => {
+            expect(evaluate("2*3*4")?.toNumber()).to.equal(24)
+        })
+        it("-(1+2)", () => {
+            expect(evaluate("-(1+2)")?.toNumber()).to.equal(-3)
+        })
         it("0.1+0.2", () => {
             expect(evaluate("0.1+0.2")?.toNumber()).to.equal(0.3)
         })
