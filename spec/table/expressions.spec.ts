@@ -1,8 +1,8 @@
 import { expect } from 'chai'
 import BigNumber from 'bignumber.js'
 import { xit } from '../spec'
-import { Lexer } from 'src/table/expressions/Lexer'
-import { assignmentExpression, expression } from 'src/table/expressions/expression'
+import { Lexer } from '@toad/util/expressions/Lexer'
+import { assignmentExpression, expression } from '@toad/util/expressions/expression'
 import { describe, it } from 'vitest'
 
 describe("expressions", function () {
@@ -205,8 +205,8 @@ describe("expressions", function () {
         })
         it("a cell reference is read from the model", function () {
             const model = { getCell: (col: number, row: number) => ({ _calculatedValue: BigNumber(col * 10 + row + 1) }) } as any
-            expect(assignmentExpression("=A1+1")?.eval(model).toNumber()).to.equal(2)
-            expect(assignmentExpression("=C4*2")?.eval(model).toNumber()).to.equal(48)
+            expect(assignmentExpression("=A1+1")?.eval(undefined, model).toNumber()).to.equal(2)
+            expect(assignmentExpression("=C4*2")?.eval(undefined, model).toNumber()).to.equal(48)
         })
         it("a cell reference without a model throws", function () {
             expect(() => assignmentExpression("=A1")?.eval()).to.throw()

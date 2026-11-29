@@ -17,8 +17,8 @@
  */
 
 import BigNumber from 'bignumber.js'
-import { ExpressionNode } from '../expressions/ExpressionNode'
-import { assignmentExpression } from '../expressions/expression'
+import { ExpressionNode } from '../../util/expressions/ExpressionNode'
+import { assignmentExpression } from '../../util/expressions/expression'
 import { SpreadsheetModel } from './SpreadsheetModel'
 
 /**
@@ -38,7 +38,7 @@ export class SpreadsheetCell {
     }
     eval(model: SpreadsheetModel) {
         if (this._node !== undefined) {
-            this._calculatedValue = this._node!.eval(model)
+            this._calculatedValue = this._node!.eval(undefined, model)
         }
     }
     set value(value: string) {

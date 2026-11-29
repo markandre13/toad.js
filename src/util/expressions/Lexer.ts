@@ -24,6 +24,9 @@ export class Lexer {
         // console.log(`isalpha ${c} 0x${code.toString(16).padStart(2, '0')} ${code >= 0x41 && code <= 0x5a || code >= 0x7a && code <= 0x91}`)
         return code >= 0x41 && code <= 0x5a || code >= 0x61 && code <= 0x7a
     }
+    static isupper(text: string) {
+        return /^[A-Z]+$/.test(text)
+    }
     static isalnum(c: string) {
         return Lexer.isnumber(c) || Lexer.isalpha(c)
     }
@@ -84,20 +87,57 @@ export class Lexer {
                         state = 2
                         break
                     }
-                    return new ExpressionNode(BigNumber(this.str.substring(start, this.i)))
+                    return this.number(start)
                 case 2: // [0-9]+[.eE]?
                     if (c !== undefined && Lexer.isnumber(c)) {
                         ++this.i
                         break
                     }
-                    return new ExpressionNode(BigNumber(this.str.substring(start, this.i)))
+                    return this.number(start)
                 case 3: // [a-zA-Z]+?
                     if (c !== undefined && Lexer.isalpha(c)) {
                         ++this.i
                         break
                     }
+                    // uppercase letters followed by digits are a cell reference like A1
+                    if (c !== undefined && Lexer.isnumber(c) && Lexer.isupper(this.str.substring(start, this.i))) {
+                        ++this.i
+                        state = 4
+                        break
+                    }
                     return new ExpressionNode(this.str.substring(start, this.i))
+                case 4: // [A-Z]+[0-9]+
+                    if (c !== undefined && Lexer.isnumber(c)) {
+                        ++this.i
+                        break
+                    }
+                    return new ExpressionNode(this.cell(start))
             }
         }
+    }
+
+    /**
+     * 'A1' => [0, 0], 'AA10' => [26, 9]
+     */
+    protected cell(start: number): number[] {
+        const text = this.str.substring(start, this.i)
+        const letters = text.match(/^[A-Z]+/)![0]
+        const digits = text.substring(letters.length)
+        let col = 0
+        for (const c of letters) {
+            col = col * 26 + (c.charCodeAt(0) - 0x40)
+        }
+        return [col - 1, parseInt(digits, 10) - 1]
+    }
+
+    protected number(start: number): ExpressionNode {
+        const text = this.str.substring(start, this.i)
+        let n: BigNumber
+        try {
+            n = BigNumber(text)
+        } catch (e) {
+            throw Error(`malformed number '${text}'`)
+        }
+        return new ExpressionNode(n)
     }
 }

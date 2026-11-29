@@ -7,6 +7,17 @@ export function evaluate(expr: string, unit?: Unit): BigNumber | undefined {
     const lexer = new Lexer(expr)
     return complete(lexer, additive_expression(lexer))?.eval(unit)
 }
+/**
+ * a formula starts with '=', e.g. '=A1+2'
+ */
+export function assignmentExpression(expr: string): ExpressionNode | undefined {
+    const lexer = new Lexer(expr)
+    const n0 = lexer.lex()
+    if (n0 === undefined || n0.value !== '=') {
+        return undefined
+    }
+    return complete(lexer, additive_expression(lexer))
+}
 export function expression(expr: string): ExpressionNode | undefined {
     const lexer = new Lexer(expr)
     return complete(lexer, additive_expression(lexer))
@@ -75,6 +86,9 @@ function unary_expression(lexer: Lexer): ExpressionNode | undefined {
     const n0 = lexer.lex()
     if (n0 === undefined) {
         return undefined
+    }
+    if (n0.value instanceof Array) {
+        return n0
     }
     if (n0.value instanceof BigNumber) {
         const n1 = identifier(lexer)
