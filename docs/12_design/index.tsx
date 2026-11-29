@@ -1,16 +1,18 @@
 import { EnumModel } from "@toad/appkit/EnumModel"
 import { TextModel } from "@toad/appkit/TextModel"
 import { Select } from "@toad/viewkit/Select"
+import { ComboBox } from "@toad/viewkit/ComboBox"
+import { Button, ButtonVariant } from "@toad/viewkit/Button"
 import { TextField } from "@toad/viewkit/TextField"
 
 const text = new TextModel("hello world.")
 
-const Layout = (props: { height: number }) => {
+const Layout = (props: { height: number; margin?: number }) => {
     const color = "#08f"
     const left = 0
     const right = 200
     const top = 10.5
-    const margin = 2
+    const margin = props.margin ?? 2
     const height = props.height - 1
 
     return (<svg>
@@ -39,6 +41,18 @@ export default () => (
         <div>
             toad.js aims for a vendor independent look
         </div>
+
+        <div>
+            component heights used by various design systems:
+            <ul>
+                <li>24px mac os, checkbox is 16x16</li>
+                <li>20px adobe illustrator and affinity designer</li>
+                <li>24px (s), 32px (m), 40px (l), 48px (xl), checkbox is 16x16 (m): adobe spectrum</li>
+            </ul>
+        </div>
+
+        <h4>TextField</h4>
+
         <div style={{ position: "relative", height: "46px" }}>
             <div style={{ position: "absolute", left: 0, top: 0 }}>
                 <Layout height={24} />
@@ -63,6 +77,8 @@ export default () => (
             compact
         </div>
 
+        <h4>Select</h4>
+
         <div style={{ position: "relative", height: "46px" }}>
             <div style={{ position: "absolute", left: 0, top: 0 }}>
                 <Layout height={24} />
@@ -81,13 +97,44 @@ export default () => (
             </div>
         </div>
 
-        <div>
-            component heights used by various design systems:
-            <ul>
-                <li>24px mac os, checkbox is 16x16</li>
-                <li>20px adobe illustrator and affinity designer</li>
-                <li>24px (s), 32px (m), 40px (l), 48px (xl), checkbox is 16x16 (m): adobe spectrum</li>
-            </ul>
+        <h4>ComboBox</h4>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={24} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }}>
+                <ComboBox model={choice} />
+            </div>
+        </div>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={18} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }} class="tx-panel">
+                <ComboBox model={choice} />
+            </div>
+        </div>
+
+        <h4>Button</h4>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={24} margin={3} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }}>
+                <Button variant={ButtonVariant.SECONDARY}>Button</Button>
+            </div>
+        </div>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={18} margin={3} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }} class="tx-panel">
+                <Button variant={ButtonVariant.SECONDARY}>Button</Button>
+            </div>
         </div>
 
     </>

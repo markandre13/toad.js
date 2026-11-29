@@ -1,14 +1,19 @@
 .tx-button {
-    padding: 2px 14px 2px 14px;
+    padding: 0 14px 0 14px;
     margin: 3px;
     color: var(--tx-gray-800);
     transition: background-color 130ms ease-in-out;
     background-color: var(--tx-gray-300);
     border: 0 none;
-    height: 28px;
-    border-radius: 16px;
+    height: var(--tx-component-height);
+    line-height: var(--tx-component-line-height);
+    border-radius: calc(var(--tx-component-height) / 2);
     box-shadow: none;
     font-family: inherit;
+}
+
+.tx-button > .tx-label {
+    padding: 0;
 }
 
 .tx-button:hover, .tx-button:active {
