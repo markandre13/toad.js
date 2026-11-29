@@ -95,9 +95,9 @@
         cursor: pointer;
         position: absolute;
         display: flex;
-        border-radius: 50%;
-        width: 14px;
-        height: 14px;
+        border-radius: var(--tx-border-radius);
+        width: 18px;
+        height: 18px;
         box-sizing: border-box;
         outline-width: 0px;
         transform: translate(-50%, -50%);
@@ -108,9 +108,11 @@
 
     :host(:not([orientation="vertical"])) .tx-thumb { 
         top: 50%;
+        width: 10px;
     }
     :host([orientation="vertical"]) .tx-thumb { 
         left: 50%;
+        height: 10px;
     }
 
     .tx-focus {
