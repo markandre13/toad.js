@@ -74,6 +74,10 @@
 :host > :first-child:focus {
     border-color: var(--tx-outline-color);
 }
+/* while the popup is open, the focus is on one of its items */
+:host(:focus-within) > :first-child {
+    border-color: var(--tx-outline-color);
+}
 :host > :first-child:focus + button {
     border-color: var(--tx-outline-color);
 }
