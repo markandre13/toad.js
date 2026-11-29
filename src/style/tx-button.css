@@ -85,7 +85,7 @@
 }
 
 .tx-label {
-    font-weight: bold;
+    font-weight: 500;
     padding: 4px 0 6px 0;
     /* override parent flex/grid's align-items property to align in the center */
     align-self: center;
