@@ -55,14 +55,14 @@ export class ComboBox<V> extends OptionBase<string | number> {
             case "ArrowUp": {
                 ev.preventDefault()
                 const step = ev.key === "ArrowDown" ? 1 : -1
-                if (!this.model.delayUpdate) {
+                if (this.popup === undefined) {
+                    this.openPopup()
+                } else if (!this.model.delayUpdate) {
                     if (step > 0) {
                         this.model.next()
                     } else {
                         this.model.prev()
                     }
-                } else if (this.popup === undefined) {
-                    this.openPopup()
                 } else {
                     this.moveCaret(step)
                 }

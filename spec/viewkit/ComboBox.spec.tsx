@@ -73,17 +73,25 @@ describe("ComboBox", function () {
             expect(input.value).equals("Bravo")
             expect(model.value).equals("Bravo")
         })
-        it("ArrowDown changes the value right away when delayUpdate is false", function () {
+        it("the first ArrowDown opens the popup without changing the value", function () {
             const model = new OptionModel("Bravo", list)
             const { input, popup } = setup(model)
             press(input, "ArrowDown")
+            expect(popup()).not.to.equal(null)
+            expect(model.value).equals("Bravo")
+        })
+        it("ArrowDown changes the value right away when delayUpdate is false", function () {
+            const model = new OptionModel("Bravo", list)
+            const { input } = setup(model)
+            press(input, "ArrowDown")
+            press(input, "ArrowDown")
             expect(model.value).equals("Charly")
             expect(input.value).equals("Charly")
-            expect(popup()).to.equal(null)
         })
         it("ArrowUp changes the value right away when delayUpdate is false", function () {
             const model = new OptionModel("Bravo", list)
             const { input } = setup(model)
+            press(input, "ArrowUp")
             press(input, "ArrowUp")
             expect(model.value).equals("Alpha")
             expect(input.value).equals("Alpha")
@@ -101,6 +109,7 @@ describe("ComboBox", function () {
         it("ArrowDown changes the value right away", function () {
             const model = new TextOptionModel("Bravo", list)
             const { input } = setup(model)
+            press(input, "ArrowDown")
             press(input, "ArrowDown")
             expect(model.value).equals("Charly")
         })
