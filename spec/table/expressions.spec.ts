@@ -1,4 +1,5 @@
 import { expect } from 'chai'
+import BigNumber from 'bignumber.js'
 import { xit } from '../spec'
 import { Lexer } from 'src/table/expressions/Lexer'
 import { assignmentExpression, expression } from 'src/table/expressions/expression'
@@ -161,48 +162,51 @@ describe("expressions", function () {
     })
     describe("eval", function () {
         it("1+2", function () {
-            expect(assignmentExpression("=1+2")?.eval()).to.equal(3)
+            expect(assignmentExpression("=1+2")?.eval().toNumber()).to.equal(3)
         })
         it("3-2", function () {
-            expect(assignmentExpression("=3-2")?.eval()).to.equal(1)
+            expect(assignmentExpression("=3-2")?.eval().toNumber()).to.equal(1)
         })
         it("2*3", function () {
-            expect(assignmentExpression("=2*3")?.eval()).to.equal(6)
+            expect(assignmentExpression("=2*3")?.eval().toNumber()).to.equal(6)
         })
         it("6/2", function () {
-            expect(assignmentExpression("=6/2")?.eval()).to.equal(3)
+            expect(assignmentExpression("=6/2")?.eval().toNumber()).to.equal(3)
         })
         it("-1", function () {
-            expect(assignmentExpression("=-1")!.eval()).to.equal(-1)
+            expect(assignmentExpression("=-1")!.eval().toNumber()).to.equal(-1)
         })
         it("1+-4", function () {
-            expect(assignmentExpression("=1+-4")!.eval()).to.equal(-3)
+            expect(assignmentExpression("=1+-4")!.eval().toNumber()).to.equal(-3)
         })
         it("6*2+14/7-3", function () {
-            expect(assignmentExpression("=6*2+14/7-3")?.eval()).to.equal(11)
+            expect(assignmentExpression("=6*2+14/7-3")?.eval().toNumber()).to.equal(11)
+        })
+        it("0.1+0.2 is exact", function () {
+            expect(assignmentExpression("=0.1+0.2")?.eval().toString()).to.equal("0.3")
         })
         it("5-2-1 is left-associative", function () {
-            expect(assignmentExpression("=5-2-1")?.eval()).to.equal(2)
+            expect(assignmentExpression("=5-2-1")?.eval().toNumber()).to.equal(2)
         })
         it("8/4/2 is left-associative", function () {
-            expect(assignmentExpression("=8/4/2")?.eval()).to.equal(1)
+            expect(assignmentExpression("=8/4/2")?.eval().toNumber()).to.equal(1)
         })
         it("2*3*4", function () {
-            expect(assignmentExpression("=2*3*4")?.eval()).to.equal(24)
+            expect(assignmentExpression("=2*3*4")?.eval().toNumber()).to.equal(24)
         })
         it("-(1+2)", function () {
-            expect(assignmentExpression("=-(1+2)")?.eval()).to.equal(-3)
+            expect(assignmentExpression("=-(1+2)")?.eval().toNumber()).to.equal(-3)
         })
         it("2*-3", function () {
-            expect(assignmentExpression("=2*-3")?.eval()).to.equal(-6)
+            expect(assignmentExpression("=2*-3")?.eval().toNumber()).to.equal(-6)
         })
         it("(1+2)*3", function () {
-            expect(assignmentExpression("=(1+2)*3")?.eval()).to.equal(9)
+            expect(assignmentExpression("=(1+2)*3")?.eval().toNumber()).to.equal(9)
         })
         it("a cell reference is read from the model", function () {
-            const model = { getCell: (col: number, row: number) => ({ _calculatedValue: col * 10 + row + 1 }) } as any
-            expect(assignmentExpression("=A1+1")?.eval(model)).to.equal(2)
-            expect(assignmentExpression("=C4*2")?.eval(model)).to.equal(48)
+            const model = { getCell: (col: number, row: number) => ({ _calculatedValue: BigNumber(col * 10 + row + 1) }) } as any
+            expect(assignmentExpression("=A1+1")?.eval(model).toNumber()).to.equal(2)
+            expect(assignmentExpression("=C4*2")?.eval(model).toNumber()).to.equal(48)
         })
         it("a cell reference without a model throws", function () {
             expect(() => assignmentExpression("=A1")?.eval()).to.throw()

@@ -1,3 +1,4 @@
+import BigNumber from "bignumber.js"
 import { SpreadsheetModel } from "../model/SpreadsheetModel"
 
 export class ExpressionNode {
@@ -11,9 +12,9 @@ export class ExpressionNode {
     constructor(value: string | number | number[] | undefined) {
         this.value = value
     }
-    eval(model?: SpreadsheetModel): number {
+    eval(model?: SpreadsheetModel): BigNumber {
         if (typeof this.value === "number") {
-            return this.value
+            return BigNumber(this.value)
         }
         if (this.value instanceof Array) {
             if (model === undefined) {
@@ -23,16 +24,16 @@ export class ExpressionNode {
         }
         switch (this.value) {
             case '+':
-                return this.down!.eval(model) + this.down!.next!.eval(model)
+                return this.down!.eval(model).plus(this.down!.next!.eval(model))
             case '-':
                 if (this.down?.next) {
-                    return this.down!.eval(model) - this.down!.next!.eval(model)
+                    return this.down!.eval(model).minus(this.down!.next!.eval(model))
                 }
-                return -this.down!.eval(model)
+                return this.down!.eval(model).negated()
             case '*':
-                return this.down!.eval(model) * this.down!.next!.eval(model)
+                return this.down!.eval(model).times(this.down!.next!.eval(model))
             case '/':
-                return this.down!.eval(model) / this.down!.next!.eval(model)
+                return this.down!.eval(model).div(this.down!.next!.eval(model))
             default:
                 throw Error(`unexpected token '${this.value}'`)
         }

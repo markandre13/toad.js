@@ -17,8 +17,16 @@
  */
 
 import { CELL_CHANGED } from "../TableEvent"
+import BigNumber from "bignumber.js"
 import { GridTableModel } from "./GridTableModel"
 import { SpreadsheetCell } from "./SpreadsheetCell"
+
+function sameValue(a?: BigNumber, b?: BigNumber): boolean {
+    if (a === undefined || b === undefined) {
+        return a === b
+    }
+    return a.comparedTo(b) === 0
+}
 
 /**
  * A simple spreadsheet.
@@ -87,7 +95,7 @@ export class SpreadsheetModel extends GridTableModel<SpreadsheetCell> {
         // (evaluate)
         const oldValue = cell._calculatedValue
         cell.eval(this)
-        if (oldValue != cell._calculatedValue) {
+        if (!sameValue(oldValue, cell._calculatedValue)) {
             this.sendCellChanged(cell)
         }
 

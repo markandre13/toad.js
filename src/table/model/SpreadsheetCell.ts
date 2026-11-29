@@ -16,6 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import BigNumber from 'bignumber.js'
 import { ExpressionNode } from '../expressions/ExpressionNode'
 import { assignmentExpression } from '../expressions/expression'
 import { SpreadsheetModel } from './SpreadsheetModel'
@@ -26,7 +27,7 @@ import { SpreadsheetModel } from './SpreadsheetModel'
 export class SpreadsheetCell {
     _inputValue?: string
     _node?: ExpressionNode
-    _calculatedValue?: number
+    _calculatedValue?: BigNumber
     _error?: string
     constructor(value?: string) {
         // console.log(`SpreadsheetCell(${value})`)
