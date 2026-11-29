@@ -6,6 +6,7 @@ import { expect } from "chai"
 import { xit } from "../spec"
 import { replaceChildren } from "toad.jsx"
 import { describe, it } from "vitest"
+import { userEvent } from "vitest/browser"
 
 describe("view", function () {
     describe("slider", function () {
@@ -53,3 +54,26 @@ function getHTMLInputElement(): HTMLInputElement {
     }
     return sr
 }
+
+describe("slider pointer", function () {
+    it("pressing the rail moves the knob there and dragging follows until release", { timeout: 8000 }, async function () {
+        const model = new NumberModel(0, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ padding: "20px", width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+        const at = (fraction: number) => ({ x: b.width * fraction, y: b.height / 2 })
+
+        await userEvent.pointer({ keys: "[MouseLeft>]", target: slider, coords: at(0.25) })
+        expect(model.value).to.be.closeTo(25, 0.01)
+
+        await userEvent.pointer({ target: slider, coords: at(0.6) })
+        expect(model.value).to.be.closeTo(60, 0.01)
+
+        await userEvent.pointer({ target: slider, coords: at(0.75) })
+        expect(model.value).to.be.closeTo(75, 0.01)
+
+        await userEvent.pointer({ keys: "[/MouseLeft]" })
+        await userEvent.pointer({ target: slider, coords: at(0.1) })
+        expect(model.value).to.be.closeTo(75, 0.01)
+    })
+})

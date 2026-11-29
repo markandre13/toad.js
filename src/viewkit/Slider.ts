@@ -67,6 +67,20 @@ export class Slider extends View {
         rail.classList.add("tx-rail")
         track.classList.add("tx-track")
 
+        container.onpointerdown = (ev: PointerEvent) => {
+            if ((ev.target as Element).closest(".tx-thumb")) {
+                return
+            }
+            const knob = this.knobAt(ev)
+            if (knob === undefined || knob.model.enabled !== true) {
+                return
+            }
+            ev.preventDefault()
+            knob.model.value = this.valueAt(ev, knob.model)
+            // continue like a press on the knob: the knob follows the pointer until it is released
+            knob.thumb.onpointerdown!(ev)
+        }
+
         if (init?.model !== undefined) {
             if (init.model instanceof NumberModel) {
                 this.addModel(init.model)
@@ -206,6 +220,38 @@ export class Slider extends View {
             thumb.onpointermove!(ev)
             skew = undefined
         }
+    }
+
+    /**
+     * the value of 'model' at the pointer position, limited to the range of the model
+     */
+    protected valueAt(ev: PointerEvent, model: NumberModel): number {
+        const b = this.getBoundingClientRect()
+        const min = model.min!
+        const max = model.max!
+        let v
+        if (this.vertical) {
+            v = max - ((ev.clientY - b.y) / b.height) * (max - min)
+        } else {
+            v = ((ev.clientX - b.x) / b.width) * (max - min) + min
+        }
+        return Math.min(max, Math.max(min, v))
+    }
+
+    /**
+     * the knob whose value is closest to the pointer position
+     */
+    protected knobAt(ev: PointerEvent): Knob | undefined {
+        let nearest: Knob | undefined
+        let nearestDistance = Infinity
+        for (const knob of this.knob) {
+            const distance = Math.abs(knob.model.value - this.valueAt(ev, knob.model))
+            if (distance < nearestDistance) {
+                nearest = knob
+                nearestDistance = distance
+            }
+        }
+        return nearest
     }
 
     override connectedCallback() {
