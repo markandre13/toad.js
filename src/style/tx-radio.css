@@ -2,7 +2,6 @@
     display: inline-flex;
     align-items: flex-start;
     position: relative;
-    vertical-align: top;
     padding: 2px;
 }
 /* an invisible radiobutton will overlay everything, handling input and state */

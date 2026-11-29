@@ -3,6 +3,7 @@
     box-shadow: none;
     box-sizing: content-box;
     width: var(--tx-component-width);
+    margin: var(--tx-component-margin);
 }
 
 .tx-text {
@@ -27,7 +28,7 @@
 
     text-indent: 0;
     vertical-align: top;
-    margin: var(--tx-component-margin);
+    margin: 0;
     overflow: visible;
     text-overflow: ellipsis;
 }

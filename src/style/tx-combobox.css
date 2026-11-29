@@ -2,7 +2,6 @@
     display: inline-flex;
     align-items: flex-start;
     position: relative;
-    vertical-align: top;
     width: var(--tx-component-width);
     margin: var(--tx-component-margin);
 }

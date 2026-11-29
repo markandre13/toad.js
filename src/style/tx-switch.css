@@ -3,7 +3,6 @@
     display: inline-flex;
     align-items: flex-start;
     position: relative;
-    vertical-align: top;
 }
 /* an invisible checkbox will overlay everything, handling input and state */
 :host(.tx-switch) > input {
