@@ -1,14 +1,14 @@
 
 /* try to follow material ui: when active render button labels in black, otherwise in gray */
-svg .fill {
+.fill {
   fill: var(--tx-gray-700);
   stroke: var(--tx-gray-700);
 }
-svg .stroke {
+.stroke {
   fill: none;
   stroke: var(--tx-gray-700);
 }
-svg .strokeFill {
+.strokeFill {
   fill: var(--tx-gray-200);
   stroke: var(--tx-gray-700);
 }
