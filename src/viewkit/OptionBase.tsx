@@ -99,10 +99,14 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
         if (this.model) {
             switch (ev.key) {
                 case "ArrowUp":
-                    this.model.prev()
-                    break
                 case "ArrowDown":
-                    this.model.next()
+                    if (this.popup === undefined) {
+                        this.openPopup()
+                    } else if (ev.key === "ArrowUp") {
+                        this.model.prev()
+                    } else {
+                        this.model.next()
+                    }
                     break
                 case "Enter":
                     this.togglePopup()

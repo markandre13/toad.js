@@ -132,9 +132,14 @@ describe("Select", function () {
                 let btn = button()
                 btn.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1 }))
                 btn.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1 }))
-                document.activeElement!.shadowRoot!.activeElement!.dispatchEvent(
+                const arrowDown = () => document.activeElement!.shadowRoot!.activeElement!.dispatchEvent(
                     new KeyboardEvent("keydown", { key: "ArrowDown" })
                 )
+                arrowDown()
+                expect(document.activeElement!.shadowRoot!.querySelector(".tx-popover")).not.to.equal(null)
+                expect(innerText()).to.equal("Up")
+
+                arrowDown()
                 expect(innerText()).to.equal("Down")
             })
         })
@@ -192,3 +197,20 @@ function button() {
     const select = document.body.children[0] as Select<Enum>
     return select.shadowRoot!.children[1] as HTMLButtonElement
 }
+describe("Select keyboard", function () {
+    it("the first arrow key opens the popup without changing the value, the next arrow key changes it", function () {
+        const model = new OptionModel("Down", ["Up", "Down", "Left", "Right"])
+        replaceChildren(document.body, <Select model={model} />)
+        const select = document.body.querySelector("tx-select") as HTMLElement
+        const root = select.shadowRoot!
+        const display = root.querySelector("div[tabindex]") as HTMLElement
+        const press = (key: string) => display.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
+
+        press("ArrowDown")
+        expect(root.querySelector(".tx-popover")).not.to.equal(null)
+        expect(model.value).to.equal("Down")
+
+        press("ArrowDown")
+        expect(model.value).to.equal("Left")
+    })
+})
