@@ -3,18 +3,18 @@ import { SpreadsheetModel } from "../model/SpreadsheetModel"
 
 export class ExpressionNode {
     // string: one of the tokens
-    // number: fixed number
+    // BigNumber: fixed number
     // number[]: col, row
     // undefined: error?
-    value: string | number | number[] | undefined
+    value: string | BigNumber | number[] | undefined
     down?: ExpressionNode
     next?: ExpressionNode
-    constructor(value: string | number | number[] | undefined) {
+    constructor(value: string | BigNumber | number[] | undefined) {
         this.value = value
     }
     eval(model?: SpreadsheetModel): BigNumber {
-        if (typeof this.value === "number") {
-            return BigNumber(this.value)
+        if (this.value instanceof BigNumber) {
+            return this.value
         }
         if (this.value instanceof Array) {
             if (model === undefined) {

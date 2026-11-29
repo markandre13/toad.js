@@ -10,19 +10,19 @@ describe("expressions", function () {
         describe("single token", function () {
             it("1", function () {
                 const lexer = new Lexer("1")
-                expect(lexer.lex()?.value).to.equal(1)
+                expect(lexer.lex()?.value?.toString()).to.equal("1")
             })
             it("1.9", function () {
                 const lexer = new Lexer("1.9")
-                expect(lexer.lex()?.value).to.equal(1.9)
+                expect(lexer.lex()?.value?.toString()).to.equal("1.9")
             })
             it("1e9", function () {
                 const lexer = new Lexer("1e9")
-                expect(lexer.lex()?.value).to.equal(1e9)
+                expect(lexer.lex()?.value?.toString()).to.equal("1000000000")
             })
             it("1E9", function () {
                 const lexer = new Lexer("1E9")
-                expect(lexer.lex()?.value).to.equal(1e9)
+                expect(lexer.lex()?.value?.toString()).to.equal("1000000000")
             })
             it("+", function () {
                 const lexer = new Lexer("+")
@@ -76,16 +76,16 @@ describe("expressions", function () {
         describe("multiple tokens", function () {
             it("1+2", function () {
                 const lexer = new Lexer("1+2")
-                expect(lexer.lex()?.value).to.equal(1)
+                expect(lexer.lex()?.value?.toString()).to.equal("1")
                 expect(lexer.lex()?.value).to.equal('+')
-                expect(lexer.lex()?.value).to.equal(2)
+                expect(lexer.lex()?.value?.toString()).to.equal("2")
                 expect(lexer.lex()).to.be.undefined
             })
             it(" 1 + 2 ", function () {
                 const lexer = new Lexer(" 1 + 2 ")
-                expect(lexer.lex()?.value).to.equal(1)
+                expect(lexer.lex()?.value?.toString()).to.equal("1")
                 expect(lexer.lex()?.value).to.equal('+')
-                expect(lexer.lex()?.value).to.equal(2)
+                expect(lexer.lex()?.value?.toString()).to.equal("2")
                 expect(lexer.lex()).to.be.undefined
             })
         })
@@ -93,71 +93,71 @@ describe("expressions", function () {
     describe("parser", function () {
         it("1", function () {
             const tree = assignmentExpression("=1")
-            expect(tree?.value).to.equal(1)
+            expect(tree?.value?.toString()).to.equal("1")
         })
         it("1+2", function () {
             const tree = assignmentExpression("=1+2")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(tree?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.next?.value?.toString()).to.equal("2")
         })
         it("1*2", function () {
             const tree = assignmentExpression("=1*2")
             expect(tree?.value).to.equal('*')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(tree?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.next?.value?.toString()).to.equal("2")
         })
         it("1+2*3", function () {
             const tree = assignmentExpression("=1+2*3")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
+            expect(tree?.down?.value?.toString()).to.equal("1")
             expect(tree?.down?.next?.value).to.equal('*')
-            expect(tree?.down?.next?.down?.value).to.equal(2)
-            expect(tree?.down?.next?.down?.next?.value).to.equal(3)
+            expect(tree?.down?.next?.down?.value?.toString()).to.equal("2")
+            expect(tree?.down?.next?.down?.next?.value?.toString()).to.equal("3")
         })
         it("1*2+3", function () {
             const tree = assignmentExpression("=1*2+3")
             expect(tree?.value).to.equal('+')
             expect(tree?.down?.value).to.equal('*')
-            expect(tree?.down?.down?.value).to.equal(1)
-            expect(tree?.down?.down?.next?.value).to.equal(2)
-            expect(tree?.down?.next?.value).to.equal(3)
+            expect(tree?.down?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.down?.next?.value?.toString()).to.equal("2")
+            expect(tree?.down?.next?.value?.toString()).to.equal("3")
         })
         it("(1)", function () {
             const tree = assignmentExpression("=(1)")
-            expect(tree?.value).to.equal(1)
+            expect(tree?.value?.toString()).to.equal("1")
         })
         it("(1+2)", function () {
             const tree = assignmentExpression("=(1+2)")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(tree?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.next?.value?.toString()).to.equal("2")
         })
         it("((1+2))", function () {
             const tree = assignmentExpression("=((1+2))")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
-            expect(tree?.down?.next?.value).to.equal(2)
+            expect(tree?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.next?.value?.toString()).to.equal("2")
         })
         it("(1+2)*3", function () {
             const tree = assignmentExpression("=(1+2)*3")
             expect(tree?.value).to.equal('*')
             expect(tree?.down?.value).to.equal('+')
-            expect(tree?.down?.down?.value).to.equal(1)
-            expect(tree?.down?.down?.next?.value).to.equal(2)
-            expect(tree?.down?.next?.value).to.equal(3)
+            expect(tree?.down?.down?.value?.toString()).to.equal("1")
+            expect(tree?.down?.down?.next?.value?.toString()).to.equal("2")
+            expect(tree?.down?.next?.value?.toString()).to.equal("3")
         })
         it("-1", function () {
             const tree = assignmentExpression("=-1")
             expect(tree?.value).to.equal('-')
-            expect(tree?.down?.value).to.equal(1)
+            expect(tree?.down?.value?.toString()).to.equal("1")
         })
         it("-1", function () {
             const tree = assignmentExpression("=1+-2")
             expect(tree?.value).to.equal('+')
-            expect(tree?.down?.value).to.equal(1)
+            expect(tree?.down?.value?.toString()).to.equal("1")
             expect(tree?.down?.next?.value).to.equal('-')
-            expect(tree?.down?.next?.down?.value).to.equal(2)
+            expect(tree?.down?.next?.down?.value?.toString()).to.equal("2")
         })
     })
     describe("eval", function () {
@@ -226,6 +226,12 @@ describe("expressions", function () {
         })
         it("a closing parenthesis without an opening one is an error", function () {
             expect(() => expression("1)")).to.throw("unexpected ')'")
+        })
+        it("a number with more digits than a double keeps them", function () {
+            expect(assignmentExpression("=0.12345678901234567890+0")?.eval().toString()).to.equal("0.1234567890123456789")
+        })
+        it("a malformed number is an error", function () {
+            expect(() => new Lexer("1e").lex()).to.throw("malformed number '1e'")
         })
         it("an incomplete formula is an error", function () {
             expect(() => assignmentExpression("=1+")).to.throw("unexpected '+'")

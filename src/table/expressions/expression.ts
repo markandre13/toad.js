@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import { ExpressionNode } from './ExpressionNode'
 import { Lexer } from './Lexer'
 
@@ -78,7 +79,7 @@ function unary_expression(lexer: Lexer): ExpressionNode | undefined {
     if (n0 === undefined) {
         return undefined
     }
-    if (typeof n0.value === "number") {
+    if (n0.value instanceof BigNumber) {
         return n0
     }
     if (n0.value instanceof Array) {

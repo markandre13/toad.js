@@ -1,3 +1,4 @@
+import BigNumber from 'bignumber.js'
 import { ExpressionNode } from './ExpressionNode'
 
 export class Lexer {
@@ -80,13 +81,13 @@ export class Lexer {
                         state = 2
                         break
                     }
-                    return new ExpressionNode(parseFloat(this.str.substring(start, this.i)))
+                    return this.number(start)
                 case 2: // [0-9]+[.eE]?
                     if (c !== undefined && this.isnumber(c)) {
                         ++this.i
                         break
                     }
-                    return new ExpressionNode(parseFloat(this.str.substring(start, this.i)))
+                    return this.number(start)
                 case 3: // [a-zA-Z]+?
                     if (c !== undefined) {
                         // isnumber(c: string) {
@@ -125,5 +126,16 @@ export class Lexer {
                     return new ExpressionNode([col - 1, row - 1])
             }
         }
+    }
+
+    protected number(start: number): ExpressionNode {
+        const text = this.str.substring(start, this.i)
+        let n: BigNumber
+        try {
+            n = BigNumber(text)
+        } catch (e) {
+            throw Error(`malformed number '${text}'`)
+        }
+        return new ExpressionNode(n)
     }
 }
