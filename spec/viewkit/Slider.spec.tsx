@@ -1,4 +1,5 @@
 import { NumberModel } from "@toad/appkit/NumberModel"
+import { VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { TextModel } from "@toad/appkit/TextModel"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
@@ -75,5 +76,54 @@ describe("slider pointer", function () {
         await userEvent.pointer({ keys: "[/MouseLeft]" })
         await userEvent.pointer({ target: slider, coords: at(0.1) })
         expect(model.value).to.be.closeTo(75, 0.01)
+    })
+})
+
+describe("slider special values", function () {
+    it("keeps the knob in place while the value is VALUE_UNKNOWN", function () {
+        const model = new NumberModel(20, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ width: "400px" }}><Slider model={model} /></div>)
+        const thumb = (document.body.querySelector("tx-slider") as HTMLElement).shadowRoot!.querySelector(".tx-thumb") as HTMLElement
+        expect(thumb.style.left).to.equal("20%")
+
+        model.value = VALUE_UNKNOWN
+        expect(thumb.style.left).to.equal("20%")
+
+        model.value = 80
+        expect(thumb.style.left).to.equal("80%")
+    })
+    it("pressing the knob of an unknown value keeps the knob in place and the value unknown", { timeout: 8000 }, async function () {
+        const model = new NumberModel(VALUE_UNKNOWN as any, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ padding: "20px", width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const thumb = slider.shadowRoot!.querySelector(".tx-thumb") as HTMLElement
+        const left = thumb.style.left
+        const tb = thumb.getBoundingClientRect()
+
+        await userEvent.pointer({ keys: "[MouseLeft]", target: thumb, coords: { x: tb.width / 2, y: tb.height / 2 } })
+        expect(model.isUnknown()).to.equal(true)
+        expect(thumb.style.left).to.equal(left)
+    })
+    it("dragging the knob of an unknown value sets the value", { timeout: 8000 }, async function () {
+        const model = new NumberModel(VALUE_UNKNOWN as any, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ padding: "20px", width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const thumb = slider.shadowRoot!.querySelector(".tx-thumb") as HTMLElement
+        const tb = thumb.getBoundingClientRect()
+        const b = slider.getBoundingClientRect()
+
+        await userEvent.pointer({ keys: "[MouseLeft>]", target: thumb, coords: { x: tb.width / 2, y: tb.height / 2 } })
+        await userEvent.pointer({ target: slider, coords: { x: b.width * 0.6, y: b.height / 2 } })
+        await userEvent.pointer({ keys: "[/MouseLeft]" })
+        expect(model.value).to.be.closeTo(60, 0.01)
+    })
+    it("pressing the rail moves the knob of an unknown value to the pointer", { timeout: 8000 }, async function () {
+        const model = new NumberModel(VALUE_UNKNOWN as any, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ padding: "20px", width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+
+        await userEvent.pointer({ keys: "[MouseLeft]", target: slider, coords: { x: b.width * 0.3, y: b.height / 2 } })
+        expect(model.value).to.be.closeTo(30, 0.01)
     })
 })

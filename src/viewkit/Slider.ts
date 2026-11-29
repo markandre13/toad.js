@@ -154,11 +154,18 @@ export class Slider extends View {
             // this.updateView()
         }
         let skew: number | undefined = undefined
+        let moved = false
         thumb.onpointerdown = (ev: PointerEvent) => {
             if (model.enabled !== true) {
                 return
             }
             thumb.setPointerCapture(ev.pointerId)
+            moved = false
+            if (model.isUnknown() || model.isLoading()) {
+                // the knob has no value to start from, the value is set once the pointer moves
+                skew = 0
+                return
+            }
             const value = parseFloat(slider.value)
             const b = this.getBoundingClientRect()
             const min = parseFloat(slider.min)
@@ -176,6 +183,7 @@ export class Slider extends View {
                 return
             }
             ev.preventDefault()
+            moved = true
 
             const b = this.getBoundingClientRect()
             const min = parseFloat(slider.min)
@@ -217,7 +225,9 @@ export class Slider extends View {
             if (skew === undefined) {
                 return
             }
-            thumb.onpointermove!(ev)
+            if (moved) {
+                thumb.onpointermove!(ev)
+            }
             skew = undefined
         }
     }
@@ -239,13 +249,15 @@ export class Slider extends View {
     }
 
     /**
-     * the knob whose value is closest to the pointer position
+     * the knob whose value is closest to the pointer position, knobs with an unknown value are the last choice
      */
     protected knobAt(ev: PointerEvent): Knob | undefined {
-        let nearest: Knob | undefined
+        let nearest: Knob | undefined = this.knob[0]
         let nearestDistance = Infinity
         for (const knob of this.knob) {
-            const distance = Math.abs(knob.model.value - this.valueAt(ev, knob.model))
+            const distance = knob.model.isUnknown() || knob.model.isLoading()
+                ? Infinity
+                : Math.abs(knob.model.value - this.valueAt(ev, knob.model))
             if (distance < nearestDistance) {
                 nearest = knob
                 nearestDistance = distance
