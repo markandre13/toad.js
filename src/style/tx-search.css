@@ -1,13 +1,16 @@
 :host {
     display: inline-flex;
     position: relative;
+    margin: var(--tx-component-margin);
 }
 :host > svg {
     display: block;
     position: absolute;
     height: 18px;
     width: 18px;
-    top: 7px;
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
     left: 10px;
     pointer-events: none;
     overflow: hidden;
@@ -15,22 +18,22 @@
 }
 :host > input {
     box-sizing: border-box;
-    padding: 3px 12px 5px 35px;
+    padding: 0 12px 0 35px;
     margin: 0;
     border: 1px solid var(--tx-gray-400);
-    border-radius: 4px;
+    border-radius: var(--tx-border-radius);
     -webkit-appearance: none;
     outline-offset: -2px;
     outline: none;
     width: 100%;
-    height: 32px;
+    height: var(--tx-component-height);
     overflow: visible;
     background: var(--tx-gray-50);
 
     color: var(--tx-gray-900);  
     font-weight: var(--tx-edit-font-weight);
     font-size: var(--tx-edit-font-size);
-    line-height: 18px;
+    line-height: var(--tx-component-line-height);
 }
 /* the button is transparent so that the border of the input field remains visible */
 :host > button {
@@ -49,12 +52,12 @@
     overflow: visible;
     vertical-align: top;
     cursor: pointer;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--tx-border-radius) var(--tx-border-radius) 0;
     text-align: center;
     outline: none;
 
     background-color: var(--tx-gray-50);
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--tx-border-radius) var(--tx-border-radius) 0;
 
 }
 :host > button > svg {

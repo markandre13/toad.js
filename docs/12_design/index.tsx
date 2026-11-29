@@ -3,6 +3,7 @@ import { TextModel } from "@toad/appkit/TextModel"
 import { Select } from "@toad/viewkit/Select"
 import { ComboBox } from "@toad/viewkit/ComboBox"
 import { Button, ButtonVariant } from "@toad/viewkit/Button"
+import { Search } from "@toad/viewkit/Search"
 import { TextField } from "@toad/viewkit/TextField"
 
 const text = new TextModel("hello world.")
@@ -134,6 +135,26 @@ export default () => (
             </div>
             <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }} class="tx-panel">
                 <Button variant={ButtonVariant.SECONDARY}>Button</Button>
+            </div>
+        </div>
+
+        <h4>Search</h4>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={24} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }}>
+                <Search model={text} />
+            </div>
+        </div>
+
+        <div style={{ position: "relative", height: "46px" }}>
+            <div style={{ position: "absolute", left: 0, top: 0 }}>
+                <Layout height={18} />
+            </div>
+            <div style={{ position: "absolute", left: "10px", top: "10px", opacity: 0.75 }} class="tx-panel">
+                <Search model={text} />
             </div>
         </div>
 
