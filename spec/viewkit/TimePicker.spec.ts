@@ -5,6 +5,8 @@ import { afterEach, describe, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Temporal } from "temporal-polyfill"
 
+const WHEEL_STEP_DEGREES = 15
+
 function setup(value = "1969-07-20T20:17:40[America/New_York]") {
     const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from(value))
     const picker = new TimePicker({ model })
@@ -288,6 +290,87 @@ describe("view", function () {
             expect(popup.style.display).to.equal("block")
             window.dispatchEvent(new Event("blur"))
             expect(popup.style.display).to.not.equal("block")
+        })
+    })
+
+    describe("TimePicker wheel drag", function () {
+        function drag(
+            popup: HTMLElement,
+            clientX: number,
+            fromY: number,
+            toY: number,
+            step: number,
+            onMove?: () => void,
+        ) {
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX, clientY: fromY, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            const direction = Math.sign(toY - fromY)
+            for (let y = fromY + direction * step; direction > 0 ? y <= toY : y >= toY; y += direction * step) {
+                popup.dispatchEvent(new PointerEvent("pointermove", { clientX, clientY: y, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+                onMove?.()
+            }
+        }
+        function release(popup: HTMLElement, clientX: number, clientY: number) {
+            popup.dispatchEvent(new PointerEvent("pointerup", { clientX, clientY, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+        }
+        function hourRotation(picker: HTMLElement): number {
+            const wheel = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker-wheel")!
+            return parseFloat(/rotateX\((-?[\d.]+)deg\)/.exec(wheel.style.transform)![1])
+        }
+        function openedAt(picker: HTMLElement) {
+            const popup = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker-wheel-box")!
+            const container = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker-wheel-container")!
+            const hour = popup.getBoundingClientRect().left + 10
+            // the test environment has no active pointers, so the capture is stubbed
+            popup.setPointerCapture = () => {}
+            return { popup, top: container.getBoundingClientRect().top, hour }
+        }
+
+        it("a small move never changes the hour by more than one step, also near the top of the wheel", function () {
+            const { picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            let last = hourRotation(picker)
+            let worst = 0
+            // the wheel is compressed near its top, start there and drag down one pixel at a time
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX: hour, clientY: top + 20, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            for (let y = top + 21; y <= top + 60; ++y) {
+                popup.dispatchEvent(new PointerEvent("pointermove", { clientX: hour, clientY: y, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+                const now = hourRotation(picker)
+                worst = Math.max(worst, Math.abs(now - last))
+                last = now
+            }
+            release(popup, hour, top + 60)
+            expect(worst).to.be.lessThan(WHEEL_STEP_DEGREES + 0.01)
+        })
+
+        it("dragging down and back up returns to the start, the wheel follows the pointer", function () {
+            const { picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            const start = hourRotation(picker)
+            drag(popup, hour, top + 100, top + 130, 1)
+            drag(popup, hour, top + 130, top + 100, 1)
+            release(popup, hour, top + 100)
+            expect(hourRotation(picker)).to.be.closeTo(start, 0.05)
+        })
+
+        it("dragging the minutes down moves them back in steps of five minutes", function () {
+            const { model, picker, button } = setup()
+            button.click()
+            const { popup, top } = openedAt(picker)
+            const minute = popup.getBoundingClientRect().left + popup.getBoundingClientRect().width * 0.75
+            drag(popup, minute, top + 100, top + 140, 1)
+            release(popup, minute, top + 140)
+            expect(model.value.minute).to.equal(10)
+        })
+
+        it("dragging down moves the hour back and releasing sets it", function () {
+            const { model, picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            drag(popup, hour, top + 100, top + 140, 1)
+            release(popup, hour, top + 140)
+            expect(model.value.hour).to.equal(19)
         })
     })
 })

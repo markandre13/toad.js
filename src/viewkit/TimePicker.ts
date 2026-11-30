@@ -9,6 +9,46 @@ import { ModelView, type ModelViewProps } from "./ModelView"
 const txTimePicker = new CSSStyleSheet()
 txTimePicker.replaceSync(txTimePickerCss)
 
+/** the wheel has 24 hours, 12 five minute steps, one step is 15 degrees */
+const WHEEL_STEP = 15
+const WHEEL_RADIUS = 115
+const WHEEL_PERSPECTIVE = 200
+const WHEEL_TOP = 100
+
+function mod(n: number, m: number): number {
+    return ((n % m) + m) % m
+}
+
+/**
+ * the screen y of the point of the wheel at the angle phi (degrees), relative to the top of the wheel's container.
+ * the wheel is rotated by translateZ(-100px) rotateX(rotation) inside a perspective of 200px, see tx-timepicker.css
+ */
+function screenY(phi: number): number {
+    const r = phi * Math.PI / 180
+    const z = WHEEL_RADIUS * Math.cos(r) - 100
+    return WHEEL_TOP - WHEEL_RADIUS * Math.sin(r) * WHEEL_PERSPECTIVE / (WHEEL_PERSPECTIVE - z)
+}
+
+/** the largest angle at which screenY() is still monotonic, beyond it the wheel folds back */
+const MAX_PHI = Math.acos(WHEEL_RADIUS / 300) * 180 / Math.PI
+
+/**
+ * the angle of the wheel point at the screen y, the inverse of screenY()
+ */
+function screenAngle(y: number): number {
+    let lo = -MAX_PHI
+    let hi = MAX_PHI
+    for (let i = 0; i < 50; ++i) {
+        const mid = (lo + hi) / 2
+        if (screenY(mid) > y) {
+            lo = mid
+        } else {
+            hi = mid
+        }
+    }
+    return (lo + hi) / 2
+}
+
 function pad(n: number): string {
     return n.toString().padStart(2, "0")
 }
@@ -39,11 +79,14 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     private hourWheel1: HTMLDivElement
     private minuteWheel0: HTMLDivElement
     private minuteWheel1: HTMLDivElement
+    private wheelContainer: HTMLSpanElement
     private hourRotation = 0
     private minuteRotation = 0
-    private downY = 0
-    private downR = 0
     private downIsHour = false
+    /** the wheel's angle at the press, the angle of the wheel point under the pointer, and the pointer's last y */
+    private downR = 0
+    private downPhi = 0
+    private lastY = 0
 
     constructor(init?: ModelViewProps<ZonedDateTimeModel>) {
         super(init)
@@ -79,6 +122,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
 
         const container = span(this.hourWheel0, this.minuteWheel0)
         container.classList.add("tx-timepicker-wheel-container")
+        this.wheelContainer = container
         const focusWheels = span(this.hourWheel1, this.minuteWheel1)
         focusWheels.classList.add("tx-timepicker-focus")
         const focus = span(focusWheels)
@@ -336,52 +380,77 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
             this.minuteWheel(ev)
         }
     }
+    /**
+     * the wheel point under the pointer stays under the pointer while dragging, a small move never
+     * changes the value by more than one step
+     */
     private popupDown(ev: PointerEvent) {
         ev.preventDefault()
         const target = ev.target as HTMLElement
         target.setPointerCapture(ev.pointerId)
         this.downIsHour = this.isHour(ev)
-        this.downY = ev.clientY
         this.downR = this.downIsHour ? this.hourRotation : this.minuteRotation
+        this.anchor(ev)
+        this.setWheelTransition("none")
     }
     private popupMove(ev: PointerEvent) {
         if (ev.buttons === 0) {
             return
         }
         ev.preventDefault()
-        const labelHeightOnScreen = 34
-        const deltaY = ev.clientY - this.downY
-        const deltaR = deltaY / labelHeightOnScreen / 24 * 360
-        if (this.downIsHour) {
-            this.hourRotation = this.downR - deltaR
-        } else {
-            this.minuteRotation = this.downR - deltaR
+        const y = this.wheelY(ev)
+        const current = this.downIsHour ? this.hourRotation : this.minuteRotation
+        let rotation = this.downR + (screenAngle(y) - this.downPhi)
+        if (Math.abs(y - this.lastY) <= 2 && Math.abs(rotation - current) > WHEEL_STEP) {
+            // the projection of the wheel is compressed near its top and bottom, there a small move
+            // covers several steps, so the move is limited to one step
+            rotation = current + Math.sign(rotation - current) * WHEEL_STEP
+            this.downR = rotation
+            this.anchor(ev)
         }
-        this.setWheels()
+        this.lastY = y
+        this.setRotation(rotation)
     }
     private popupUp(ev: PointerEvent) {
         ev.preventDefault()
+        this.setWheelTransition("")
         const model = this.model
+        const steps = Math.round(this.downIsHour ? this.hourRotation / WHEEL_STEP : this.minuteRotation / WHEEL_STEP)
         if (this.downIsHour) {
-            while (this.hourRotation < 0) {
-                this.hourRotation += 360
-            }
-            const hour = Math.round((this.hourRotation % 360) / 360 * 24) % 24
+            const hour = mod(steps, 24)
             if (model !== undefined) {
                 model.hour = hour
             }
-            this.hourRotation = hour * 360 / 24
+            this.hourRotation = hour * WHEEL_STEP
         } else {
-            while (this.minuteRotation < 0) {
-                this.minuteRotation += 360
-            }
-            const minute = (Math.round((this.minuteRotation % 180) / 15) * 5) % 60
+            // one step is five minutes
+            const minute = mod(steps * 5, 60)
             if (model !== undefined) {
                 model.minute = minute
             }
             this.minuteRotation = minute * 3
         }
         this.setWheels()
+    }
+    private wheelY(ev: PointerEvent): number {
+        return ev.clientY - this.wheelContainer.getBoundingClientRect().top
+    }
+    private anchor(ev: PointerEvent) {
+        this.lastY = this.wheelY(ev)
+        this.downPhi = screenAngle(this.lastY)
+    }
+    private setRotation(rotation: number) {
+        if (this.downIsHour) {
+            this.hourRotation = rotation
+        } else {
+            this.minuteRotation = rotation
+        }
+        this.setWheels()
+    }
+    private setWheelTransition(transition: string) {
+        for (const w of [this.hourWheel0, this.hourWheel1, this.minuteWheel0, this.minuteWheel1]) {
+            w.style.transition = transition
+        }
     }
 }
 
