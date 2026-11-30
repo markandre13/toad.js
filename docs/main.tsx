@@ -11,15 +11,14 @@ export enum TAB {
     ACTION = "action",
     TEXT = "text",
     NUMBER = "number",
+    DATETIME = "datetime",
     BOOLEAN = "boolean",
-    CHOICE = "choice",
+    OPTION = "option",
     TABLE = "table",
+    SPECIAL = "special",
     TABS = "tabs",
     MENU = "menu",
-    SPECIAL = "special",
     DESIGN = "design",
-    COMBOBOX = "combobox",
-    DATETIME = "datetime",
 }
 
 window.onload = () => {
@@ -39,15 +38,14 @@ window.onload = () => {
             <Tab value={TAB.ACTION} label="Action" content={() => import("./03_action")} />
             <Tab value={TAB.TEXT} label="Text" content={() => import("./04_text")} />
             <Tab value={TAB.NUMBER} label="Number" content={() => import("./05_number")} />
-            <Tab value={TAB.BOOLEAN} label="Boolean" content={() => import("./06_boolean")} />
-            <Tab value={TAB.CHOICE} label="Choice" content={() => import("./07_choice")} />
-            <Tab value={TAB.TABLE} label="Table" content={() => import("./08_table")} />
-            <Tab value={TAB.TABS} label="Tabs" content={() => import("./09_tabs")} />
-            <Tab value={TAB.MENU} label="Menu" content={() => import("./10_menu")} />
-            <Tab value={TAB.SPECIAL} label="Special" content={() => import("./11_special")} />
-            <Tab value={TAB.DESIGN} label="Design" content={() => import("./12_design")} />
-            <Tab value={TAB.COMBOBOX} label="ComboBox" content={() => import("./13_combobox")} />
-            <Tab value={TAB.DATETIME} label="Date & Time" content={() => import("./14_timepicker")} />
+            <Tab value={TAB.DATETIME} label="Date & Time" content={() => import("./06_datetime")} />
+            <Tab value={TAB.BOOLEAN} label="Boolean" content={() => import("./07_boolean")} />
+            <Tab value={TAB.OPTION} label="Choice" content={() => import("./08_option")} />
+            <Tab value={TAB.TABLE} label="Table" content={() => import("./09_table")} />
+            <Tab value={TAB.SPECIAL} label="Special" content={() => import("./10_special")} />
+            <Tab value={TAB.TABS} label="Tabs" content={() => import("./11_tabs")} />
+            <Tab value={TAB.MENU} label="Menu" content={() => import("./12_menu")} />
+            <Tab value={TAB.DESIGN} label="Design" content={() => import("./13_design")} />
         </Tabs>
     </>)
 }

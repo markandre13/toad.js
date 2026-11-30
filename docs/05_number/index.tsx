@@ -1,11 +1,10 @@
-
-import { NumberModel } from "@toad/appkit/NumberModel"
-import { code } from "./index.source"
 import { IntegerModel } from "@toad/appkit/IntegerModel"
+import { NumberModel } from "@toad/appkit/NumberModel"
 import { RGBModel } from "@toad/appkit/RGBModel"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
+import { code } from "./index.source"
 
 //
 // Application Layer

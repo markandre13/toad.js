@@ -2,6 +2,7 @@ import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { Calendar } from "@toad/viewkit/Calendar"
 import { DatePicker } from "@toad/viewkit/DatePicker"
 import { TimePicker } from "@toad/viewkit/TimePicker"
+import { code } from "./index.source"
 
 const datetime = new ZonedDateTimeModel()
 
@@ -10,11 +11,9 @@ export default () => (
         <h3>Date and Time</h3>
 
         <h4>Calendar</h4>
-        <input/>
         <div>
             <Calendar model={datetime} />
         </div>
-        <input/>
         
         <h4>DatePicker</h4>
         <div>
@@ -28,7 +27,10 @@ export default () => (
 
         <h4>Date and Time</h4>
         <div>
-            <DatePicker model={datetime} /><TimePicker model={datetime} />
+            <DatePicker model={datetime} />
+            <TimePicker model={datetime} />
         </div>
+
+        {code}
     </>
 )
