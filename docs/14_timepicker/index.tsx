@@ -10,9 +10,11 @@ export default () => (
         <h3>Date and Time</h3>
 
         <h4>Calendar</h4>
+        <input/>
         <div>
             <Calendar model={datetime} />
         </div>
+        <input/>
         
         <h4>DatePicker</h4>
         <div>
