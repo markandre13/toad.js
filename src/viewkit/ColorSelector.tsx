@@ -10,7 +10,7 @@ import { replaceChildren } from "toad.jsx/jsx-runtime"
 import { FormLabel } from "./Form"
 
 /** the hue and saturation canvas is a square, the caret is placed on it */
-const CANVAS_SIZE = 200
+const CANVAS_SIZE = 119
 const RADIUS = CANVAS_SIZE / 2
 /** the canvas is inset from the top and left of the component */
 const CANVAS_OFFSET = 8
@@ -55,38 +55,15 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.g.signal.add(this.rgbChanged)
         this.b.signal.add(this.rgbChanged)
 
-        let skew: number | undefined
+        let dragging = false
         const grab = { x: 0, y: 0 }
-        const moveCaret = (ev: PointerEvent) => {
+        const pickHS = (ev: PointerEvent) => {
             ev.preventDefault()
             const b = canvas.getBoundingClientRect()
-
-            let x = ev.clientX + grab.x - b.x
-            let y = ev.clientY + grab.y - b.y
-
-            x -= RADIUS
-            y -= RADIUS
-            if (x <= -RADIUS) {
-                x = -RADIUS
-            }
-            if (x > RADIUS) {
-                x = RADIUS
-            }
-            if (y <= -RADIUS) {
-                y = -RADIUS
-            }
-            if (y > RADIUS) {
-                y = RADIUS
-            }
-
-            let saturation = Math.hypot(x, y)
-            if (saturation > RADIUS) {
-                saturation = RADIUS
-            }
-            const hue = (Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * 360.0
-
-            this.h.value = hue
-            this.s.value = saturation * 100 / RADIUS
+            const x = ev.clientX + grab.x - b.x - RADIUS
+            const y = ev.clientY + grab.y - b.y - RADIUS
+            this.h.value = (Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * 360
+            this.s.value = Math.min(Math.hypot(x, y), RADIUS) * 100 / RADIUS
         }
         canvas.onpointerdown = (ev: PointerEvent) => {
             if (this.model?.enabled !== true) {
@@ -96,28 +73,23 @@ export class ColorSelector extends ModelView<RGBModel> {
             const c = this.hsCaret.getBoundingClientRect()
             const cx = c.x + c.width / 2
             const cy = c.y + c.height / 2
-            if (Math.hypot(ev.clientX - cx, ev.clientY - cy) <= c.width / 2) {
-                grab.x = cx - ev.clientX
-                grab.y = cy - ev.clientY
-            } else {
-                if (Math.hypot(ev.clientX - b.x - RADIUS, ev.clientY - b.y - RADIUS) > RADIUS) {
-                    return
-                }
-                grab.x = 0
-                grab.y = 0
-            }
-            skew = 1
-            canvas.setPointerCapture(ev.pointerId)
-            moveCaret(ev)
-        }
-        canvas.onpointermove = (ev: PointerEvent) => {
-            if (skew === undefined) {
+            const onCaret = Math.hypot(ev.clientX - cx, ev.clientY - cy) <= c.width / 2
+            if (!onCaret && Math.hypot(ev.clientX - b.x - RADIUS, ev.clientY - b.y - RADIUS) > RADIUS) {
                 return
             }
-            moveCaret(ev)
+            grab.x = onCaret ? cx - ev.clientX : 0
+            grab.y = onCaret ? cy - ev.clientY : 0
+            dragging = true
+            canvas.setPointerCapture(ev.pointerId)
+            pickHS(ev)
+        }
+        canvas.onpointermove = (ev: PointerEvent) => {
+            if (dragging) {
+                pickHS(ev)
+            }
         }
         canvas.onpointerup = () => {
-            skew = undefined
+            dragging = false
         }
 
         this.oldColor = <div id="oc" /> as HTMLDivElement
