@@ -206,4 +206,29 @@ describe("view", function () {
             expect(isOpen(popup)).to.equal(false)
         })
     })
+
+    describe("DatePicker keyboard in popup", function () {
+        it("opening the popup focuses the calendar", function () {
+            const { picker, frame } = setup()
+            pointerUp(frame)
+            expect(picker.shadowRoot!.activeElement?.tagName.toLowerCase()).to.equal("tx-calendar")
+        })
+
+        it("cursor keys in the popup move the date", function () {
+            const { model, picker, frame } = setup()
+            pointerUp(frame)
+            const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
+            keyDown(calendar, "ArrowRight")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-21")
+        })
+
+        it("escape in the popup closes it and focuses the button", function () {
+            const { picker, frame, popup, button } = setup()
+            pointerUp(frame)
+            const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
+            keyDown(calendar, "Escape")
+            expect(isOpen(popup)).to.equal(false)
+            expect(picker.shadowRoot!.activeElement).to.equal(button)
+        })
+    })
 })

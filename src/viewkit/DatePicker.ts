@@ -47,6 +47,13 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
 
         this.popup = div(this.calendar)
         this.popup.classList.add("tx-datepicker-popup")
+        this.popup.onkeydown = (ev) => {
+            if (ev.key === "Escape" && this.isPopupOpen()) {
+                ev.preventDefault()
+                this.closePopup()
+                this.button.focus()
+            }
+        }
         this.popup.onclick = (ev) => {
             const target = ev.composedPath()[0]
             if (target instanceof HTMLSpanElement && "day" in target.dataset) {
@@ -108,6 +115,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
     private openPopup() {
         placePopupVertical(this.root, this.popup)
         this.popup.style.display = "block"
+        this.calendar.focus()
         window.addEventListener("pointerdown", this.closeOnOutsidePointer, true)
     }
     private closePopup() {
