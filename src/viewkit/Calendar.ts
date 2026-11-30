@@ -32,6 +32,8 @@ export class Calendar extends ModelView<CalendarModel> {
     private shown: Temporal.PlainDate = Temporal.Now.plainDateISO()
     private caret: Temporal.PlainDate = Temporal.Now.plainDateISO()
     private heading: HTMLDivElement
+    private monthText: HTMLSpanElement
+    private yearText: HTMLSpanElement
     private days: HTMLSpanElement[] = []
 
     constructor(init?: ModelViewProps<CalendarModel>) {
@@ -43,7 +45,14 @@ export class Calendar extends ModelView<CalendarModel> {
         previous.tabIndex = -1
         previous.onclick = () => this.shift(-1)
 
-        this.heading = div()
+        this.monthText = span()
+        this.yearText = span()
+        this.monthText.onwheel = (ev) => this.wheelShift(ev, 1)
+        this.yearText.onwheel = (ev) => this.wheelShift(ev, 12)
+        this.monthText.ondblclick = () => this.showToday()
+        this.yearText.ondblclick = () => this.showToday()
+
+        this.heading = div(this.monthText, text(" "), this.yearText)
         this.heading.classList.add("tx-calendar-heading-text")
 
         const next = button(chevron(-90))
@@ -125,6 +134,22 @@ export class Calendar extends ModelView<CalendarModel> {
         }
     }
 
+    /**
+     * the mouse wheel moves the month (1) or the year (12) back when scrolling up, forward when scrolling down
+     */
+    private wheelShift(ev: WheelEvent, months: number) {
+        if (ev.deltaY === 0) {
+            return
+        }
+        ev.preventDefault()
+        this.shift(ev.deltaY < 0 ? -months : months)
+    }
+
+    private showToday() {
+        this.shown = Temporal.Now.plainDateISO()
+        this.render()
+    }
+
     private shift(months: number) {
         this.shown = this.shown.add({ months })
         this.render()
@@ -148,7 +173,8 @@ export class Calendar extends ModelView<CalendarModel> {
 
     private render() {
         const first = this.shown.with({ day: 1 })
-        this.heading.textContent = `${first.toLocaleString(undefined, { month: "long" })} ${first.year}`
+        this.monthText.textContent = first.toLocaleString(undefined, { month: "long" })
+        this.yearText.textContent = `${first.year}`
 
         const start = gridStart(this.shown)
         const today = Temporal.Now.plainDateISO()

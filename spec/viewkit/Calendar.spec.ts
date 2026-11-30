@@ -233,4 +233,66 @@ describe("view", function () {
             expect(ev.defaultPrevented).to.equal(false)
         })
     })
+
+    describe("Calendar heading", function () {
+        function wheel(element: Element, deltaY: number) {
+            const ev = new WheelEvent("wheel", { deltaY, bubbles: true, composed: true, cancelable: true })
+            element.dispatchEvent(ev)
+            return ev
+        }
+        function heading(calendar: Calendar) {
+            return calendar.shadowRoot!.querySelector(".tx-calendar-heading-text")!.textContent
+        }
+        function monthOf(calendar: Calendar) {
+            return calendar.shadowRoot!.querySelector<HTMLElement>(".tx-calendar-heading-text > span")!
+        }
+        function yearOf(calendar: Calendar) {
+            return calendar.shadowRoot!.querySelectorAll<HTMLElement>(".tx-calendar-heading-text > span")[1]
+        }
+
+        it("the wheel up over the month moves back a month", function () {
+            const calendar = mount(new PlainDateModel("1969-07-20"))
+            wheel(monthOf(calendar), -1)
+            expect(heading(calendar)).to.equal("June 1969")
+        })
+
+        it("the wheel down over the month moves forward a month", function () {
+            const calendar = mount(new PlainDateModel("1969-07-20"))
+            const ev = wheel(monthOf(calendar), 1)
+            expect(heading(calendar)).to.equal("August 1969")
+            expect(ev.defaultPrevented).to.equal(true)
+        })
+
+        it("the wheel over the year moves a year back and forward", function () {
+            const calendar = mount(new PlainDateModel("1969-07-20"))
+            wheel(yearOf(calendar), -1)
+            expect(heading(calendar)).to.equal("July 1968")
+            wheel(yearOf(calendar), 1)
+            wheel(yearOf(calendar), 1)
+            expect(heading(calendar)).to.equal("July 1970")
+        })
+
+        it("the wheel does not change the caret or the model", function () {
+            const model = new PlainDateModel("1969-07-20")
+            const calendar = mount(model)
+            wheel(monthOf(calendar), 1)
+            wheel(monthOf(calendar), -1)
+            expect(caretDate(calendar)).to.equal("1969-07-20")
+            expect(model.value.toString()).to.equal("1969-07-20")
+        })
+
+        it("a double click on the month shows the current month", function () {
+            const calendar = mount(new PlainDateModel("1969-07-20"))
+            monthOf(calendar).dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }))
+            const today = Temporal.Now.plainDateISO()
+            expect(heading(calendar)).to.equal(`${today.toLocaleString(undefined, { month: "long" })} ${today.year}`)
+        })
+
+        it("a double click on the year shows the current month", function () {
+            const calendar = mount(new PlainDateModel("1969-07-20"))
+            yearOf(calendar).dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }))
+            const today = Temporal.Now.plainDateISO()
+            expect(heading(calendar)).to.equal(`${today.toLocaleString(undefined, { month: "long" })} ${today.year}`)
+        })
+    })
 })
