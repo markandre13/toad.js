@@ -4,6 +4,7 @@ import { placePopupVertical } from "../menu/PopupMenu"
 import { button, div, span } from "../util/lsx"
 import txDatePickerCss from "../style/tx-datepicker.css?inline"
 import { Calendar } from "./Calendar"
+import { selectedDate, navigate } from "./dateNavigation"
 import { calendarIcon } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
@@ -66,6 +67,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
 
         this.popup.onmousedown = (ev) => ev.preventDefault()
         this.addEventListener("focusout", (ev) => this.focusOut(ev))
+        this.addEventListener("keydown", (ev) => this.keyDown(ev))
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txDatePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
@@ -105,6 +107,25 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
                 }
                 break
         }
+    }
+
+    /**
+     * with the popup closed, the cursor keys change the date right away
+     */
+    private keyDown(ev: KeyboardEvent) {
+        if (this.isPopupOpen() || this.model === undefined) {
+            return
+        }
+        const date = selectedDate(this.model)
+        if (date === undefined) {
+            return
+        }
+        const nav = navigate(date, date, ev.key)
+        if (nav === undefined) {
+            return
+        }
+        ev.preventDefault()
+        this.model.set({ year: nav.date.year, month: nav.date.month, day: nav.date.day })
     }
 
     /**

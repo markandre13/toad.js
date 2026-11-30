@@ -264,4 +264,47 @@ describe("view", function () {
             expect(picker.shadowRoot!.activeElement).to.equal(button)
         })
     })
+
+    describe("DatePicker keyboard with closed popup", function () {
+        it("ArrowRight changes the date right away", function () {
+            const { model, button } = setup()
+            keyDown(button, "ArrowRight")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-21")
+        })
+
+        it("ArrowDown and ArrowUp change the date by a week", function () {
+            const { model, button } = setup()
+            keyDown(button, "ArrowDown")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-27")
+            keyDown(button, "ArrowUp")
+            keyDown(button, "ArrowUp")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-13")
+        })
+
+        it("PageDown keeps the position in the grid of the month", function () {
+            const { model, button } = setup()
+            keyDown(button, "PageDown")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-08-17")
+        })
+
+        it("the label shows the date after a key", function () {
+            const { label, button } = setup()
+            keyDown(button, "ArrowRight")
+            expect(label.textContent).to.include("July 21, 1969")
+        })
+
+        it("with the popup open the keys move the caret, not the date", function () {
+            const { model, frame, picker } = setup()
+            pointerUp(frame)
+            const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
+            keyDown(calendar, "ArrowRight")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-20")
+        })
+
+        it("other keys do not change the date", function () {
+            const { model, button } = setup()
+            keyDown(button, "a")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-20")
+        })
+    })
 })

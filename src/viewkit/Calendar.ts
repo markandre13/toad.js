@@ -5,26 +5,12 @@ import { button, div, span, table, tbody, td, text, th, thead, tr } from "../uti
 import txCalendarCss from "../style/tx-calendar.css?inline"
 import { chevron } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
+import { gridStart, navigate, selectedDate } from "./dateNavigation"
 
 const txCalendar = new CSSStyleSheet()
 txCalendar.replaceSync(txCalendarCss)
 
 export type CalendarModel = PlainDateModel | ZonedDateTimeModel
-
-function selectedDate(model?: CalendarModel): Temporal.PlainDate | undefined {
-    if (model === undefined || model.isUnknown() || model.isLoading()) {
-        return undefined
-    }
-    const value = model.value
-    return value instanceof Temporal.ZonedDateTime ? value.toPlainDate() : value
-}
-
-const keySteps: Record<string, Temporal.DurationLike> = {
-    ArrowUp: { weeks: -1 },
-    ArrowDown: { weeks: 1 },
-    ArrowLeft: { days: -1 },
-    ArrowRight: { days: 1 },
-}
 
 function weekdayNames(): string[] {
     // 1970-01-04 was a Sunday
@@ -120,41 +106,23 @@ export class Calendar extends ModelView<CalendarModel> {
         this.updateView()
     }
 
-    private gridStart(): Temporal.PlainDate {
-        const first = this.shown.with({ day: 1 })
-        // the grid starts with the sunday on or before the first of the month
-        return first.subtract({ days: first.dayOfWeek % 7 })
-    }
-
     private isVisible(date: Temporal.PlainDate): boolean {
-        const start = this.gridStart()
+        const start = gridStart(this.shown)
         const end = start.add({ days: this.days.length - 1 })
         return Temporal.PlainDate.compare(date, start) >= 0 && Temporal.PlainDate.compare(date, end) <= 0
     }
 
     private keyDown(ev: KeyboardEvent) {
-        if (ev.key in keySteps) {
+        const nav = navigate(this.caret, this.shown, ev.key)
+        if (nav !== undefined) {
             ev.preventDefault()
-            this.caret = this.caret.add(keySteps[ev.key])
-            this.shown = this.caret.with({ day: 1 })
+            this.caret = nav.date
+            this.shown = nav.shown
             this.render()
-        } else if (ev.key === "PageUp" || ev.key === "PageDown") {
-            ev.preventDefault()
-            this.moveCaretByMonth(ev.key === "PageUp" ? -1 : 1)
         } else if (ev.key === " " || ev.key === "Enter") {
             ev.preventDefault()
             this.setDate(this.caret)
         }
-    }
-
-    /**
-     * the caret keeps its position in the grid, e.g. the same row and column
-     */
-    private moveCaretByMonth(months: number) {
-        const offset = this.gridStart().until(this.caret, { largestUnit: "days" }).days
-        this.shown = this.caret.add({ months }).with({ day: 1 })
-        this.caret = this.gridStart().add({ days: offset })
-        this.render()
     }
 
     private shift(months: number) {
@@ -182,7 +150,7 @@ export class Calendar extends ModelView<CalendarModel> {
         const first = this.shown.with({ day: 1 })
         this.heading.textContent = `${first.toLocaleString(undefined, { month: "long" })} ${first.year}`
 
-        const start = this.gridStart()
+        const start = gridStart(this.shown)
         const today = Temporal.Now.plainDateISO()
         const selected = selectedDate(this.model)
 
