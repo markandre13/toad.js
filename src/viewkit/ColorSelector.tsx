@@ -1,5 +1,4 @@
 import { IntegerModel } from "../appkit/IntegerModel"
-import { div, span, text } from "../util/lsx"
 import { hsv2rgb, rgb2hsv } from "../util/color"
 import { Slider } from "./Slider"
 import { TextField } from "./TextField"
@@ -7,6 +6,7 @@ import { RGBModel } from "../appkit/RGBModel"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import styleCss from "../style/tx-colorselector.css?inline"
+import { replaceChildren } from "toad.jsx/jsx-runtime"
 
 const style = new CSSStyleSheet()
 style.replaceSync(styleCss + specialStyle)
@@ -23,9 +23,9 @@ export class ColorSelector extends ModelView<RGBModel> {
     b = new IntegerModel(0, { min: 0, max: 255, step: 1 })
 
     block = false
-    hsCaret = span()
-    oldColor = div()
-    newColor = div()
+    hsCaret: HTMLSpanElement
+    oldColor: HTMLDivElement
+    newColor: HTMLDivElement
 
     constructor(init?: ModelViewProps<RGBModel>) {
         super(init)
@@ -33,14 +33,10 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.hsvChanged = this.hsvChanged.bind(this)
 
         this.attachShadow({ mode: 'open' })
-        const canvas = document.createElement("canvas")
-        canvas.id = "canvas"
-        canvas.width = 256
-        canvas.height = 256
-
+        const canvas = <canvas id="canvas" width={256} height={256} /> as HTMLCanvasElement
         this.drawHueSaturation(canvas)
 
-        this.hsCaret.id = "hsv"
+        this.hsCaret = <span id="hsv" /> as HTMLSpanElement
 
         this.s.signal.add(this.hsvChanged)
         this.h.signal.add(this.hsvChanged)
@@ -96,44 +92,33 @@ export class ColorSelector extends ModelView<RGBModel> {
             skew = undefined
         }
 
-        this.oldColor.id = "oc"
-        this.newColor.id = "nc"
-
-        const labelH = div(text("H"))
-        const labelS = div(text("S"))
-        const labelV = div(text("V"))
-        const labelR = div(text("R"))
-        const labelG = div(text("G"))
-        const labelB = div(text("B"))
-        labelH.id = "lh"
-        labelS.id = "ls"
-        labelV.id = "lv"
-        labelR.id = "lr"
-        labelG.id = "lg"
-        labelB.id = "lb"
-
-        const textH = new TextField({ model: this.h, id: "th" })
-        const textS = new TextField({ model: this.s, id: "ts" })
-        const textV = new TextField({ model: this.v, id: "tv" })
-        const textR = new TextField({ model: this.r, id: "tr" })
-        const textG = new TextField({ model: this.g, id: "tg" })
-        const textB = new TextField({ model: this.b, id: "tb" })
-
-        const sliderV = new Slider({ orientation: "vertical", minColor: "#000", maxColor: "#fff", id: "sv", model: this.v })
-        const sliderR = new Slider({ orientation: "vertical", minColor: "#000", maxColor: "#f00", id: "sr", model: this.r })
-        const sliderG = new Slider({ orientation: "vertical", minColor: "#000", maxColor: "#0f0", id: "sg", model: this.g })
-        const sliderB = new Slider({ orientation: "vertical", minColor: "#000", maxColor: "#00f", id: "sb", model: this.b })
+        this.oldColor = <div id="oc" /> as HTMLDivElement
+        this.newColor = <div id="nc" /> as HTMLDivElement
 
         this.shadowRoot!.adoptedStyleSheets = [style]
-        this.shadowRoot!.replaceChildren(
-            canvas,
-            sliderV,
-            sliderR, sliderG, sliderB,
-            labelH, labelS, labelV, labelR, labelG, labelB,
-            textH, textS, textV, textR, textG, textB,
-            this.oldColor, this.newColor,
-            this.hsCaret
-        )
+        const content = <>
+            {canvas}
+            <Slider orientation="vertical" minColor="#000" maxColor="#fff" id="sv" model={this.v} />
+            <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} />
+            <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} />
+            <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} />
+            <div id="lh">H</div>
+            <div id="ls">S</div>
+            <div id="lv">V</div>
+            <div id="lr">R</div>
+            <div id="lg">G</div>
+            <div id="lb">B</div>
+            <TextField model={this.h} id="th" />
+            <TextField model={this.s} id="ts" />
+            <TextField model={this.v} id="tv" />
+            <TextField model={this.r} id="tr" />
+            <TextField model={this.g} id="tg" />
+            <TextField model={this.b} id="tb" />
+            {this.oldColor}
+            {this.newColor}
+            {this.hsCaret}
+        </>
+        replaceChildren(this.shadowRoot!, content)
     }
 
     override updateModel() {
