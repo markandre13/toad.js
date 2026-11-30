@@ -1,4 +1,5 @@
 import { ValueModel, type ValueModelOptions } from "./ValueModel"
+import { Temporal } from "temporal-polyfill"
 
 export type PlainDateModelOptions = ValueModelOptions<Temporal.PlainDate>
 
