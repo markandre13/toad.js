@@ -51,22 +51,24 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.hours.maxLength = 2
         this.hours.pattern = "(1[012]|0[1-9])"
         this.hours.onkeydown = (ev) => this.hourKeyDown(ev)
+        this.hours.onbeforeinput = (ev) => this.digitsOnly(ev)
         this.hours.onwheel = (ev) => this.hourWheel(ev)
-        this.hours.onfocus = () => this.onFocus()
         this.hours.onblur = () => this.hourBlur()
 
         this.minutes = input()
         this.minutes.maxLength = 2
         this.minutes.pattern = "(1[012345]|0[1-9])"
         this.minutes.onkeydown = (ev) => this.minuteKeyDown(ev)
+        this.minutes.onbeforeinput = (ev) => this.digitsOnly(ev)
         this.minutes.onwheel = (ev) => this.minuteWheel(ev)
-        this.minutes.onfocus = () => this.onFocus()
         this.minutes.onblur = () => this.minuteBlur()
 
         const toggle = button(chevron())
-        toggle.onclick = () => this.togglePopup()
-
+        // the hour and minute fields are the tab stops, space on them opens the popup
+        toggle.tabIndex = -1
         this.root = span(this.hours, text(":"), this.minutes, toggle)
+        // a click into the picker opens or closes the popup, the button's space key sends a click too
+        this.root.onclick = () => this.togglePopup()
         this.root.classList.add("tx-timepicker")
 
         this.hourWheel0 = wheel(25, 115, (i) => pad(i))
@@ -90,6 +92,11 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.popup.onpointerup = (ev) => this.popupUp(ev)
 
         this.addEventListener("focusout", (ev) => this.focusOut(ev))
+        this.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape" && !this.isPopupClosed()) {
+                this.closePopup()
+            }
+        })
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txTimePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
@@ -115,8 +122,25 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     // keys and wheel of the input fields
     //
 
+    /**
+     * only decimal digits can be typed or pasted into the hour and minute fields
+     */
+    private digitsOnly(ev: InputEvent) {
+        if (!ev.inputType.startsWith("insert")) {
+            return
+        }
+        const text = ev.data ?? ev.dataTransfer?.getData("text/plain") ?? ""
+        if (/\D/.test(text)) {
+            ev.preventDefault()
+        }
+    }
+
     private hourKeyDown(ev: KeyboardEvent) {
         switch (ev.key) {
+            case " ": {
+                ev.preventDefault()
+                this.togglePopup()
+            } break
             case "Enter": {
                 this.focusMinutes()
                 ev.preventDefault()
@@ -139,6 +163,10 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     }
     private minuteKeyDown(ev: KeyboardEvent) {
         switch (ev.key) {
+            case " ": {
+                ev.preventDefault()
+                this.togglePopup()
+            } break
             case "ArrowLeft": {
                 if (this.minutes.selectionStart === 0 && this.minutes.selectionEnd === 0) {
                     this.hours.focus()
@@ -222,11 +250,6 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     // focus and blur
     //
 
-    private onFocus() {
-        if (this.isPopupClosed()) {
-            this.openPopup()
-        }
-    }
     private hourBlur() {
         const hour = parseInt(this.hours.value)
         if (this.model !== undefined && hour >= 0 && hour <= 23) {

@@ -2,6 +2,7 @@ import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { TimePicker } from "@toad/viewkit/TimePicker"
 import { expect } from "chai"
 import { afterEach, describe, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Temporal } from "temporal-polyfill"
 
 function setup(value = "1969-07-20T20:17:40[America/New_York]") {
@@ -141,15 +142,41 @@ describe("view", function () {
             expect(popup.style.display).to.not.equal("block")
         })
 
-        it("focusing an input opens the popup", function () {
+        it("focusing an input does not open the popup", function () {
             const { hours, popup } = setup()
             hours.focus()
+            expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("a click into an input opens and closes the popup", function () {
+            const { hours, popup } = setup()
+            hours.click()
             expect(popup.style.display).to.equal("block")
+            hours.click()
+            expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("space on the button opens and closes the popup", async function () {
+            const { button, popup } = setup()
+            button.focus()
+            await userEvent.keyboard(" ")
+            expect(popup.style.display).to.equal("block")
+            await userEvent.keyboard(" ")
+            expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("escape closes the popup", function () {
+            const { hours, popup } = setup()
+            hours.click()
+            expect(popup.style.display).to.equal("block")
+            hours.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }))
+            expect(popup.style.display).to.not.equal("block")
         })
 
         it("the popup closes when the focus leaves the picker", function () {
             const { hours, popup } = setup()
             hours.focus()
+            hours.click()
             expect(popup.style.display).to.equal("block")
             const outside = document.createElement("input")
             document.body.append(outside)
@@ -159,7 +186,7 @@ describe("view", function () {
 
         it("the popup stays open when the focus moves within the picker", function () {
             const { hours, minutes, button, popup } = setup()
-            hours.focus()
+            hours.click()
             minutes.focus()
             expect(popup.style.display).to.equal("block")
             button.focus()
@@ -179,6 +206,7 @@ describe("view", function () {
 
         it("a mouse down in the popup keeps the focus on the input", function () {
             const { hours, popup } = setup()
+            hours.click()
             hours.focus()
             popup.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))
             expect(document.activeElement?.tagName.toLowerCase()).to.not.equal("body")
@@ -191,6 +219,57 @@ describe("view", function () {
             expect(popup.style.display).to.equal("block")
             document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }))
             expect(popup.style.display).to.not.equal("block")
+        })
+    })
+
+    describe("TimePicker input fields", function () {
+        it("space in the hour field opens and closes the popup", async function () {
+            const { hours, popup } = setup()
+            hours.focus()
+            await userEvent.keyboard(" ")
+            expect(popup.style.display).to.equal("block")
+            await userEvent.keyboard(" ")
+            expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("only digits can be inserted", function () {
+            const { hours } = setup()
+            const letter = new InputEvent("beforeinput", { inputType: "insertText", data: "a", cancelable: true })
+            hours.dispatchEvent(letter)
+            expect(letter.defaultPrevented).to.equal(true)
+            const digit = new InputEvent("beforeinput", { inputType: "insertText", data: "7", cancelable: true })
+            hours.dispatchEvent(digit)
+            expect(digit.defaultPrevented).to.equal(false)
+        })
+
+        it("pasted text with other characters is refused", function () {
+            const { minutes } = setup()
+            const paste = new InputEvent("beforeinput", { inputType: "insertFromPaste", data: "1x", cancelable: true })
+            minutes.dispatchEvent(paste)
+            expect(paste.defaultPrevented).to.equal(true)
+        })
+
+        it("typing a letter leaves the value unchanged", async function () {
+            const { hours } = setup()
+            hours.focus()
+            hours.setSelectionRange(0, 2)
+            await userEvent.keyboard("a")
+            expect(hours.value).to.equal("20")
+        })
+
+        it("typing a digit changes the value", async function () {
+            const { hours } = setup()
+            hours.focus()
+            hours.setSelectionRange(0, 2)
+            await userEvent.keyboard("7")
+            expect(hours.value).to.equal("7")
+        })
+    })
+
+    describe("TimePicker tab order", function () {
+        it("the button is not a tab stop", function () {
+            const { button } = setup()
+            expect(button.tabIndex).to.equal(-1)
         })
     })
 })
