@@ -1,4 +1,4 @@
-import { type HTMLElementProps } from "toad.jsx"
+import { type JSX, type HTMLElementProps } from "toad.jsx"
 import { View } from "./View"
 import { slot } from '../util/lsx'
 
@@ -29,18 +29,11 @@ export class Form extends View {
         this.shadowRoot!.appendChild(slot())
     }
 }
-export class FormLabel<T> extends ModelView<Model<T>> {
-    constructor(init?: ModelViewProps<Model<T>>) {
-        super(init)
-    }
-    override updateView(): void {
-        if (this.model?.label) {
-            this.innerHTML = this.model.label
-        } else {
-            this.innerHTML = ""
-        }
-    }
+
+export function FormLabel<T>({ model, ...rest }: ModelViewProps<Model<T>> & JSX.HTMLLabelElementProps) {
+    return <label {...rest}>{() => model?.label}</label>
 }
+
 export class FormField extends View { }
 
 export class FormHelp<T> extends ModelView<Model<T>> {
@@ -69,12 +62,6 @@ export class FormHelp<T> extends ModelView<Model<T>> {
 
 View.define("tx-form", Form)
 
-// while this works in Safari, it fails in Chrome because they do not
-// inherit from HTMLLabelElement, HTMLDivElement
-
-// View.define("tx-formlabel", FormLabel, { extends: "label" })
-// View.define("tx-formfield", FormField, { extends: "div" })
-// View.define("tx-formhelp", FormHelp, { extends: "div" })
-View.define("tx-formlabel", FormLabel)
+// View.define("tx-formlabel", FormLabel)
 View.define("tx-formfield", FormField)
 View.define("tx-formhelp", FormHelp)

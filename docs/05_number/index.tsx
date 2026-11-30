@@ -11,11 +11,11 @@ import { TextField } from "@toad/viewkit/TextField"
 // Application Layer
 //
 
-let floatModel = new NumberModel(42, { min: 0, max: 99 })
-let integerModel = new IntegerModel(42, { min: 0, max: 99 })
+let floatModel = new NumberModel(42, { min: 0, max: 99, step: 1 })
+let integerModel = new IntegerModel(42, { min: 0, max: 99, step: 1 })
 
-const sliderEnabled = new NumberModel(42, { min: 0, max: 99 })
-const sliderDisabled = new NumberModel(83, { min: 0, max: 99, enabled: false })
+const sliderEnabled = new NumberModel(42, { min: 0, max: 99, step: 1 })
+const sliderDisabled = new NumberModel(83, { min: 0, max: 99, step: 1, enabled: false })
 
 const colorModel = new RGBModel({ r: 255, g: 128, b: 0 })
 

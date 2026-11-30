@@ -7,6 +7,7 @@ import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import styleCss from "../style/tx-colorselector.css?inline"
 import { replaceChildren } from "toad.jsx/jsx-runtime"
+import { FormLabel } from "./Form"
 
 /** the hue and saturation canvas is a square, the caret is placed on it */
 const CANVAS_SIZE = 256
@@ -20,13 +21,13 @@ style.replaceSync(styleCss + specialStyle)
 // i know, this implementation is a mess. i just wanted to get it done.
 
 export class ColorSelector extends ModelView<RGBModel> {
-    h = new IntegerModel(0, { min: 0, max: 360, step: 1 })
-    s = new IntegerModel(0, { min: 0, max: 100, step: 1 })
-    v = new IntegerModel(0, { min: 0, max: 100, step: 1 })
+    h = new IntegerModel(0, { min: 0, max: 360, step: 1, label: "H" })
+    s = new IntegerModel(0, { min: 0, max: 100, step: 1, label: "S" })
+    v = new IntegerModel(0, { min: 0, max: 100, step: 1, label: "V" })
 
-    r = new IntegerModel(0, { min: 0, max: 255, step: 1 })
-    g = new IntegerModel(0, { min: 0, max: 255, step: 1 })
-    b = new IntegerModel(0, { min: 0, max: 255, step: 1 })
+    r = new IntegerModel(0, { min: 0, max: 255, step: 1, label: "R" })
+    g = new IntegerModel(0, { min: 0, max: 255, step: 1, label: "G" })
+    b = new IntegerModel(0, { min: 0, max: 255, step: 1, label: "B" })
 
     block = false
     hsCaret: HTMLSpanElement
@@ -111,12 +112,12 @@ export class ColorSelector extends ModelView<RGBModel> {
             <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} />
             <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} />
             <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} />
-            <div id="lh">H</div>
-            <div id="ls">S</div>
-            <div id="lv">V</div>
-            <div id="lr">R</div>
-            <div id="lg">G</div>
-            <div id="lb">B</div>
+            <FormLabel id="lh" htmlFor="th" model={this.h}/>
+            <FormLabel id="ls" htmlFor="ts" model={this.s}/>
+            <FormLabel id="lv" htmlFor="tv" model={this.v}/>
+            <FormLabel id="lr" htmlFor="tr" model={this.r}/>
+            <FormLabel id="lg" htmlFor="tg" model={this.g}/>
+            <FormLabel id="lb" htmlFor="tb" model={this.b}/>
             <TextField model={this.h} id="th" />
             <TextField model={this.s} id="ts" />
             <TextField model={this.v} id="tv" />
@@ -134,7 +135,7 @@ export class ColorSelector extends ModelView<RGBModel> {
         if (!this.model) {
             return
         }
-        const rgb = {r: this.r.value, g: this.g.value, b: this.b.value}
+        const rgb = { r: this.r.value, g: this.g.value, b: this.b.value }
         this.model.value = rgb
     }
 

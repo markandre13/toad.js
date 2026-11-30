@@ -36,35 +36,33 @@ export class TextField extends ModelView<TextFieldModel> {
 
     constructor(init?: ModelViewProps<TextFieldModel>) {
         super(init)
-        this.input = document.createElement("input")
-        this.input.classList.add("tx-text")
-
-        this.input.onkeydown = (e: KeyboardEvent) => {
-            if (e.key === "Enter" && !(this.model instanceof TextModel)) {
-                this.updateModel()
-            }
-        }
-        this.input.onblur = (_e: FocusEvent) => {
-            if (!(this.model instanceof TextModel)) {
-                this.updateModel()
-            }
-        }
-        this.input.oninput = () => {
-            if (this.model instanceof TextModel) {
-                this.updateModel()
-            }
-        }
-
         this.wheel = this.wheel.bind(this)
-        this.input.onwheel = this.wheel
-
-        this.input.ondblclick = () => {
-            this.model?.resetToDefault()
-        }
+        this.input = <input
+            class="tx-text"
+            onkeydown={(e: KeyboardEvent) => {
+                if (e.key === "Enter" && !(this.model instanceof TextModel)) {
+                    this.updateModel()
+                }
+            }}
+            onblur={() => {
+                if (!(this.model instanceof TextModel)) {
+                    this.updateModel()
+                }
+            }}
+            oninput={() => {
+                if (this.model instanceof TextModel) {
+                    this.updateModel()
+                }
+            }}
+            onwheel={this.wheel}
+            ondblclick={() => {
+                this.model?.resetToDefault()
+            }}
+        /> as HTMLInputElement
 
         this.attachShadow({ mode: "open", delegatesFocus: true })
         this.shadowRoot!.adoptedStyleSheets = [txText]
-        this.shadowRoot!.appendChild(this.input)
+        this.shadowRoot!.replaceChildren(this.input)
         this.updateView()
     }
 
