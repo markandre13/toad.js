@@ -5,6 +5,7 @@
     font-family: var(--tx-font-family);
     font-size: var(--tx-edit-font-size);
     color: var(--tx-gray-800);
+    margin: var(--tx-component-margin);
 }
 
 .tx-calendar-heading {
@@ -80,7 +81,10 @@ td > span.tx-selected {
     border-color: var(--tx-selection-color);
 }
 
-:host(:focus-visible) {
-    outline: 1px solid var(--tx-outline-color);
-    border-radius: var(--tx-border-radius);
+td > span.tx-caret {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+}
+:host(:focus-within) td > span.tx-caret {
+    outline-color: var(--tx-outline-color);
 }

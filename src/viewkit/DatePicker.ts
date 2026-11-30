@@ -48,7 +48,10 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
         this.popup = div(this.calendar)
         this.popup.classList.add("tx-datepicker-popup")
         this.popup.onkeydown = (ev) => {
-            if (ev.key === "Escape" && this.isPopupOpen()) {
+            if (!this.isPopupOpen()) {
+                return
+            }
+            if (ev.key === "Escape" || ev.key === " " || ev.key === "Enter") {
                 ev.preventDefault()
                 this.closePopup()
                 this.button.focus()

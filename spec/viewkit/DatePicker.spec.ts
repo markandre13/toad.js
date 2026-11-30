@@ -214,12 +214,25 @@ describe("view", function () {
             expect(picker.shadowRoot!.activeElement?.tagName.toLowerCase()).to.equal("tx-calendar")
         })
 
-        it("cursor keys in the popup move the date", function () {
-            const { model, picker, frame } = setup()
+        it("cursor keys in the popup move the caret, space sets the date and closes the popup", function () {
+            const { model, picker, frame, popup } = setup()
             pointerUp(frame)
             const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
             keyDown(calendar, "ArrowRight")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-20")
+            keyDown(calendar, " ")
             expect(model.value.toPlainDate().toString()).to.equal("1969-07-21")
+            expect(isOpen(popup)).to.equal(false)
+        })
+
+        it("enter in the popup sets the date and closes the popup", function () {
+            const { model, picker, frame, popup } = setup()
+            pointerUp(frame)
+            const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
+            keyDown(calendar, "ArrowRight")
+            keyDown(calendar, "Enter")
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-21")
+            expect(isOpen(popup)).to.equal(false)
         })
 
         it("escape in the popup closes it and focuses the button", function () {
