@@ -82,6 +82,9 @@
 }
 
 .tx-timepicker-wheel-box {
+    /* the popup takes the width of the picker, the wheels are scaled to fit, see openPopup() */
+    --tx-timepicker-scale: 1;
+    box-sizing: border-box;
     position: fixed;
     display: none;
     overflow: hidden;
@@ -96,7 +99,7 @@
 .tx-timepicker-wheel-container {
     position: relative;
     display: inline-block;
-    width: 150px;
+    width: calc(150px * var(--tx-timepicker-scale));
     height: 200px;
     margin: 0;
     padding: 0;
@@ -106,7 +109,7 @@
     position: absolute;
     top: 83px;
     left: 0;
-    width: 150px;
+    width: calc(150px * var(--tx-timepicker-scale));
     height: 34px;
     border-radius: 4px;
     background: var(--tx-gray-100);
@@ -116,7 +119,7 @@
     position: absolute;
     top: -83px;
     left: 0;
-    width: 150px;
+    width: calc(150px * var(--tx-timepicker-scale));
     height: 200px;
     margin: 0;
     padding: 0;
@@ -124,7 +127,7 @@
     perspective: 200px;
 }
 .tx-timepicker-wheel {
-    width: 100px;
+    width: calc(100px * var(--tx-timepicker-scale));
     height: 200px;
     position: absolute;
     transform-style: preserve-3d;
@@ -137,7 +140,7 @@
 .tx-timepicker-wheel-label {
     position: absolute;
     box-sizing: border-box;
-    width: 50px;
+    width: calc(50px * var(--tx-timepicker-scale));
     height: 30px;
     margin: 0;
     padding: 0;

@@ -272,4 +272,12 @@ describe("view", function () {
             expect(button.tabIndex).to.equal(-1)
         })
     })
+
+    describe("TimePicker popup width", function () {
+        it("the popup is as wide as the picker", function () {
+            const { button, popup, timepicker } = setup()
+            button.click()
+            expect(popup.getBoundingClientRect().width).to.be.closeTo(timepicker.getBoundingClientRect().width, 0.5)
+        })
+    })
 })

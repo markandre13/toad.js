@@ -16,7 +16,7 @@ function wheel(x: number, z: number, label: (i: number) => string): HTMLDivEleme
     const w = div(...array(24, (i) => {
         const l = div(text(label(i)))
         l.classList.add("tx-timepicker-wheel-label")
-        l.style.transform = `translateX(${x}px) translateY(85px) rotateX(${-i / 24 * 360}deg) translateZ(${z}px)`
+        l.style.transform = `translateX(calc(${x}px * var(--tx-timepicker-scale))) translateY(85px) rotateX(${-i / 24 * 360}deg) translateZ(${z}px)`
         return l
     }))
     w.classList.add("tx-timepicker-wheel")
@@ -283,6 +283,10 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         return this.popup.style.display !== "block"
     }
     private openPopup() {
+        // the wheels are laid out for 150px, the popup takes the width of the picker
+        const width = this.root.getBoundingClientRect().width
+        this.popup.style.width = `${width}px`
+        this.popup.style.setProperty("--tx-timepicker-scale", `${width / 150}`)
         placePopupVertical(this.root, this.popup)
         this.popup.style.display = "block"
         window.addEventListener("pointerdown", this.closeOnOutsidePointer, true)
