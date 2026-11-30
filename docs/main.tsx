@@ -19,6 +19,7 @@ export enum TAB {
     SPECIAL = "special",
     DESIGN = "design",
     COMBOBOX = "combobox",
+    TIMEPICKER = "timepicker",
 }
 
 window.onload = () => {
@@ -46,6 +47,7 @@ window.onload = () => {
             <Tab value={TAB.SPECIAL} label="Special" content={() => import("./11_special")} />
             <Tab value={TAB.DESIGN} label="Design" content={() => import("./12_design")} />
             <Tab value={TAB.COMBOBOX} label="ComboBox" content={() => import("./13_combobox")} />
+            <Tab value={TAB.TIMEPICKER} label="TimePicker" content={() => import("./14_timepicker")} />
         </Tabs>
     </>)
 }

@@ -1,0 +1,155 @@
+:host {
+    display: inline-flex;
+    align-items: flex-start;
+    width: auto;
+    margin: var(--tx-component-margin);
+}
+
+.tx-timepicker {
+    display: inline-flex;
+    flex-direction: row;
+    box-sizing: border-box;
+    height: var(--tx-component-height);
+    line-height: var(--tx-component-line-height);
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    border: var(--tx-border-width) solid var(--tx-border-color);
+    border-radius: var(--tx-border-radius);
+    background-color: var(--tx-edit-bg-color);
+    color: var(--tx-edit-fg-color);
+    font-family: var(--tx-font-family);
+    font-size: var(--tx-edit-font-size);
+    font-weight: var(--tx-edit-font-weight);
+}
+.tx-timepicker:hover {
+    border-color: var(--tx-border-color-hover);
+}
+.tx-timepicker:focus-within {
+    border-color: var(--tx-outline-color);
+}
+.tx-timepicker.tx-error {
+    border-color: var(--tx-warning-color);
+}
+.tx-timepicker.tx-error > input {
+    color: var(--tx-warning-color);
+}
+
+.tx-timepicker > input {
+    box-sizing: border-box;
+    width: 2.2em;
+    margin: 0;
+    padding: 0 0 0 7px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+}
+.tx-timepicker > input:first-child {
+    padding-right: 1px;
+}
+.tx-timepicker > input:last-child {
+    padding-left: 1px;
+}
+
+.tx-timepicker > button {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--tx-component-height);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-left: var(--tx-border-width) solid var(--tx-border-color);
+    background-color: var(--tx-gray-75);
+    outline: none;
+}
+.tx-timepicker > button:hover {
+    background-color: var(--tx-gray-50);
+}
+.tx-timepicker > button > svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--tx-gray-700);
+}
+.tx-timepicker > button:hover > svg {
+    fill: var(--tx-gray-900);
+}
+
+.tx-timepicker-wheel-box {
+    position: fixed;
+    display: none;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    background-color: var(--tx-gray-50);
+    border: 1px solid var(--tx-gray-400);
+    border-radius: 4px;
+    filter: drop-shadow(rgba(0, 0, 0, 0.5) 0px 1px 4px);
+    z-index: 99;
+}
+.tx-timepicker-wheel-container {
+    position: relative;
+    display: inline-block;
+    width: 150px;
+    height: 200px;
+    margin: 0;
+    padding: 0;
+    perspective: 200px;
+}
+.tx-timepicker-focus-container {
+    position: absolute;
+    top: 83px;
+    left: 0;
+    width: 150px;
+    height: 34px;
+    border-radius: 4px;
+    background: var(--tx-gray-100);
+    overflow: hidden;
+}
+.tx-timepicker-focus {
+    position: absolute;
+    top: -83px;
+    left: 0;
+    width: 150px;
+    height: 200px;
+    margin: 0;
+    padding: 0;
+    line-height: 34px;
+    perspective: 200px;
+}
+.tx-timepicker-wheel {
+    width: 100px;
+    height: 200px;
+    position: absolute;
+    transform-style: preserve-3d;
+    transform: translateZ(-100px) rotateX(0deg);
+    transition: transform 0.2s ease-in-out;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+.tx-timepicker-wheel-label {
+    position: absolute;
+    box-sizing: border-box;
+    width: 50px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    line-height: 30px;
+    font-size: var(--tx-edit-font-size);
+    letter-spacing: 0.05rem;
+    color: var(--tx-gray-600);
+    background: var(--tx-gray-50);
+    text-align: center;
+    backface-visibility: hidden;
+}
+.tx-timepicker-focus > .tx-timepicker-wheel > .tx-timepicker-wheel-label {
+    color: var(--tx-gray-900);
+    background: var(--tx-gray-100);
+}
