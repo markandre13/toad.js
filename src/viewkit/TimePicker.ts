@@ -11,6 +11,10 @@ txTimePicker.replaceSync(txTimePickerCss)
 
 /** the wheel has 24 hours, 12 five minute steps, one step is 15 degrees */
 const WHEEL_STEP = 15
+/** a pointer move of this many pixels or less is a small move */
+const SMALL_MOVE_PX = 1
+/** beyond the top and bottom of the wheel, the wheel turns this many degrees for each pixel the pointer moves */
+const EDGE_DEGREES_PER_PIXEL = 1
 const WHEEL_RADIUS = 115
 const WHEEL_PERSPECTIVE = 200
 const WHEEL_TOP = 100
@@ -47,6 +51,11 @@ function screenAngle(y: number): number {
         }
     }
     return (lo + hi) / 2
+}
+
+/** true when the screen y is beyond the part of the wheel which is visible without folding */
+function isBeyondEdge(y: number): boolean {
+    return y < screenY(MAX_PHI) || y > screenY(-MAX_PHI)
 }
 
 function pad(n: number): string {
@@ -360,6 +369,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.setWheels()
     }
     private setWheels() {
+        console.log(`setWheels() ${this.hourRotation} ${this.minuteRotation}`)
         for (const w of [this.hourWheel0, this.hourWheel1]) {
             w.style.transform = `translateZ(-100px) rotateX(${this.hourRotation}deg)`
         }
@@ -399,14 +409,24 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         }
         ev.preventDefault()
         const y = this.wheelY(ev)
+        const moved = y - this.lastY
         const current = this.downIsHour ? this.hourRotation : this.minuteRotation
         let rotation = this.downR + (screenAngle(y) - this.downPhi)
-        if (Math.abs(y - this.lastY) <= 2 && Math.abs(rotation - current) > WHEEL_STEP) {
-            // the projection of the wheel is compressed near its top and bottom, there a small move
-            // covers several steps, so the move is limited to one step
-            rotation = current + Math.sign(rotation - current) * WHEEL_STEP
+        if (moved !== 0 && isBeyondEdge(y)) {
+            // beyond the top or bottom of the wheel the pointer is not on the wheel anymore, the wheel
+            // keeps turning with the pointer, so that it can be turned by 360 degrees
+            // moving the pointer down lowers the rotation
+            rotation = current - moved * EDGE_DEGREES_PER_PIXEL
             this.downR = rotation
             this.anchor(ev)
+        } else if (moved !== 0 && Math.abs(moved) <= SMALL_MOVE_PX) {
+            // a small move changes the value by at most one step
+            if (Math.abs(rotation - current) > WHEEL_STEP) {
+                // moving the pointer down lowers the rotation
+                rotation = current - Math.sign(moved) * WHEEL_STEP
+                this.downR = rotation
+                this.anchor(ev)
+            }
         }
         this.lastY = y
         this.setRotation(rotation)

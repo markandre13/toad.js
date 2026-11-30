@@ -343,6 +343,33 @@ describe("view", function () {
             expect(worst).to.be.lessThan(WHEEL_STEP_DEGREES + 0.01)
         })
 
+        it("at the center of the wheel a small move changes the hour by less than one step", function () {
+            const { picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX: hour, clientY: top + 100, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            const start = hourRotation(picker)
+            popup.dispatchEvent(new PointerEvent("pointermove", { clientX: hour, clientY: top + 101, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            const change = Math.abs(hourRotation(picker) - start)
+            expect(change).to.be.greaterThan(0)
+            expect(change).to.be.lessThan(WHEEL_STEP_DEGREES)
+            release(popup, hour, top + 101)
+        })
+
+        it("beyond the top the wheel turns one degree for each pixel the pointer moves", function () {
+            const { picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX: hour, clientY: top - 10, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            const start = hourRotation(picker)
+            for (let i = 1; i <= 36; ++i) {
+                popup.dispatchEvent(new PointerEvent("pointermove", { clientX: hour, clientY: top - 10 - i * 10, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+                // moving the pointer up turns the wheel up
+                expect(hourRotation(picker) - start).to.be.closeTo(i * 10, 0.01)
+            }
+            release(popup, hour, top - 370)
+        })
+
         it("dragging down and back up returns to the start, the wheel follows the pointer", function () {
             const { picker, button } = setup()
             button.click()
