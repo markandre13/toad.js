@@ -46,7 +46,8 @@
     width: var(--tx-component-height);
     height: 100%;
     margin: 0;
-    padding: 0;
+    /* with the border, the content is 23px wide, the padding makes it 22px so the icon is centered on whole pixels */
+    padding: 0 0 0 1px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -65,6 +66,8 @@
     width: 16px;
     height: 16px;
     fill: var(--tx-gray-700);
+    /* the icon's 32 units are half a pixel each, this moves its edges onto whole pixels */
+    transform: translate(0.5px, 0.5px);
 }
 .tx-datepicker > button:hover > span > svg {
     fill: var(--tx-gray-900);
