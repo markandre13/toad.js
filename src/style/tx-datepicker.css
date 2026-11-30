@@ -1,13 +1,14 @@
 :host {
     display: inline-flex;
     align-items: flex-start;
-    width: auto;
+    min-width: var(--tx-component-width);
     margin: var(--tx-component-margin);
 }
 
 .tx-datepicker {
     display: inline-flex;
     flex-direction: row;
+    flex-grow: 1;
     box-sizing: border-box;
     height: var(--tx-component-height);
     line-height: var(--tx-component-line-height);
@@ -36,6 +37,7 @@
 }
 
 .tx-datepicker > span {
+    flex-grow: 1;
     padding: 0 7px;
     white-space: nowrap;
 }

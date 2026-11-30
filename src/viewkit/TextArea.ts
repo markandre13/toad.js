@@ -22,9 +22,13 @@ import { TextTool } from "./TextTool"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import txTextCss from "../style/tx-text.css?inline"
+import txTextAreaCss from "../style/tx-textarea.css?inline"
 
 const txText = new CSSStyleSheet()
 txText.replaceSync(txTextCss + specialStyle)
+
+const txTextArea = new CSSStyleSheet()
+txTextArea.replaceSync(txTextAreaCss)
 
 /**
  * @category View
@@ -137,7 +141,7 @@ export class TextArea extends ModelView<TextModel> {
         }
 
         this.attachShadow({mode: 'open'})
-        this.shadowRoot!.adoptedStyleSheets = [txText]
+        this.shadowRoot!.adoptedStyleSheets = [txText, txTextArea]
         this.shadowRoot!.appendChild(content)
     }
     

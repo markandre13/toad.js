@@ -1,0 +1,4 @@
+:host {
+    min-width: var(--tx-component-width);
+    min-height: var(--tx-component-height);
+}
