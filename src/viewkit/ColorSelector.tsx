@@ -10,7 +10,7 @@ import { replaceChildren } from "toad.jsx/jsx-runtime"
 import { FormLabel } from "./Form"
 
 /** the hue and saturation canvas is a square, the caret is placed on it */
-const CANVAS_SIZE = 256
+const CANVAS_SIZE = 200
 const RADIUS = CANVAS_SIZE / 2
 /** the canvas is inset from the top and left of the component */
 const CANVAS_OFFSET = 8
@@ -108,25 +108,29 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.shadowRoot!.adoptedStyleSheets = [style]
         const content = <>
             {canvas}
-            <Slider orientation="vertical" minColor="#000" maxColor="#fff" id="sv" model={this.v} />
-            <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} />
-            <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} />
-            <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} />
-            <FormLabel id="lh" htmlFor="th" model={this.h}/>
-            <FormLabel id="ls" htmlFor="ts" model={this.s}/>
-            <FormLabel id="lv" htmlFor="tv" model={this.v}/>
-            <FormLabel id="lr" htmlFor="tr" model={this.r}/>
-            <FormLabel id="lg" htmlFor="tg" model={this.g}/>
-            <FormLabel id="lb" htmlFor="tb" model={this.b}/>
-            <TextField model={this.h} id="th" />
-            <TextField model={this.s} id="ts" />
-            <TextField model={this.v} id="tv" />
-            <TextField model={this.r} id="tr" />
-            <TextField model={this.g} id="tg" />
-            <TextField model={this.b} id="tb" />
-            {this.oldColor}
-            {this.newColor}
             {this.hsCaret}
+            <div class="tx-sliders">
+                <Slider orientation="vertical" minColor="#000" maxColor="#fff" id="sv" model={this.v} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} />
+            </div>
+            <div class="tx-fields">
+                <FormLabel id="lh" htmlFor="th" model={this.h} />
+                <TextField model={this.h} id="th" />
+                <FormLabel id="ls" htmlFor="ts" model={this.s} />
+                <TextField model={this.s} id="ts" />
+                <FormLabel id="lv" htmlFor="tv" model={this.v} />
+                <TextField model={this.v} id="tv" />
+                <FormLabel id="lr" htmlFor="tr" model={this.r} />
+                <TextField model={this.r} id="tr" />
+                <FormLabel id="lg" htmlFor="tg" model={this.g} />
+                <TextField model={this.g} id="tg" />
+                <FormLabel id="lb" htmlFor="tb" model={this.b} />
+                <TextField model={this.b} id="tb" />
+                {this.oldColor}
+                {this.newColor}
+            </div>
         </>
         replaceChildren(this.shadowRoot!, content)
     }
