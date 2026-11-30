@@ -1,13 +1,13 @@
 :host {
     display: inline-block;
     position: relative;
-    width: 354px;
-    height: 344px;
+    width: calc(var(--tx-colorselector-size) + 98px);
+    height: calc(var(--tx-colorselector-size) + 88px);
 }
 #canvas {
     position: absolute;
-    top: 8px;
-    left: 8px;
+    top: var(--tx-colorselector-offset);
+    left: var(--tx-colorselector-offset);
 }
 #hsv {
     position: absolute;
@@ -24,31 +24,31 @@
 }
 #sv {
     position: absolute;
-    top: 8px;
-    left: 264px;
-    height: 256px;
+    top: var(--tx-colorselector-offset);
+    left: calc(var(--tx-colorselector-size) + var(--tx-colorselector-offset));
+    height: var(--tx-colorselector-size);
 }
 #sr {
     position: absolute;
-    top: 8px;
-    left: 294px;
-    height: 256px;
+    top: var(--tx-colorselector-offset);
+    left: calc(var(--tx-colorselector-size) + 30px + var(--tx-colorselector-offset));
+    height: var(--tx-colorselector-size);
 }
 #sg {
     position: absolute;
-    top: 8px;
-    left: 314px;
-    height: 256px;
+    top: var(--tx-colorselector-offset);
+    left: calc(var(--tx-colorselector-size) + 50px + var(--tx-colorselector-offset));
+    height: var(--tx-colorselector-size);
 }
 #sb {
     position: absolute;
-    top: 8px;
-    left: 332px;
-    height: 256px;
+    top: var(--tx-colorselector-offset);
+    left: calc(var(--tx-colorselector-size) + 68px + var(--tx-colorselector-offset));
+    height: var(--tx-colorselector-size);
 }
 #lh {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 8px;
     width: 14px;
     height: 28px;
@@ -58,13 +58,13 @@
 }
 #th {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 22px;
     width: 45px;
 }
 #ls {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 75px;
     width: 14px;
     height: 28px;
@@ -74,13 +74,13 @@
 }
 #ts {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 89px;
     width: 45px;
 }
 #lv {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 142px;
     width: 14px;
     height: 28px;
@@ -90,14 +90,14 @@
 }
 #tv {
     position: absolute;
-    top: 272px;
+    top: calc(var(--tx-colorselector-size) + 16px);
     left: 156px;
     width: 45px;
 }
 
 #lr {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 8px;
     width: 14px;
     height: 28px;
@@ -107,13 +107,13 @@
 }
 #tr {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 22px;
     width: 45px;
 }
 #lg {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 75px;
     width: 14px;
     height: 28px;
@@ -123,13 +123,13 @@
 }
 #tg {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 89px;
     width: 45px;
 }
 #lb {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 142px;
     width: 14px;
     height: 28px;
@@ -139,21 +139,21 @@
 }
 #tb {
     position: absolute;
-    top: 308px;
+    top: calc(var(--tx-colorselector-size) + 52px);
     left: 156px;
     width: 45px;
 }
 #oc {
     position: absolute;
-    top: 280px;
-    left: 236px;
+    top: calc(var(--tx-colorselector-size) + 24px);
+    left: calc(var(--tx-colorselector-size) - 20px);
     width: 48px;
     height: 48px;
 }
 #nc {
     position: absolute;
-    top: 280px;
-    left: 284px;
+    top: calc(var(--tx-colorselector-size) + 24px);
+    left: calc(var(--tx-colorselector-size) + 28px);
     width: 48px;
     height: 48px;
 }

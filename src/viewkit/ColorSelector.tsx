@@ -8,6 +8,12 @@ import { specialStyle } from "../style/tx-special"
 import styleCss from "../style/tx-colorselector.css?inline"
 import { replaceChildren } from "toad.jsx/jsx-runtime"
 
+/** the hue and saturation canvas is a square, the caret is placed on it */
+const CANVAS_SIZE = 256
+const RADIUS = CANVAS_SIZE / 2
+/** the canvas is inset from the top and left of the component */
+const CANVAS_OFFSET = 8
+
 const style = new CSSStyleSheet()
 style.replaceSync(styleCss + specialStyle)
 
@@ -33,7 +39,10 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.hsvChanged = this.hsvChanged.bind(this)
 
         this.attachShadow({ mode: 'open' })
-        const canvas = <canvas id="canvas" width={256} height={256} /> as HTMLCanvasElement
+        // the layout in tx-colorselector.css is relative to the size of the canvas
+        this.style.setProperty("--tx-colorselector-size", `${CANVAS_SIZE}px`)
+        this.style.setProperty("--tx-colorselector-offset", `${CANVAS_OFFSET}px`)
+        const canvas = <canvas id="canvas" width={CANVAS_SIZE} height={CANVAS_SIZE} /> as HTMLCanvasElement
         this.drawHueSaturation(canvas)
 
         this.hsCaret = <span id="hsv" /> as HTMLSpanElement
@@ -64,29 +73,29 @@ export class ColorSelector extends ModelView<RGBModel> {
             let x = ev.clientX - b.x
             let y = ev.clientY - b.y
 
-            x -= 128
-            y -= 128
-            if (x <= -128) {
-                x = -128
+            x -= RADIUS
+            y -= RADIUS
+            if (x <= -RADIUS) {
+                x = -RADIUS
             }
-            if (x > 128) {
-                x = 128
+            if (x > RADIUS) {
+                x = RADIUS
             }
-            if (y <= -128) {
-                y = -128
+            if (y <= -RADIUS) {
+                y = -RADIUS
             }
-            if (y > 128) {
-                y = 128
+            if (y > RADIUS) {
+                y = RADIUS
             }
 
             let saturation = Math.hypot(x, y)
-            if (saturation > 128.0) {
-                saturation = 128.0
+            if (saturation > RADIUS) {
+                saturation = RADIUS
             }
             const hue = (Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * 360.0
 
             this.h.value = hue
-            this.s.value = saturation * 100 / 128
+            this.s.value = saturation * 100 / RADIUS
         }
         this.hsCaret.onpointerup = () => {
             skew = undefined
@@ -183,9 +192,9 @@ export class ColorSelector extends ModelView<RGBModel> {
     }
     placeHSV() {
         const hue = this.h.value / 360.0 * 2 * Math.PI - Math.PI
-        const saturation = this.s.value / 100.0 * 128.0
-        let x = Math.round(saturation * Math.cos(hue)) + 8 + 128
-        let y = Math.round(saturation * Math.sin(hue)) + 8 + 128
+        const saturation = this.s.value / 100.0 * RADIUS
+        let x = Math.round(saturation * Math.cos(hue)) + CANVAS_OFFSET + RADIUS
+        let y = Math.round(saturation * Math.sin(hue)) + CANVAS_OFFSET + RADIUS
         this.hsCaret.style.left = `${x}px`
         this.hsCaret.style.top = `${y}px`
 
@@ -196,10 +205,11 @@ export class ColorSelector extends ModelView<RGBModel> {
     }
     drawHueSaturation(canvas: HTMLCanvasElement) {
         const ctx = canvas.getContext("2d")!
-        const myImageData = ctx.createImageData(256, 256)
+        const myImageData = ctx.createImageData(CANVAS_SIZE, CANVAS_SIZE)
+        const step = 2.0 / (CANVAS_SIZE - 1)
 
-        for (let iy = 0, y = -1.0; iy < 256; ++iy, y += 2.0 / 255.0) {
-            for (let ix = 0, x = -1.0; ix < 256; ++ix, x += 2.0 / 255.0) {
+        for (let iy = 0, y = -1.0; iy < CANVAS_SIZE; ++iy, y += step) {
+            for (let ix = 0, x = -1.0; ix < CANVAS_SIZE; ++ix, x += step) {
                 let s = Math.hypot(x, y)
                 if (s <= 1.0) {
                     const { r, g, b } = hsv2rgb(

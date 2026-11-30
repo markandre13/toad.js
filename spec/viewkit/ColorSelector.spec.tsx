@@ -35,5 +35,33 @@ describe("view", function () {
             model.value = { r: 0, g: 128, b: 0 }
             expect(root.querySelector<HTMLElement>("#nc")!.style.backgroundColor).to.equal("rgb(0, 128, 0)")
         })
+
+        it("the layout is at the positions of the 256 pixel canvas", function () {
+            const { root } = setup()
+            const host = root.host as HTMLElement
+            const at = (id: string) => {
+                const r = root.querySelector<HTMLElement>(`#${id}`)!.getBoundingClientRect()
+                const h = host.getBoundingClientRect()
+                return { left: r.left - h.left, top: r.top - h.top }
+            }
+            expect(at("canvas")).to.deep.equal({ left: 8, top: 8 })
+            expect(at("sv").left).to.equal(264)
+            expect(at("sr").left).to.equal(294)
+            expect(at("sg").left).to.equal(314)
+            expect(at("sb").left).to.equal(332)
+            expect(at("lh").top).to.equal(272)
+            expect(at("lr").top).to.equal(308)
+            expect(at("nc").top).to.equal(280)
+        })
+
+        it("the layout follows the size of the canvas", function () {
+            const { root } = setup()
+            const host = root.host as HTMLElement
+            host.style.setProperty("--tx-colorselector-size", "200px")
+            const r = root.querySelector<HTMLElement>("#sv")!.getBoundingClientRect()
+            const h = host.getBoundingClientRect()
+            expect(r.left - h.left).to.equal(208)
+            expect(root.querySelector<HTMLElement>("#lh")!.getBoundingClientRect().top - h.top).to.equal(216)
+        })
     })
 })
