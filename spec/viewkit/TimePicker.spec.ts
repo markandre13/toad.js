@@ -370,6 +370,69 @@ describe("view", function () {
             release(popup, hour, top - 370)
         })
 
+        it("the wheel turns to the nearest equivalent angle before the transition moves it to the new value", function () {
+            const { picker, button } = setup()
+            button.click()
+            const { popup, top, hour } = openedAt(picker)
+            const wheel = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker-wheel")!
+            const log: { angle: number; transition: string }[] = []
+            Object.defineProperty(wheel.style, "transform", {
+                configurable: true,
+                get: () => wheel.style.getPropertyValue("transform"),
+                set: (value: string) => {
+                    log.push({ angle: parseFloat(/rotateX\((-?[\d.]+)deg\)/.exec(value)![1]), transition: wheel.style.transition })
+                    wheel.style.setProperty("transform", value)
+                },
+            })
+            // the wheel starts at 300 degrees (hour 20), dragging 80 pixels beyond the top turns it to 380 degrees
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX: hour, clientY: top - 10, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            for (let y = top - 11; y >= top - 90; --y) {
+                popup.dispatchEvent(new PointerEvent("pointermove", { clientX: hour, clientY: y, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            }
+            log.length = 0
+            release(popup, hour, top - 90)
+
+            // hour 1, the wheel is at 380 degrees, the nearest equivalent to 15 degrees is 20 degrees
+            // the model update writes 15 degrees without transition first, then the nearest angle is
+            // applied without transition, and only then the transition is enabled for 15 degrees
+            const nearest = log.findIndex((entry) => entry.transition === "none" && entry.angle === 20)
+            const animated = log.findIndex((entry) => entry.transition === "")
+            expect(nearest).to.be.greaterThan(-1)
+            expect(animated).to.be.greaterThan(nearest)
+            expect(log[animated].angle).to.be.closeTo(15, 0.01)
+        })
+
+        it("the minutes turn to the nearest equivalent angle, which repeats every 180 degrees", function () {
+            const { picker, button } = setup("1969-07-20T20:00:00[America/New_York]")
+            button.click()
+            const { popup, top } = openedAt(picker)
+            const minute = popup.getBoundingClientRect().left + popup.getBoundingClientRect().width * 0.75
+            const wheel = picker.shadowRoot!.querySelectorAll<HTMLElement>(".tx-timepicker-wheel")[1]
+            const log: { angle: number; transition: string }[] = []
+            Object.defineProperty(wheel.style, "transform", {
+                configurable: true,
+                get: () => wheel.style.getPropertyValue("transform"),
+                set: (value: string) => {
+                    log.push({ angle: parseFloat(/rotateX\((-?[\d.]+)deg\)/.exec(value)![1]), transition: wheel.style.transition })
+                    wheel.style.setProperty("transform", value)
+                },
+            })
+            // the minutes start at 0 degrees, dragging 190 pixels beyond the top turns them to 190 degrees
+            popup.dispatchEvent(new PointerEvent("pointerdown", { clientX: minute, clientY: top - 10, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            for (let y = top - 11; y >= top - 200; --y) {
+                popup.dispatchEvent(new PointerEvent("pointermove", { clientX: minute, clientY: y, buttons: 1, pointerId: 1, bubbles: true, composed: true, cancelable: true }))
+            }
+            log.length = 0
+            release(popup, minute, top - 200)
+
+            // 190 degrees is 13 steps of five minutes, 5 minutes is 15 degrees, 190 - 180 = 10 is the nearest equivalent
+            const nearest = log.findIndex((entry) => entry.transition === "none" && entry.angle === 10)
+            const animated = log.findIndex((entry) => entry.transition === "")
+            expect(nearest).to.be.greaterThan(-1)
+            expect(animated).to.be.greaterThan(nearest)
+            expect(log[animated].angle).to.be.closeTo(15, 0.01)
+        })
+
         it("dragging down and back up returns to the start, the wheel follows the pointer", function () {
             const { picker, button } = setup()
             button.click()

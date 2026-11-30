@@ -369,7 +369,6 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.setWheels()
     }
     private setWheels() {
-        console.log(`setWheels() ${this.hourRotation} ${this.minuteRotation}`)
         for (const w of [this.hourWheel0, this.hourWheel1]) {
             w.style.transform = `translateZ(-100px) rotateX(${this.hourRotation}deg)`
         }
@@ -433,24 +432,35 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     }
     private popupUp(ev: PointerEvent) {
         ev.preventDefault()
-        this.setWheelTransition("")
+
         const model = this.model
-        const steps = Math.round(this.downIsHour ? this.hourRotation / WHEEL_STEP : this.minuteRotation / WHEEL_STEP)
-        if (this.downIsHour) {
-            const hour = mod(steps, 24)
-            if (model !== undefined) {
-                model.hour = hour
+        const current = this.downIsHour ? this.hourRotation : this.minuteRotation
+        const steps = Math.round(current / WHEEL_STEP)
+        const value = this.downIsHour ? mod(steps, 24) : mod(steps * 5, 60)
+        const target = this.downIsHour ? value * WHEEL_STEP : value * 3
+        // the same picture as the current angle, nearest to the target, so that the transition does not
+        // turn the wheel through the angles in between. the hours repeat every 360 degrees, the minutes
+        // every 180 degrees, as their labels repeat every twelve of the 24 labels
+        const period = this.downIsHour ? 360 : 180
+        const nearest = current - period * Math.round((current - target) / period)
+
+        if (model !== undefined) {
+            if (this.downIsHour) {
+                model.hour = value
+            } else {
+                model.minute = value
             }
-            this.hourRotation = hour * WHEEL_STEP
-        } else {
-            // one step is five minutes
-            const minute = mod(steps * 5, 60)
-            if (model !== undefined) {
-                model.minute = minute
-            }
-            this.minuteRotation = minute * 3
         }
-        this.setWheels()
+
+        // apply the rotation before the transition is enabled again
+        this.setRotation(nearest)
+
+        // reading getBoundingClientRect() forces the browser to apply the pending style changes right away.
+        this.popup.getBoundingClientRect()
+
+        // now do the animated rotation
+        this.setWheelTransition("")
+        this.setRotation(target)
     }
     private wheelY(ev: PointerEvent): number {
         return ev.clientY - this.wheelContainer.getBoundingClientRect().top
