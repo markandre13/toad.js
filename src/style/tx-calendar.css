@@ -1,5 +1,6 @@
 :host {
     display: inline-block;
+    outline: none;
     width: fit-content;
     font-family: var(--tx-font-family);
     font-size: var(--tx-edit-font-size);
@@ -77,4 +78,9 @@ td > span.tx-selected {
     color: #fff;
     background-color: var(--tx-selection-color);
     border-color: var(--tx-selection-color);
+}
+
+:host(:focus-visible) {
+    outline: 1px solid var(--tx-outline-color);
+    border-radius: var(--tx-border-radius);
 }

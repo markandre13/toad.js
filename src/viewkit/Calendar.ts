@@ -19,6 +19,15 @@ function selectedDate(model?: CalendarModel): Temporal.PlainDate | undefined {
     return value instanceof Temporal.ZonedDateTime ? value.toPlainDate() : value
 }
 
+const keySteps: Record<string, Temporal.DurationLike> = {
+    ArrowUp: { weeks: -1 },
+    ArrowDown: { weeks: 1 },
+    ArrowLeft: { days: -1 },
+    ArrowRight: { days: 1 },
+    PageUp: { months: -1 },
+    PageDown: { months: 1 },
+}
+
 function weekdayNames(): string[] {
     // 1970-01-04 was a Sunday
     const sunday = Temporal.PlainDate.from("1970-01-04")
@@ -69,6 +78,8 @@ export class Calendar extends ModelView<CalendarModel> {
         )
 
         this.shown = selectedDate(this.model) ?? this.shown
+        this.tabIndex = 0
+        this.onkeydown = (ev) => this.keyDown(ev)
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txCalendar]
         this.shadowRoot!.replaceChildren(heading, grid)
@@ -81,6 +92,17 @@ export class Calendar extends ModelView<CalendarModel> {
             this.shown = selected
         }
         this.render()
+    }
+
+    private keyDown(ev: KeyboardEvent) {
+        const selected = selectedDate(this.model)
+        if (this.model === undefined || selected === undefined || !(ev.key in keySteps)) {
+            return
+        }
+        ev.preventDefault()
+        // Temporal constrains the day to the end of the month, e.g. Jan 31 + 1 month is Feb 28
+        const date = selected.add(keySteps[ev.key])
+        this.model.set({ year: date.year, month: date.month, day: date.day })
     }
 
     private shift(months: number) {
