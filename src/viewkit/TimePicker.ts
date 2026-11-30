@@ -3,6 +3,7 @@ import { placePopupVertical } from "../menu/PopupMenu"
 import { array, button, div, input, span, text } from "../util/lsx"
 import txTimePickerCss from "../style/tx-timepicker.css?inline"
 import { chevron } from "./Icons"
+import * as popups from "./popup"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
 const txTimePicker = new CSSStyleSheet()
@@ -289,22 +290,16 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.popup.style.setProperty("--tx-timepicker-scale", `${width / 150}`)
         placePopupVertical(this.root, this.popup)
         this.popup.style.display = "block"
-        window.addEventListener("pointerdown", this.closeOnOutsidePointer, true)
+        popups.openPopup(this, this.popup, () => this.closePopup())
     }
     private closePopup() {
         this.popup.style.display = ""
-        window.removeEventListener("pointerdown", this.closeOnOutsidePointer, true)
+        popups.closePopup(this.popup)
     }
     private togglePopup() {
         if (this.isPopupClosed()) {
             this.openPopup()
         } else {
-            this.closePopup()
-        }
-    }
-    private closeOnOutsidePointer = (ev: PointerEvent) => {
-        const targets = ev.composedPath()
-        if (!targets.includes(this.root) && !targets.includes(this.popup)) {
             this.closePopup()
         }
     }

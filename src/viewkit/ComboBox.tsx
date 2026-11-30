@@ -1,6 +1,7 @@
 import { input } from "../util/lsx"
 import { TextModel } from "../appkit/TextModel"
 import { OptionBase } from "./OptionBase"
+import * as popups from "./popup"
 import { type ModelViewProps } from "./ModelView"
 import { OptionModelBase } from "../appkit/OptionModelBase"
 
@@ -257,6 +258,7 @@ export class ComboBox<V> extends OptionBase<string | number> {
         if (popup !== undefined) {
             // clear first: removing the popup may blur the input, which calls closePopup() again
             this.popup = undefined
+            popups.closePopup(popup)
             this.shadowRoot!.removeChild(popup)
         }
     }

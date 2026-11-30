@@ -5,6 +5,7 @@ import { button, div, span } from "../util/lsx"
 import txDatePickerCss from "../style/tx-datepicker.css?inline"
 import { Calendar } from "./Calendar"
 import { selectedDate, navigate } from "./dateNavigation"
+import * as popups from "./popup"
 import { calendarIcon } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
@@ -170,17 +171,11 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
         placePopupVertical(this.root, this.popup)
         this.popup.style.display = "block"
         this.calendar.focus()
-        window.addEventListener("pointerdown", this.closeOnOutsidePointer, true)
+        popups.openPopup(this, this.popup, () => this.closePopup())
     }
     private closePopup() {
         this.popup.style.display = ""
-        window.removeEventListener("pointerdown", this.closeOnOutsidePointer, true)
-    }
-    private closeOnOutsidePointer = (ev: PointerEvent) => {
-        const targets = ev.composedPath()
-        if (!targets.includes(this.root) && !targets.includes(this.popup)) {
-            this.closePopup()
-        }
+        popups.closePopup(this.popup)
     }
 }
 

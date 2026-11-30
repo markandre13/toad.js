@@ -343,4 +343,14 @@ describe("view", function () {
             expect(ev.defaultPrevented).to.equal(false)
         })
     })
+
+    describe("popup window focus", function () {
+        it("the popup closes when the browser loses the focus", function () {
+            const { frame, popup } = setup()
+            pointerUp(frame)
+            expect(isOpen(popup)).to.equal(true)
+            window.dispatchEvent(new Event("blur"))
+            expect(isOpen(popup)).to.equal(false)
+        })
+    })
 })

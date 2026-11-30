@@ -2,6 +2,7 @@ import { ModelView, type ModelViewProps } from "./ModelView"
 import { OptionModelBase } from "../appkit/OptionModelBase"
 import { div, li } from "../util/lsx"
 import { placePopupVertical } from "../menu/PopupMenu"
+import * as popups from "./popup"
 import { specialStyle } from "../style/tx-special"
 import txComboboxCss from "../style/tx-combobox.css?inline"
 import txMenuCss from "../style/tx-menu.css?inline"
@@ -263,6 +264,7 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
         this.shadowRoot!.appendChild(this.popup)
 
         placePopupVertical(this, this.popup)
+        popups.openPopup(this, this.popup, () => this.closePopup())
 
         this.focusToItem()
     }
@@ -273,6 +275,7 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
             // clear first: removing the popup may blur the input, which calls closePopup() again
             const popup = this.popup
             this.popup = undefined
+            popups.closePopup(popup)
             this.shadowRoot!.removeChild(popup)
             this.displayElement.focus()
         }

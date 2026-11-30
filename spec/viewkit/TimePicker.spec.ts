@@ -280,4 +280,14 @@ describe("view", function () {
             expect(popup.getBoundingClientRect().width).to.be.closeTo(timepicker.getBoundingClientRect().width, 0.5)
         })
     })
+
+    describe("popup window focus", function () {
+        it("the popup closes when the browser loses the focus", function () {
+            const { button, popup } = setup()
+            button.click()
+            expect(popup.style.display).to.equal("block")
+            window.dispatchEvent(new Event("blur"))
+            expect(popup.style.display).to.not.equal("block")
+        })
+    })
 })
