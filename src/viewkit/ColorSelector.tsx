@@ -153,7 +153,8 @@ export class ColorSelector extends ModelView<RGBModel> {
             m.enabled = this.model.enabled
         }
         this.block = false
-        if (this.model.isUnknown() || this.model.isLoading()) {
+        this.hsCaret.hidden = this.model.isUnknown() || this.model.isLoading()
+        if (this.hsCaret.hidden) {
             return
         }
         this.block = true
