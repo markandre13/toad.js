@@ -1,3 +1,4 @@
+import { type PlainDateModel } from "../appkit/PlainDateModel"
 import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { placePopupVertical } from "../menu/PopupMenu"
 import { button, div, span } from "../util/lsx"
@@ -12,17 +13,17 @@ txDatePicker.replaceSync(txDatePickerCss)
 /**
  * @category View
  *
- * Shows the date of a ZonedDateTimeModel. The button opens a popup with a calendar
+ * Shows the date of a PlainDateModel or ZonedDateTimeModel. The button opens a popup with a calendar
  * to pick another date.
  */
-export class DatePicker extends ModelView<ZonedDateTimeModel> {
+export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
     private root: HTMLDivElement
     private label: HTMLSpanElement
     private button: HTMLButtonElement
     private popup: HTMLDivElement
     private calendar: Calendar
 
-    constructor(init?: ModelViewProps<ZonedDateTimeModel>) {
+    constructor(init?: ModelViewProps<PlainDateModel | ZonedDateTimeModel>) {
         super(init)
 
         this.label = span()
@@ -58,7 +59,7 @@ export class DatePicker extends ModelView<ZonedDateTimeModel> {
         this.shadowRoot!.replaceChildren(this.root, this.popup)
     }
 
-    override setModel(model?: ZonedDateTimeModel) {
+    override setModel(model?: PlainDateModel | ZonedDateTimeModel) {
         super.setModel(model)
         this.calendar?.setModel(model)
     }

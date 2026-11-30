@@ -1,3 +1,4 @@
+import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { DatePicker } from "@toad/viewkit/DatePicker"
 import { expect } from "chai"
@@ -155,6 +156,54 @@ describe("view", function () {
                 keyDown(button, "Escape")
                 expect(isOpen(popup)).to.equal(false)
             })
+        })
+    })
+
+    describe("DatePicker with PlainDateModel", function () {
+        function setupPlain(value = "1969-07-20") {
+            const model = new PlainDateModel(value)
+            const picker = new DatePicker({ model })
+            document.body.replaceChildren(picker)
+            const root = picker.shadowRoot!
+            const calendar = root.querySelector("tx-calendar")!.shadowRoot!
+            return {
+                model,
+                label: root.querySelector<HTMLElement>(".tx-datepicker > span")!,
+                frame: root.querySelector<HTMLElement>(".tx-datepicker")!,
+                popup: root.querySelector<HTMLElement>(".tx-datepicker-popup")!,
+                calendar,
+                heading: calendar.querySelector<HTMLElement>(".tx-calendar-heading-text")!,
+                day: (d: number) => calendar.querySelector<HTMLElement>(`[data-day="${d}"]`)!,
+            }
+        }
+
+        it("displays the current date", function () {
+            const { label } = setupPlain()
+            expect(label.textContent).to.include("July 20, 1969")
+        })
+
+        it("updates the display when the model changes", function () {
+            const { model, label } = setupPlain()
+            model.add({ days: 1 })
+            expect(label.textContent).to.include("July 21, 1969")
+        })
+
+        it("popup shows the month of the date and marks the selected day", function () {
+            const { frame, popup, heading, calendar } = setupPlain()
+            pointerUp(frame)
+            expect(isOpen(popup)).to.equal(true)
+            expect(heading.textContent).to.equal("July 1969")
+            const selected = calendar.querySelectorAll(".tx-selected")
+            expect(selected.length).to.equal(1)
+            expect(selected[0].textContent).to.equal("20")
+        })
+
+        it("clicking a day sets the date and closes the popup", function () {
+            const { model, frame, popup, day } = setupPlain()
+            pointerUp(frame)
+            day(22).click()
+            expect(model.value.toString()).to.equal("1969-07-22")
+            expect(isOpen(popup)).to.equal(false)
         })
     })
 })
