@@ -1,3 +1,4 @@
+import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { DatePicker } from "@toad/viewkit/DatePicker"
@@ -353,4 +354,27 @@ describe("view", function () {
             expect(isOpen(popup)).to.equal(false)
         })
     })
+    describe("DatePicker special values", function () {
+        it("unknown shows the special style on the frame", function () {
+            const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+            model.value = VALUE_UNKNOWN
+            const picker = new DatePicker({ model })
+            document.body.replaceChildren(picker)
+            const frame = picker.shadowRoot!.querySelector<HTMLElement>(".tx-datepicker")!
+            expect(frame.classList.contains("tx-unknown")).to.equal(true)
+        })
+
+        it("loading shows the special style and the popup does not open", function () {
+            const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+            model.value = VALUE_LOADING
+            const picker = new DatePicker({ model })
+            document.body.replaceChildren(picker)
+            const frame = picker.shadowRoot!.querySelector<HTMLElement>(".tx-datepicker")!
+            const popup = picker.shadowRoot!.querySelector<HTMLElement>(".tx-datepicker-popup")!
+            expect(frame.classList.contains("tx-loading")).to.equal(true)
+            pointerUp(frame)
+            expect(isOpen(popup)).to.equal(false)
+        })
+    })
+
 })

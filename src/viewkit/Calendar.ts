@@ -3,12 +3,13 @@ import { PlainDateModel } from "../appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { button, div, span, table, tbody, td, text, th, thead, tr } from "../util/lsx"
 import txCalendarCss from "../style/tx-calendar.css?inline"
+import { specialStyle } from "../style/tx-special"
 import { chevron } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { gridStart, navigate, selectedDate } from "./dateNavigation"
 
 const txCalendar = new CSSStyleSheet()
-txCalendar.replaceSync(txCalendarCss)
+txCalendar.replaceSync(txCalendarCss + specialStyle)
 
 export type CalendarModel = PlainDateModel | ZonedDateTimeModel
 
@@ -165,8 +166,16 @@ export class Calendar extends ModelView<CalendarModel> {
 
     private setDate(date: Temporal.PlainDate) {
         this.caret = date
-        if (this.model !== undefined) {
-            this.model.set({ year: date.year, month: date.month, day: date.day })
+        const model = this.model
+        if (model !== undefined && model.enabled) {
+            if (!model.isUnknown()) {
+                model.set({ year: date.year, month: date.month, day: date.day })
+            } else if (model instanceof ZonedDateTimeModel) {
+                // an unknown date-time has no time of day yet, take the current one
+                model.value = Temporal.Now.zonedDateTimeISO().with({ year: date.year, month: date.month, day: date.day })
+            } else {
+                model.value = date
+            }
         }
         this.render()
     }
@@ -190,6 +199,11 @@ export class Calendar extends ModelView<CalendarModel> {
             el.classList.toggle("tx-today", date.equals(today))
             el.classList.toggle("tx-selected", selected !== undefined && date.equals(selected))
             el.classList.toggle("tx-caret", date.equals(this.caret))
+            // the special values are shown by the circle of today
+            el.classList.remove("tx-unknown", "tx-loading")
+            if (date.equals(today) && this.model !== undefined) {
+                this.model.applySpecialStyle(el)
+            }
         })
     }
 }

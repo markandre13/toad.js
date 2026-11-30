@@ -6,13 +6,17 @@ import { HtmlModel } from "@toad/appkit/HtmlModel"
 import { IntegerModel } from "@toad/appkit/IntegerModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { OptionModel } from "@toad/appkit/OptionModel"
+import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { RGBModel } from "@toad/appkit/RGBModel"
 import { TextModel } from "@toad/appkit/TextModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
+import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { code } from "./index.source"
 import { Checkbox } from "@toad/viewkit/Checkbox"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { ComboBox } from "@toad/viewkit/ComboBox"
+import { Calendar } from "@toad/viewkit/Calendar"
+import { DatePicker } from "@toad/viewkit/DatePicker"
 import { Display } from "@toad/viewkit/Display"
 import { RadioButton } from "@toad/viewkit/RadioButton"
 import { Select } from "@toad/viewkit/Select"
@@ -20,6 +24,8 @@ import { Slider } from "@toad/viewkit/Slider"
 import { Switch } from "@toad/viewkit/Switch"
 import { TextArea } from "@toad/viewkit/TextArea"
 import { TextField } from "@toad/viewkit/TextField"
+import { TimePicker } from "@toad/viewkit/TimePicker"
+import { Temporal } from "temporal-polyfill"
 
 //
 // Application Layer
@@ -93,6 +99,18 @@ const converterUnknown = new PercentConverter(numberKnown)
 converterUnknown.value = VALUE_UNKNOWN
 const converterLoading = new PercentConverter(numberKnown)
 converterLoading.value = VALUE_LOADING
+
+const zonedKnown = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+const zonedUnknown = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+zonedUnknown.value = VALUE_UNKNOWN
+const zonedLoading = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+zonedLoading.value = VALUE_LOADING
+
+const plainKnown = new PlainDateModel("1969-07-20")
+const plainUnknown = new PlainDateModel("1969-07-20")
+plainUnknown.value = VALUE_UNKNOWN
+const plainLoading = new PlainDateModel("1969-07-20")
+plainLoading.value = VALUE_LOADING
 
 //
 // View Layer
@@ -399,6 +417,60 @@ export default () => (
                     <td><TextField model={converterKnown} /></td>
                     <td><TextField model={converterUnknown} /></td>
                     <td><TextField model={converterLoading} /></td>
+                </tr>
+            </table>
+        </div>
+
+        <h5>ZonedDateTimeModel</h5>
+        <div class="section">
+            <table>
+                <tr>
+                    <th></th>
+                    <th>value is known</th>
+                    <th>value is unknown</th>
+                    <th>value is loading</th>
+                </tr>
+                <tr>
+                    <th>&lt;Calendar&gt;</th>
+                    <td><Calendar model={zonedKnown} /></td>
+                    <td><Calendar model={zonedUnknown} /></td>
+                    <td><Calendar model={zonedLoading} /></td>
+                </tr>
+                <tr>
+                    <th>&lt;DatePicker&gt;</th>
+                    <td><DatePicker model={zonedKnown} /></td>
+                    <td><DatePicker model={zonedUnknown} /></td>
+                    <td><DatePicker model={zonedLoading} /></td>
+                </tr>
+                <tr>
+                    <th>&lt;TimePicker&gt;</th>
+                    <td><TimePicker model={zonedKnown} /></td>
+                    <td><TimePicker model={zonedUnknown} /></td>
+                    <td><TimePicker model={zonedLoading} /></td>
+                </tr>
+            </table>
+        </div>
+
+        <h5>PlainDateModel</h5>
+        <div class="section">
+            <table>
+                <tr>
+                    <th></th>
+                    <th>value is known</th>
+                    <th>value is unknown</th>
+                    <th>value is loading</th>
+                </tr>
+                <tr>
+                    <th>&lt;Calendar&gt;</th>
+                    <td><Calendar model={plainKnown} /></td>
+                    <td><Calendar model={plainUnknown} /></td>
+                    <td><Calendar model={plainLoading} /></td>
+                </tr>
+                <tr>
+                    <th>&lt;DatePicker&gt;</th>
+                    <td><DatePicker model={plainKnown} /></td>
+                    <td><DatePicker model={plainUnknown} /></td>
+                    <td><DatePicker model={plainLoading} /></td>
                 </tr>
             </table>
         </div>

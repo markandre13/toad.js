@@ -1,3 +1,4 @@
+import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { TimePicker } from "@toad/viewkit/TimePicker"
 import { expect } from "chai"
@@ -463,4 +464,55 @@ describe("view", function () {
             expect(model.value.hour).to.equal(19)
         })
     })
+
+    describe("TimePicker special values", function () {
+        for (const [name, special] of [["unknown", VALUE_UNKNOWN], ["loading", VALUE_LOADING]] as const) {
+            it(`shows empty fields when the value is ${name}`, function () {
+                const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+                model.value = special
+                const picker = new TimePicker({ model })
+                document.body.replaceChildren(picker)
+                const [hours, minutes] = picker.shadowRoot!.querySelectorAll("input")
+                expect(hours.value).to.equal("")
+                expect(minutes.value).to.equal("")
+            })
+
+            it(`the keys and the wheel do not change a ${name} value`, async function () {
+                const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+                model.value = special
+                const picker = new TimePicker({ model })
+                document.body.replaceChildren(picker)
+                const hours = picker.shadowRoot!.querySelectorAll("input")[0]
+                hours.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, composed: true, cancelable: true }))
+                hours.dispatchEvent(new WheelEvent("wheel", { deltaY: 1, bubbles: true, composed: true, cancelable: true }))
+                expect(model.value).to.equal(undefined)
+                expect(model.isUnknown() || model.isLoading()).to.equal(true)
+            })
+        }
+    })
+    describe("TimePicker special values", function () {
+        it("loading shows the special style and disables the fields", function () {
+            const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+            model.value = VALUE_LOADING
+            const picker = new TimePicker({ model })
+            document.body.replaceChildren(picker)
+            const root = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker")!
+            const [hours, minutes] = picker.shadowRoot!.querySelectorAll("input")
+            expect(root.classList.contains("tx-loading")).to.equal(true)
+            expect(hours.disabled).to.equal(true)
+            expect(minutes.disabled).to.equal(true)
+        })
+
+        it("unknown keeps the fields enabled and shows the special style", function () {
+            const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
+            model.value = VALUE_UNKNOWN
+            const picker = new TimePicker({ model })
+            document.body.replaceChildren(picker)
+            const root = picker.shadowRoot!.querySelector<HTMLElement>(".tx-timepicker")!
+            const [hours] = picker.shadowRoot!.querySelectorAll("input")
+            expect(root.classList.contains("tx-unknown")).to.equal(true)
+            expect(hours.disabled).to.equal(false)
+        })
+    })
+
 })

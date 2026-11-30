@@ -3,6 +3,7 @@ import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { placePopupVertical } from "../menu/PopupMenu"
 import { button, div, span } from "../util/lsx"
 import txDatePickerCss from "../style/tx-datepicker.css?inline"
+import { specialStyle } from "../style/tx-special"
 import { Calendar } from "./Calendar"
 import { selectedDate, navigate } from "./dateNavigation"
 import * as popups from "./popup"
@@ -10,7 +11,7 @@ import { calendarIcon } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
 const txDatePicker = new CSSStyleSheet()
-txDatePicker.replaceSync(txDatePickerCss)
+txDatePicker.replaceSync(txDatePickerCss + specialStyle)
 
 /**
  * @category View
@@ -86,6 +87,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
             return
         }
         this.root.classList.toggle("tx-error", model.error !== undefined)
+        model.applySpecialStyle(this.root)
         if (model.isUnknown() || model.isLoading()) {
             this.label.textContent = ""
         } else {
@@ -163,7 +165,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
     private togglePopup() {
         if (this.isPopupOpen()) {
             this.closePopup()
-        } else {
+        } else if (this.model !== undefined && this.model.enabled) {
             this.openPopup()
         }
     }

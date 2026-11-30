@@ -1,3 +1,4 @@
+import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { Calendar } from "@toad/viewkit/Calendar"
@@ -295,4 +296,37 @@ describe("view", function () {
             expect(heading(calendar)).to.equal(`${today.toLocaleString(undefined, { month: "long" })} ${today.year}`)
         })
     })
+    describe("Calendar special values", function () {
+        it("unknown fills the circle of today and the model can be set", function () {
+            const model = new PlainDateModel(Temporal.Now.plainDateISO())
+            model.value = VALUE_UNKNOWN
+            const calendar = mount(model)
+            const today = calendar.shadowRoot!.querySelector("td > span.tx-today")!
+            expect(today.classList.contains("tx-unknown")).to.equal(true)
+            expect(calendar.shadowRoot!.querySelector("table")!.classList.contains("tx-unknown")).to.equal(false)
+            press(calendar, " ")
+            expect(model.value?.toString()).to.equal(caretDate(calendar))
+        })
+
+        it("loading fills the circle of today and a day cannot be picked", function () {
+            const model = new PlainDateModel(Temporal.Now.plainDateISO())
+            model.value = VALUE_LOADING
+            const calendar = mount(model)
+            const today = calendar.shadowRoot!.querySelector("td > span.tx-today")!
+            expect(today.classList.contains("tx-loading")).to.equal(true)
+            press(calendar, " ")
+            expect(model.isLoading()).to.equal(true)
+        })
+
+        it("the other days do not show the special style", function () {
+            const model = new PlainDateModel(Temporal.Now.plainDateISO())
+            model.value = VALUE_UNKNOWN
+            const calendar = mount(model)
+            const others = calendar.shadowRoot!.querySelectorAll("td > span:not(.tx-today)")
+            for (const day of others) {
+                expect(day.classList.contains("tx-unknown")).to.equal(false)
+            }
+        })
+    })
+
 })

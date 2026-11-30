@@ -2,12 +2,13 @@ import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { placePopupVertical } from "../menu/PopupMenu"
 import { array, button, div, input, span, text } from "../util/lsx"
 import txTimePickerCss from "../style/tx-timepicker.css?inline"
+import { specialStyle } from "../style/tx-special"
 import { chevron } from "./Icons"
 import * as popups from "./popup"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
 const txTimePicker = new CSSStyleSheet()
-txTimePicker.replaceSync(txTimePickerCss)
+txTimePicker.replaceSync(txTimePickerCss + specialStyle)
 
 /** the wheel has 24 hours, 12 five minute steps, one step is 15 degrees */
 const WHEEL_STEP = 15
@@ -156,14 +157,31 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.shadowRoot!.replaceChildren(this.root, this.popup)
     }
 
+    /**
+     * the model when its value is known, the hours and minutes can only be read and changed then
+     */
+    private known(): ZonedDateTimeModel | undefined {
+        const model = this.model
+        return model === undefined || model.isUnknown() || model.isLoading() ? undefined : model
+    }
+
     override updateView() {
         const model = this.model
         if (model === undefined) {
             return
         }
         this.root.classList.toggle("tx-error", model.error !== undefined)
-        this.hours.value = pad(model.hour)
-        this.minutes.value = pad(model.minute)
+        model.applySpecialStyle(this.root)
+        this.hours.disabled = !model.enabled
+        this.minutes.disabled = !model.enabled
+        const known = this.known()
+        if (known === undefined) {
+            this.hours.value = ""
+            this.minutes.value = ""
+            return
+        }
+        this.hours.value = pad(known.hour)
+        this.minutes.value = pad(known.minute)
         this.updateWheels()
     }
 
@@ -264,7 +282,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     //
 
     private decreaseMinute() {
-        const model = this.model
+        const model = this.known()
         if (model === undefined) return
         if (model.minute > 5) {
             model.minute = Math.round(model.minute / 5 - 1) * 5
@@ -273,7 +291,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         }
     }
     private increaseMinute() {
-        const model = this.model
+        const model = this.known()
         if (model === undefined) return
         if (model.minute < 55) {
             model.minute = Math.round(model.minute / 5 + 1) * 5
@@ -282,7 +300,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         }
     }
     private decreaseHour() {
-        const model = this.model
+        const model = this.known()
         if (model === undefined) return
         if (model.hour > 0) {
             --model.hour
@@ -291,7 +309,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         }
     }
     private increaseHour() {
-        const model = this.model
+        const model = this.known()
         if (model === undefined) return
         if (model.hour < 23) {
             ++model.hour
@@ -306,15 +324,17 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
 
     private hourBlur() {
         const hour = parseInt(this.hours.value)
-        if (this.model !== undefined && hour >= 0 && hour <= 23) {
-            this.model.hour = hour
+        const model = this.known()
+        if (model !== undefined && hour >= 0 && hour <= 23) {
+            model.hour = hour
         }
         this.updateView()
     }
     private minuteBlur() {
         const minute = parseInt(this.minutes.value)
-        if (this.model !== undefined && minute >= 0 && minute <= 59) {
-            this.model.minute = minute
+        const model = this.known()
+        if (model !== undefined && minute >= 0 && minute <= 59) {
+            model.minute = minute
         }
         this.updateView()
     }
@@ -351,6 +371,9 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     }
     private togglePopup() {
         if (this.isPopupClosed()) {
+            if (this.model !== undefined && !this.model.enabled) {
+                return
+            }
             this.openPopup()
         } else {
             this.closePopup()
@@ -362,7 +385,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     //
 
     private updateWheels() {
-        const model = this.model
+        const model = this.known()
         if (model === undefined) return
         this.hourRotation = model.hour / 24 * 360
         this.minuteRotation = model.minute * 3
@@ -433,7 +456,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
     private popupUp(ev: PointerEvent) {
         ev.preventDefault()
 
-        const model = this.model
+        const model = this.known()
         const current = this.downIsHour ? this.hourRotation : this.minuteRotation
         const steps = Math.round(current / WHEEL_STEP)
         const value = this.downIsHour ? mod(steps, 24) : mod(steps * 5, 60)
