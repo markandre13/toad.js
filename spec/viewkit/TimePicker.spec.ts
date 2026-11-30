@@ -1,6 +1,6 @@
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
-import { TimePicker } from "@toad/viewkit/TimePicker"
+import { screenAngle, screenY, TimePicker } from "@toad/viewkit/TimePicker"
 import { expect } from "chai"
 import { afterEach, describe, it } from "vitest"
 import { userEvent } from "vitest/browser"
@@ -512,6 +512,68 @@ describe("view", function () {
             const [hours] = picker.shadowRoot!.querySelectorAll("input")
             expect(root.classList.contains("tx-unknown")).to.equal(true)
             expect(hours.disabled).to.equal(false)
+        })
+    })
+
+    describe("TimePicker wheel geometry", function () {
+        const MAX_PHI = Math.acos(115 / 300) * 180 / Math.PI
+
+        it("the front of the wheel is at the top of the wheel", function () {
+            expect(screenY(0)).to.be.closeTo(100, 1e-9)
+            expect(screenAngle(100)).to.be.closeTo(0, 1e-9)
+        })
+
+        it("screenY is above the centre for positive angles and below it for negative angles", function () {
+            expect(screenY(30)).to.be.lessThan(100)
+            expect(screenY(-30)).to.be.greaterThan(100)
+        })
+
+        it("screenY decreases monotonically up to the largest visible angle", function () {
+            let previous = screenY(-MAX_PHI)
+            for (let phi = -MAX_PHI + 0.5; phi <= MAX_PHI; phi += 0.5) {
+                const y = screenY(phi)
+                expect(y, `phi ${phi}`).to.be.lessThan(previous)
+                previous = y
+            }
+        })
+
+        it("screenAngle is the inverse of screenY", function () {
+            for (let phi = -MAX_PHI; phi <= MAX_PHI; phi += 0.7) {
+                expect(screenAngle(screenY(phi)), `phi ${phi}`).to.be.closeTo(phi, 1e-6)
+            }
+        })
+
+        it("screenAngle is monotonic decreasing in y", function () {
+            let previous = screenAngle(screenY(MAX_PHI) + 0.1)
+            for (let y = screenY(MAX_PHI) + 0.5; y < screenY(-MAX_PHI); y += 0.5) {
+                const phi = screenAngle(y)
+                expect(phi, `y ${y}`).to.be.lessThan(previous)
+                previous = phi
+            }
+        })
+
+        it("screenAngle clamps a y beyond the top and bottom of the visible wheel", function () {
+            expect(screenAngle(-1000)).to.be.closeTo(MAX_PHI, 1e-6)
+            expect(screenAngle(1000)).to.be.closeTo(-MAX_PHI, 1e-6)
+        })
+
+        it("screenAngle matches a bisection of screenY", function () {
+            const bisect = (y: number) => {
+                let lo = -MAX_PHI
+                let hi = MAX_PHI
+                for (let i = 0; i < 60; ++i) {
+                    const mid = (lo + hi) / 2
+                    if (screenY(mid) > y) {
+                        lo = mid
+                    } else {
+                        hi = mid
+                    }
+                }
+                return (lo + hi) / 2
+            }
+            for (let y = screenY(MAX_PHI); y <= screenY(-MAX_PHI); y += 3.3) {
+                expect(screenAngle(y), `y ${y}`).to.be.closeTo(bisect(y), 1e-6)
+            }
         })
     })
 

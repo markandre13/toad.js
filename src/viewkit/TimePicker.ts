@@ -28,9 +28,14 @@ function mod(n: number, m: number): number {
  * the screen y of the point of the wheel at the angle phi (degrees), relative to the top of the wheel's container.
  * the wheel is rotated by translateZ(-100px) rotateX(rotation) inside a perspective of 200px, see tx-timepicker.css
  */
-function screenY(phi: number): number {
+export function screenY(phi: number): number {
+    // turn the angle from degrees into radians, which is what sin and cos use
     const r = phi * Math.PI / 180
+    // the point sits on the drum: it is up or down by WHEEL_RADIUS * sin(r), and its distance from the front of the drum is WHEEL_RADIUS * cos(r)
+    // the drum is pushed 100px away from you, so z is how far the point is from the front
     const z = WHEEL_RADIUS * Math.cos(r) - 100
+    // farther things look smaller, so the height is scaled by WHEEL_PERSPECTIVE / (WHEEL_PERSPECTIVE - z)
+    // screen y counts down from the top, so we subtract the scaled height from WHEEL_TOP
     return WHEEL_TOP - WHEEL_RADIUS * Math.sin(r) * WHEEL_PERSPECTIVE / (WHEEL_PERSPECTIVE - z)
 }
 
@@ -38,20 +43,29 @@ function screenY(phi: number): number {
 const MAX_PHI = Math.acos(WHEEL_RADIUS / 300) * 180 / Math.PI
 
 /**
- * the angle of the wheel point at the screen y, the inverse of screenY()
+ * the angle of the wheel point at the screen y, the inverse of screenY().
+ * it solves a * cos(phi) + b * sin(phi) = c for phi, see the comments in the function.
  */
-function screenAngle(y: number): number {
-    let lo = -MAX_PHI
-    let hi = MAX_PHI
-    for (let i = 0; i < 50; ++i) {
-        const mid = (lo + hi) / 2
-        if (screenY(mid) > y) {
-            lo = mid
-        } else {
-            hi = mid
-        }
-    }
-    return (lo + hi) / 2
+export function screenAngle(y: number): number {
+    // if the height is off the visible part of the drum, use the nearest visible height instead
+    y = Math.min(Math.max(y, screenY(MAX_PHI)), screenY(-MAX_PHI))
+    // d is how far the height is below the top of the drum
+    const d = y - WHEEL_TOP
+    // we know the height and want the angle, so we write the screenY formula as an equation in the angle
+    // after rearranging: a * cos(angle) + b * sin(angle) = c, where a, b and c are just numbers we can work out from d
+    const a = WHEEL_RADIUS * d
+    const b = -WHEEL_RADIUS * WHEEL_PERSPECTIVE
+    const c = (WHEEL_PERSPECTIVE + 100) * d
+    // any mix like a * cos(angle) + b * sin(angle) is one wave shifted by some amount: size * cos(angle - shift)
+    // rho is the size of the wave and alpha is the shift
+    const alpha = Math.atan2(b, a)
+    // so the wave's cosine must equal c / rho, and the angle is the shift plus or minus the angle whose cosine is c / rho
+    // the value is kept between -1 and 1, because only that range has a cosine, and rounding can push it slightly outside
+    const beta = Math.acos(Math.max(-1, Math.min(1, c / Math.hypot(a, b))))
+    // there are two answers: one on the front of the drum and one on the back. the one closest to the shift is the one you can see
+    const phi = Math.abs(alpha - beta) < Math.abs(alpha + beta) ? alpha - beta : alpha + beta
+    // tidy the angle so it is between -180 and 180 degrees, and convert it from radians back to degrees
+    return Math.atan2(Math.sin(phi), Math.cos(phi)) * 180 / Math.PI
 }
 
 /** true when the screen y is beyond the part of the wheel which is visible without folding */
