@@ -244,4 +244,24 @@ describe("view", function () {
             expect(picker.shadowRoot!.activeElement).to.equal(button)
         })
     })
+
+    describe("DatePicker focus", function () {
+        it("the popup closes when the focus leaves the picker", function () {
+            const { frame, popup } = setup()
+            pointerUp(frame)
+            expect(isOpen(popup)).to.equal(true)
+            const outside = document.createElement("input")
+            document.body.append(outside)
+            outside.focus()
+            expect(isOpen(popup)).to.equal(false)
+        })
+
+        it("the popup stays open when the focus moves from the calendar to the button", function () {
+            const { picker, frame, popup, button } = setup()
+            pointerUp(frame)
+            button.focus()
+            expect(isOpen(popup)).to.equal(true)
+            expect(picker.shadowRoot!.activeElement).to.equal(button)
+        })
+    })
 })

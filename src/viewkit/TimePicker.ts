@@ -53,7 +53,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.hours.onkeydown = (ev) => this.hourKeyDown(ev)
         this.hours.onwheel = (ev) => this.hourWheel(ev)
         this.hours.onfocus = () => this.onFocus()
-        this.hours.onblur = (ev) => this.hourBlur(ev)
+        this.hours.onblur = () => this.hourBlur()
 
         this.minutes = input()
         this.minutes.maxLength = 2
@@ -61,7 +61,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.minutes.onkeydown = (ev) => this.minuteKeyDown(ev)
         this.minutes.onwheel = (ev) => this.minuteWheel(ev)
         this.minutes.onfocus = () => this.onFocus()
-        this.minutes.onblur = (ev) => this.minuteBlur(ev)
+        this.minutes.onblur = () => this.minuteBlur()
 
         const toggle = button(chevron())
         toggle.onclick = () => this.togglePopup()
@@ -83,11 +83,13 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
 
         this.popup = div(container, focus)
         this.popup.classList.add("tx-timepicker-wheel-box")
+        this.popup.onmousedown = (ev) => ev.preventDefault()
         this.popup.onwheel = (ev) => this.popupWheel(ev)
         this.popup.onpointerdown = (ev) => this.popupDown(ev)
         this.popup.onpointermove = (ev) => this.popupMove(ev)
         this.popup.onpointerup = (ev) => this.popupUp(ev)
 
+        this.addEventListener("focusout", (ev) => this.focusOut(ev))
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txTimePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
@@ -225,28 +227,26 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
             this.openPopup()
         }
     }
-    private hourBlur(ev: FocusEvent) {
+    private hourBlur() {
         const hour = parseInt(this.hours.value)
         if (this.model !== undefined && hour >= 0 && hour <= 23) {
             this.model.hour = hour
         }
         this.updateView()
-        this.onBlur(ev)
     }
-    private minuteBlur(ev: FocusEvent) {
+    private minuteBlur() {
         const minute = parseInt(this.minutes.value)
         if (this.model !== undefined && minute >= 0 && minute <= 59) {
             this.model.minute = minute
         }
         this.updateView()
-        this.onBlur(ev)
     }
-    private onBlur(ev: FocusEvent) {
-        if (this.isPopupClosed()) {
-            return
-        }
+    /**
+     * the popup closes when the focus leaves the picker
+     */
+    private focusOut(ev: FocusEvent) {
         const target = ev.relatedTarget
-        if (target instanceof Node && (this.root.contains(target) || this.popup.contains(target))) {
+        if (target instanceof Node && (target === this || this.shadowRoot!.contains(target))) {
             return
         }
         this.closePopup()

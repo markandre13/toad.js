@@ -143,10 +143,46 @@ describe("view", function () {
 
         it("focusing an input opens the popup", function () {
             const { hours, popup } = setup()
-            hours.dispatchEvent(new FocusEvent("focus"))
+            hours.focus()
             expect(popup.style.display).to.equal("block")
-            hours.dispatchEvent(new FocusEvent("blur"))
+        })
+
+        it("the popup closes when the focus leaves the picker", function () {
+            const { hours, popup } = setup()
+            hours.focus()
+            expect(popup.style.display).to.equal("block")
+            const outside = document.createElement("input")
+            document.body.append(outside)
+            outside.focus()
             expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("the popup stays open when the focus moves within the picker", function () {
+            const { hours, minutes, button, popup } = setup()
+            hours.focus()
+            minutes.focus()
+            expect(popup.style.display).to.equal("block")
+            button.focus()
+            expect(popup.style.display).to.equal("block")
+        })
+
+        it("the popup closes when the focus leaves from the button", function () {
+            const { button, popup } = setup()
+            button.click()
+            expect(popup.style.display).to.equal("block")
+            button.focus()
+            const outside = document.createElement("input")
+            document.body.append(outside)
+            outside.focus()
+            expect(popup.style.display).to.not.equal("block")
+        })
+
+        it("a mouse down in the popup keeps the focus on the input", function () {
+            const { hours, popup } = setup()
+            hours.focus()
+            popup.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))
+            expect(document.activeElement?.tagName.toLowerCase()).to.not.equal("body")
+            expect(popup.style.display).to.equal("block")
         })
 
         it("a pointerdown outside the picker closes the popup", function () {

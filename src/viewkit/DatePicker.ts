@@ -64,6 +64,8 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
             }
         }
 
+        this.popup.onmousedown = (ev) => ev.preventDefault()
+        this.addEventListener("focusout", (ev) => this.focusOut(ev))
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txDatePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
@@ -103,6 +105,17 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
                 }
                 break
         }
+    }
+
+    /**
+     * the popup closes when the focus leaves the picker
+     */
+    private focusOut(ev: FocusEvent) {
+        const target = ev.relatedTarget
+        if (target instanceof Node && (target === this || this.shadowRoot!.contains(target))) {
+            return
+        }
+        this.closePopup()
     }
 
     private isPopupOpen(): boolean {
