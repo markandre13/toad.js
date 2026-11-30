@@ -307,4 +307,40 @@ describe("view", function () {
             expect(model.value.toPlainDate().toString()).to.equal("1969-07-20")
         })
     })
+
+    describe("DatePicker wheel", function () {
+        function wheel(element: Element, deltaY: number) {
+            const ev = new WheelEvent("wheel", { deltaY, bubbles: true, composed: true, cancelable: true })
+            element.dispatchEvent(ev)
+            return ev
+        }
+
+        it("scrolling up moves back one day", function () {
+            const { model, button } = setup()
+            const ev = wheel(button, -1)
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-19")
+            expect(ev.defaultPrevented).to.equal(true)
+        })
+
+        it("scrolling down moves forward one day", function () {
+            const { model, button } = setup()
+            wheel(button, 1)
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-21")
+        })
+
+        it("the date label follows the wheel", function () {
+            const { label, button } = setup()
+            wheel(button, 1)
+            expect(label.textContent).to.include("July 21, 1969")
+        })
+
+        it("with the popup open the wheel does not change the date", function () {
+            const { model, frame, picker } = setup()
+            pointerUp(frame)
+            const calendar = picker.shadowRoot!.querySelector("tx-calendar")!
+            const ev = wheel(calendar, 1)
+            expect(model.value.toPlainDate().toString()).to.equal("1969-07-20")
+            expect(ev.defaultPrevented).to.equal(false)
+        })
+    })
 })

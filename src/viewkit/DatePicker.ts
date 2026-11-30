@@ -68,6 +68,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
         this.popup.onmousedown = (ev) => ev.preventDefault()
         this.addEventListener("focusout", (ev) => this.focusOut(ev))
         this.addEventListener("keydown", (ev) => this.keyDown(ev))
+        this.addEventListener("wheel", (ev) => this.wheel(ev))
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [txDatePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
@@ -107,6 +108,22 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
                 }
                 break
         }
+    }
+
+    /**
+     * with the popup closed, the mouse wheel moves the date by a day, up is backward
+     */
+    private wheel(ev: WheelEvent) {
+        if (this.isPopupOpen() || this.model === undefined || ev.deltaY === 0) {
+            return
+        }
+        const date = selectedDate(this.model)
+        if (date === undefined) {
+            return
+        }
+        ev.preventDefault()
+        const next = date.add({ days: ev.deltaY < 0 ? -1 : 1 })
+        this.model.set({ year: next.year, month: next.month, day: next.day })
     }
 
     /**
