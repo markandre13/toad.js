@@ -1,0 +1,82 @@
+:host {
+    display: inline-flex;
+    align-items: flex-start;
+    width: auto;
+    margin: var(--tx-component-margin);
+}
+
+.tx-datepicker {
+    display: inline-flex;
+    flex-direction: row;
+    box-sizing: border-box;
+    height: var(--tx-component-height);
+    line-height: var(--tx-component-line-height);
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    border: var(--tx-border-width) solid var(--tx-border-color);
+    border-radius: var(--tx-border-radius);
+    background-color: var(--tx-edit-bg-color);
+    color: var(--tx-edit-fg-color);
+    font-family: var(--tx-font-family);
+    font-size: var(--tx-edit-font-size);
+    font-weight: var(--tx-edit-font-weight);
+}
+.tx-datepicker:hover {
+    border-color: var(--tx-border-color-hover);
+}
+.tx-datepicker:focus-within {
+    border-color: var(--tx-outline-color);
+}
+.tx-datepicker.tx-error {
+    border-color: var(--tx-warning-color);
+}
+.tx-datepicker.tx-error > span {
+    color: var(--tx-warning-color);
+}
+
+.tx-datepicker > span {
+    padding: 0 7px;
+    white-space: nowrap;
+}
+
+.tx-datepicker > button {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--tx-component-height);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-left: var(--tx-border-width) solid var(--tx-border-color);
+    background-color: var(--tx-gray-75);
+    outline: none;
+}
+.tx-datepicker > button:hover {
+    background-color: var(--tx-gray-50);
+}
+.tx-datepicker > button > span {
+    display: flex;
+}
+.tx-datepicker > button > span > svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--tx-gray-700);
+}
+.tx-datepicker > button:hover > span > svg {
+    fill: var(--tx-gray-900);
+}
+
+.tx-datepicker-popup {
+    position: fixed;
+    display: none;
+    padding: 4px;
+    background-color: var(--tx-gray-50);
+    border: 1px solid var(--tx-gray-400);
+    border-radius: 4px;
+    filter: drop-shadow(rgba(0, 0, 0, 0.5) 0px 1px 4px);
+    z-index: 99;
+}

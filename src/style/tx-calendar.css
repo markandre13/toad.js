@@ -1,71 +1,80 @@
-.tx-calendar {
+:host {
     display: inline-block;
     width: fit-content;
+    font-family: var(--tx-font-family);
+    font-size: var(--tx-edit-font-size);
+    color: var(--tx-gray-800);
 }
 
-.tx-calendar>div {
+.tx-calendar-heading {
     display: flex;
     align-items: center;
     width: 100%;
+    margin-bottom: 4px;
 }
-
-.tx-calendar>div>div {
+.tx-calendar-heading-text {
     flex-grow: 1;
-    order: 1;
     text-align: center;
-
-    font-size: calc((18/16) * 1rem);
-    font-weight: bold;
+    font-weight: 600;
 }
-
-.tx-calendar>div button {
-    background: none;
+.tx-calendar-heading > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
     border: none;
-    position: relative;
+    border-radius: var(--tx-border-radius);
+    background: none;
+    outline: none;
 }
-
-.tx-calendar>div button>svg {
+.tx-calendar-heading > button:hover {
+    background-color: var(--tx-gray-200);
+}
+.tx-calendar-heading > button > svg {
     width: 10px;
     height: 10px;
-    fill: var(--tx-gray-900)
+    fill: var(--tx-gray-900);
 }
 
-.tx-calendar>div>div+button {
-    order: 0;
-    transform: rotate(180deg);
+table {
+    border-collapse: collapse;
 }
-
-.tx-calendar>div>div+button+button {
-    order: 2;
+th {
+    padding: 2px 0;
+    font-size: 0.75em;
+    font-weight: 600;
+    color: var(--tx-gray-700);
 }
-
-.tx-calendar td {
+td {
+    padding: 0;
     text-align: center;
 }
-
-.tx-calendar td span {
+td > span {
     display: inline-block;
-    margin: 2px;
+    box-sizing: border-box;
     width: 28px;
     height: 28px;
+    margin: 2px;
+    line-height: 24px;
     text-align: center;
-    line-height: 28px;
-    border: 2px solid var(--tx-gray-100);
+    border: 2px solid transparent;
     border-radius: 100%;
     cursor: default;
-    font-weight: bold;
 }
-
-.tx-calendar td span:hover {
+td > span:hover {
     background-color: var(--tx-gray-200);
-    border-color: var(--tx-gray-200);
 }
-
-.tx-calendar td span.tx-today {
+td > span.tx-other-month {
+    color: var(--tx-gray-500);
+}
+td > span.tx-today {
     border-color: var(--tx-gray-900);
 }
-
-.tx-calendar td span.tx-selected {
-    background: #334961;
-    border-color: #334961;
+td > span.tx-selected {
+    color: #fff;
+    background-color: var(--tx-selection-color);
+    border-color: var(--tx-selection-color);
 }

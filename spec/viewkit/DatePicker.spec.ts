@@ -1,0 +1,160 @@
+import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
+import { DatePicker } from "@toad/viewkit/DatePicker"
+import { expect } from "chai"
+import { afterEach, describe, it } from "vitest"
+import { Temporal } from "temporal-polyfill"
+
+function setup(value = "1969-07-20T20:17:40[America/New_York]") {
+    const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from(value))
+    const picker = new DatePicker({ model })
+    document.body.replaceChildren(picker)
+    const root = picker.shadowRoot!
+    const calendar = root.querySelector("tx-calendar")!.shadowRoot!
+    return {
+        model,
+        picker,
+        label: root.querySelector<HTMLElement>(".tx-datepicker > span")!,
+        button: root.querySelector<HTMLButtonElement>(".tx-datepicker > button")!,
+        frame: root.querySelector<HTMLElement>(".tx-datepicker")!,
+        popup: root.querySelector<HTMLElement>(".tx-datepicker-popup")!,
+        calendar,
+        heading: calendar.querySelector<HTMLElement>(".tx-calendar-heading-text")!,
+        previous: calendar.querySelector<HTMLButtonElement>('[aria-label="previous month"]')!,
+        day: (d: number) => calendar.querySelector<HTMLElement>(`[data-day="${d}"]`)!,
+    }
+}
+
+function isOpen(popup: HTMLElement) {
+    return popup.style.display === "block"
+}
+
+function pointerUp(element: Element) {
+    element.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, composed: true, cancelable: true }))
+}
+
+function pointerDown(element: Element) {
+    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true, cancelable: true }))
+}
+
+function keyDown(element: Element, key: string) {
+    element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true }))
+}
+
+describe("view", function () {
+    afterEach(() => {
+        document.body.replaceChildren()
+    })
+
+    describe("DatePicker", function () {
+        it("displays the current date", function () {
+            const { label } = setup()
+            expect(label.textContent).to.include("July 20, 1969")
+        })
+
+        it("updates the display when the model changes", function () {
+            const { model, label } = setup()
+            model.add({ days: 1 })
+            expect(label.textContent).to.include("July 21, 1969")
+        })
+
+        it("marks the component as erroneous when the model has an error", function () {
+            const { model, frame } = setup()
+            expect(frame.classList.contains("tx-error")).to.equal(false)
+            model.error = "invalid date"
+            expect(frame.classList.contains("tx-error")).to.equal(true)
+        })
+
+        describe("popup", function () {
+            it("pointer up on the frame opens and closes the popup", function () {
+                const { frame, popup } = setup()
+                expect(isOpen(popup)).to.equal(false)
+                pointerUp(frame)
+                expect(isOpen(popup)).to.equal(true)
+                pointerUp(frame)
+                expect(isOpen(popup)).to.equal(false)
+            })
+
+            it("shows the month of the date and marks the selected day", function () {
+                const { frame, heading, calendar } = setup()
+                pointerUp(frame)
+                expect(heading.textContent).to.equal("July 1969")
+                const selected = calendar.querySelectorAll(".tx-selected")
+                expect(selected.length).to.equal(1)
+                expect(selected[0].textContent).to.equal("20")
+            })
+
+            it("the grid starts with the sunday before the first of the month", function () {
+                const { frame, calendar } = setup()
+                pointerUp(frame)
+                // 1969-07-01 was a Tuesday, so the grid starts with Sunday 1969-06-29
+                const first = calendar.querySelector<HTMLElement>("td > span")!
+                expect(first.dataset.year).to.equal("1969")
+                expect(first.dataset.month).to.equal("6")
+                expect(first.dataset.day).to.equal("29")
+            })
+
+            it("the grid starts on the first of the month when it is a sunday", function () {
+                const { frame, calendar } = setup("1970-02-01T12:00:00[America/New_York]")
+                pointerUp(frame)
+                const first = calendar.querySelector<HTMLElement>("td > span")!
+                expect(first.dataset.month).to.equal("2")
+                expect(first.dataset.day).to.equal("1")
+            })
+
+            it("previous month button shows the previous month", function () {
+                const { frame, previous, heading } = setup()
+                pointerUp(frame)
+                previous.click()
+                expect(heading.textContent).to.equal("June 1969")
+            })
+
+            it("clicking a day sets the date and closes the popup", function () {
+                const { model, frame, popup, day } = setup()
+                pointerUp(frame)
+                day(22).click()
+                expect(model.value.toPlainDate().toString()).to.equal("1969-07-22")
+                expect(isOpen(popup)).to.equal(false)
+            })
+
+            it("clicking a day of the previous month sets the date to that day", function () {
+                const { model, frame, previous, day } = setup()
+                pointerUp(frame)
+                previous.click()
+                day(22).click()
+                expect(model.value.toPlainDate().toString()).to.equal("1969-06-22")
+            })
+
+            it("a pointer down outside the component closes the popup", function () {
+                const { frame, popup } = setup()
+                pointerUp(frame)
+                expect(isOpen(popup)).to.equal(true)
+                pointerDown(document.body)
+                expect(isOpen(popup)).to.equal(false)
+            })
+
+            it("pointer down on the frame moves the focus to the button", function () {
+                const { picker, frame, button } = setup()
+                pointerDown(frame)
+                expect(picker.shadowRoot!.activeElement).to.equal(button)
+            })
+        })
+
+        describe("keyboard", function () {
+            it("space toggles the popup", function () {
+                const { button, popup } = setup()
+                keyDown(button, " ")
+                expect(isOpen(popup)).to.equal(true)
+                keyDown(button, " ")
+                expect(isOpen(popup)).to.equal(false)
+            })
+
+            it("escape closes the popup", function () {
+                const { button, popup } = setup()
+                keyDown(button, " ")
+                expect(isOpen(popup)).to.equal(true)
+                keyDown(button, "Escape")
+                expect(isOpen(popup)).to.equal(false)
+            })
+        })
+    })
+})
