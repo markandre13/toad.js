@@ -56,23 +56,13 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.b.signal.add(this.rgbChanged)
 
         let skew: number | undefined
-        this.hsCaret.onpointerdown = (ev: PointerEvent) => {
-            if (this.model?.enabled !== true) {
-                return
-            }
-            skew = 1
-            this.hsCaret.setPointerCapture(ev.pointerId)
-            ev.preventDefault()
-        }
-        this.hsCaret.onpointermove = (ev: PointerEvent) => {
-            if (skew === undefined) {
-                return
-            }
+        const grab = { x: 0, y: 0 }
+        const moveCaret = (ev: PointerEvent) => {
             ev.preventDefault()
             const b = canvas.getBoundingClientRect()
 
-            let x = ev.clientX - b.x
-            let y = ev.clientY - b.y
+            let x = ev.clientX + grab.x - b.x
+            let y = ev.clientY + grab.y - b.y
 
             x -= RADIUS
             y -= RADIUS
@@ -98,7 +88,35 @@ export class ColorSelector extends ModelView<RGBModel> {
             this.h.value = hue
             this.s.value = saturation * 100 / RADIUS
         }
-        this.hsCaret.onpointerup = () => {
+        canvas.onpointerdown = (ev: PointerEvent) => {
+            if (this.model?.enabled !== true) {
+                return
+            }
+            const b = canvas.getBoundingClientRect()
+            const c = this.hsCaret.getBoundingClientRect()
+            const cx = c.x + c.width / 2
+            const cy = c.y + c.height / 2
+            if (Math.hypot(ev.clientX - cx, ev.clientY - cy) <= c.width / 2) {
+                grab.x = cx - ev.clientX
+                grab.y = cy - ev.clientY
+            } else {
+                if (Math.hypot(ev.clientX - b.x - RADIUS, ev.clientY - b.y - RADIUS) > RADIUS) {
+                    return
+                }
+                grab.x = 0
+                grab.y = 0
+            }
+            skew = 1
+            canvas.setPointerCapture(ev.pointerId)
+            moveCaret(ev)
+        }
+        canvas.onpointermove = (ev: PointerEvent) => {
+            if (skew === undefined) {
+                return
+            }
+            moveCaret(ev)
+        }
+        canvas.onpointerup = () => {
             skew = undefined
         }
 
