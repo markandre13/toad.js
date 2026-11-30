@@ -1,13 +1,12 @@
 import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { placePopupVertical } from "../menu/PopupMenu"
-import { array, button, div, input, path, span, svg, text } from "../util/lsx"
+import { array, button, div, input, span, text } from "../util/lsx"
 import txTimePickerCss from "../style/tx-timepicker.css?inline"
+import { chevron } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
 const txTimePicker = new CSSStyleSheet()
 txTimePicker.replaceSync(txTimePickerCss)
-
-const chevronPath = "M16 21a.997.997 0 0 1-.707-.293l-7-7a.999.999 0 1 1 1.414-1.414L16 18.586l6.293-6.293a.999.999 0 1 1 1.414 1.414l-7 7A.997.997 0 0 1 16 21"
 
 function pad(n: number): string {
     return n.toString().padStart(2, "0")
@@ -64,12 +63,10 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
         this.minutes.onfocus = () => this.onFocus()
         this.minutes.onblur = (ev) => this.minuteBlur(ev)
 
-        const icon = svg(path(chevronPath))
-        icon.setAttribute("viewBox", "0 0 32 32")
-        const chevron = button(icon)
-        chevron.onclick = () => this.togglePopup()
+        const toggle = button(chevron())
+        toggle.onclick = () => this.togglePopup()
 
-        this.root = span(this.hours, text(":"), this.minutes, chevron)
+        this.root = span(this.hours, text(":"), this.minutes, toggle)
         this.root.classList.add("tx-timepicker")
 
         this.hourWheel0 = wheel(25, 115, (i) => pad(i))
