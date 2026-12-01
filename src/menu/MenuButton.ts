@@ -24,6 +24,7 @@ import { MenuState } from "./MenuState"
 import { MenuNode } from "./MenuNode"
 import { MenuButtonContainer } from "./MenuButtonContainer"
 import { PopupMenu } from "./PopupMenu"
+import { chevron } from "../viewkit/Icons"
 import menuStyleCss from "./menuStyle.css?inline"
 
 const menuStyle = new CSSStyleSheet()
@@ -211,6 +212,11 @@ export class MenuButton extends ModelView<TextModel> {
             shortcut.classList.add("shortcut")
             shortcut.textContent = node.shortcut
             this.shadowRoot.appendChild(shortcut)
+        }
+        if (node.down && master.vertical) {
+            const arrow = chevron(-90)
+            arrow.classList.add("chevron")
+            this.shadowRoot.appendChild(arrow)
         }
     }
 

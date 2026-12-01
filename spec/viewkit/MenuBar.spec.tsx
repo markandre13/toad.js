@@ -426,8 +426,8 @@ describe("view", function() {
 
                 let button = undo.getBoundingClientRect()
                 let text = shortcut.getBoundingClientRect()
-                // menu-button has a 7px right padding
-                expect(text.right).to.be.closeTo(button.right - 7, 1)
+                let padding = parseFloat(getComputedStyle(undo).paddingRight)
+                expect(text.right).to.be.closeTo(button.right - padding, 1)
 
                 user.up()
             })

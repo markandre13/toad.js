@@ -24,10 +24,13 @@
     font-family: var(--tx-font-family);
     font-size: var(--tx-edit-font-size);
     font-weight: var(--tx-edit-font-weight);
+    box-sizing: border-box;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 2px 7px 2px 7px;
+    height: var(--tx-component-height);
+    line-height: var(--tx-component-line-height);
+    padding: 2px 10px 2px 10px;
     border-radius: 4px;
     vertical-align: middle;
   
@@ -65,10 +68,13 @@
     background-repeat: no-repeat;
     background-position: right center;
   } */
-  :host(.menu-button.menu-side) {
-    padding-right: 14px;
-    background-image: url("./menuStyle.svg");
-    background-repeat: no-repeat;
-    background-position: right center;
+  .label {
+    flex-grow: 1;
+  }
+  .chevron {
+    width: 18px;
+    height: 18px;
+    margin-left: 0.5em;
+    fill: currentColor;
   }
   /* :host(.menu-button.active.menu-side) { } */
