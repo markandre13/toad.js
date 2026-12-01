@@ -1,9 +1,9 @@
 import { expect } from "chai"
 import { NumberModel } from "@toad/appkit/NumberModel"
-import { Computed, constraint } from "@toad/reactive/Computed"
+import { Computed, constraint, effect } from "@toad/reactive/Computed"
 import { describe, it } from "vitest"
 
-describe("models", () => {
+describe("reactivity", () => {
     describe("Computed", () => {
         it("evaluates when one of it's dependencies changes", () => {
             const a = new NumberModel(6)
@@ -12,16 +12,11 @@ describe("models", () => {
             expect(c.value).to.equal(6 * 7)
 
             const log: string[] = []
-            a.signal.add(() => {
-                log.push(`a = ${a.value}`)
-            })
-            b.signal.add(() => {
-                log.push(`b = ${b.value}`)
-            })
-            c.signal.add(() => {
-                log.push(`c = ${c.value}`)
-            })
+            a.signal.add(() => log.push(`a = ${a.value}`))
+            b.signal.add(() => log.push(`b = ${b.value}`))
+            c.signal.add(() => log.push(`c = ${c.value}`))
 
+            // TODO: should the log order be a=2, c=14 to mimic how the values are set?
             a.value = 2
             expect(log).to.deep.equal(["c = 14", "a = 2"])
             log.length = 0
@@ -30,11 +25,12 @@ describe("models", () => {
             expect(log).to.deep.equal(["c = 8", "b = 4"])
         })
     })
-    describe("constraint()", () => {
+    describe("effect()", () => {
         it("evaluates when one of it's dependencies changes", () => {
             const a = new NumberModel(6)
+
             const log: number[] = []
-            constraint(() => log.push(a.value))
+            effect(() => log.push(a.value))
             expect(log).to.deep.equal([6])
             a.value = 9
             expect(log).to.deep.equal([6, 9])
