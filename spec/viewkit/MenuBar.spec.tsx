@@ -455,51 +455,46 @@ describe("view", function() {
             })
         })
         
-        // describe("actions", function() {
-        //     it("create action before menubar", function() {
-        //         globalController.clear()
-                
-        //         let actionTriggered = false
-        //         action("file|new", () => {
-        //           actionTriggered = true
-        //         })
-            
-        //         renderMenu()
-                
-        //         let file = findMenuButton("file")
-        //         sendMenuButton(file, "pointerover")
-        //         sendMenuButton(file, "pointerdown")
-        //         sendMenuButton(file, "pointerout")
-        //         let newFile = findMenuButton("new")
-        //         sendMenuButton(newFile, "pointerover")
-        //         sendMenuButton(newFile, "pointerup")
-                
-        //         expect(actionTriggered).to.equal(true)
-        //     })
-
-        //     it("create action after menubar", function() {
-        //         globalController.clear()
-
-        //         renderMenu()
-                
-        //         let actionTriggered = false
-        //         action("file|new", () => {
-        //           actionTriggered = true
-        //         })
-            
-        //         let file = findMenuButton("file")
-        //         sendMenuButton(file, "pointerover")
-        //         sendMenuButton(file, "pointerdown")
-        //         sendMenuButton(file, "pointerout")
-        //         let newFile = findMenuButton("new")
-        //         sendMenuButton(newFile, "pointerover")
-        //         sendMenuButton(newFile, "pointerup")
-                
-        //         expect(actionTriggered).to.equal(true)
-        //     })
-        // })
-        
         describe("actions", function() {
+            it("create action before menubar", async function() {
+                globalController.clear()
+                let actionTriggered = false
+                action("file|new", () => {
+                    actionTriggered = true
+                })
+
+                renderMenu()
+
+                user.move(findMenuButton("file"))
+                user.down()
+                user.move(outside())
+                user.move(findMenuButton("new"))
+                user.up()
+                await sleep()
+
+                expect(actionTriggered).to.equal(true)
+            })
+
+            it("create action after menubar", async function() {
+                globalController.clear()
+
+                renderMenu()
+
+                let actionTriggered = false
+                action("file|new", () => {
+                    actionTriggered = true
+                })
+
+                user.move(findMenuButton("file"))
+                user.down()
+                user.move(outside())
+                user.move(findMenuButton("new"))
+                user.up()
+                await sleep()
+
+                expect(actionTriggered).to.equal(true)
+            })
+
             it("click Edit, click Undo triggers action", async function() {
                 globalController.clear()
                 let triggered = false
