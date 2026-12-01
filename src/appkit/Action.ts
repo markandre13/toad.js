@@ -47,144 +47,96 @@ export class Action extends Model {
     }
 }
 
-export class Controller {
-    modelId2Models: Map<string, Set<Model>>
-    modelId2Views: Map<string, Set<View>>
-    view2ModelIds: Map<View, Set<string>>
+export class ActionRegistry {
+    actionId2Actions: Map<string, Set<Action>>
+    actionId2Views: Map<string, Set<View>>
+    view2ActionIds: Map<View, Set<string>>
 
     sigChanged: Signal
 
     constructor() {
-        this.modelId2Models = new Map<string, Set<Model>>()
-        this.modelId2Views = new Map<string, Set<View>>()
-        this.view2ModelIds = new Map<View, Set<string>>()
+        this.actionId2Actions = new Map<string, Set<Action>>()
+        this.actionId2Views = new Map<string, Set<View>>()
+        this.view2ActionIds = new Map<View, Set<string>>()
         this.sigChanged = new Signal()
     }
 
     registerAction(actionId: string, callback: () => void): Action {
-        // console.log(`registerAction("${actionId}", <callback>)`)
         let action = new Action(callback)
-        this._registerModel("A:" + actionId, action)
+        this.addAction(actionId, action)
         return action
     }
 
-    registerModel(modelId: string, model: Model): void {
-        this._registerModel("M:" + modelId, model)
-    }
-
-    _registerModel(modelId: string, model: Model): void {
-        let modelsForModelId = this.modelId2Models.get(modelId)
-        if (!modelsForModelId) {
-            modelsForModelId = new Set<Model>()
-            this.modelId2Models.set(modelId, modelsForModelId)
+    addAction(actionId: string, action: Action): void {
+        let actionsForActionId = this.actionId2Actions.get(actionId)
+        if (!actionsForActionId) {
+            actionsForActionId = new Set<Action>()
+            this.actionId2Actions.set(actionId, actionsForActionId)
         }
 
-        modelsForModelId.add(model)
+        actionsForActionId.add(action)
 
-        let viewsForModelId = this.modelId2Views.get(modelId)
-        if (!viewsForModelId)
+        let viewsForActionId = this.actionId2Views.get(actionId)
+        if (!viewsForActionId)
             return
 
-        for (let view of viewsForModelId) {
-            view.setModel(model)
+        for (let view of viewsForActionId) {
+            view.setModel(action)
         }
     }
 
-    registerView(modelId: string, view: View): void {
-        // if (view.controller && view.controller !== this) {
-        //     console.log("error: attempt to register view more than once at different controllers")
-        //     return
-        // }
-        // view.controller = this
-
-        let modelIdsForView = this.view2ModelIds.get(view)
-        if (!modelIdsForView) {
-            modelIdsForView = new Set<string>()
-            this.view2ModelIds.set(view, modelIdsForView)
+    registerView(actionId: string, view: View): void {
+        let actionIdsForView = this.view2ActionIds.get(view)
+        if (!actionIdsForView) {
+            actionIdsForView = new Set<string>()
+            this.view2ActionIds.set(view, actionIdsForView)
         }
-        modelIdsForView.add(modelId)
+        actionIdsForView.add(actionId)
 
-        let viewsForModelId = this.modelId2Views.get(modelId)
-        if (!viewsForModelId) {
-            viewsForModelId = new Set<View>()
-            this.modelId2Views.set(modelId, viewsForModelId)
+        let viewsForActionId = this.actionId2Views.get(actionId)
+        if (!viewsForActionId) {
+            viewsForActionId = new Set<View>()
+            this.actionId2Views.set(actionId, viewsForActionId)
         }
-        viewsForModelId.add(view)
+        viewsForActionId.add(view)
 
-        let modelsForView = this.modelId2Models.get(modelId)
-        if (!modelsForView)
+        let actionsForActionId = this.actionId2Actions.get(actionId)
+        if (!actionsForActionId)
             return
 
-        for (let model of modelsForView) {
-            view.setModel(model)
+        for (let action of actionsForActionId) {
+            view.setModel(action)
         }
     }
 
     unregisterView(view: View): void {
-        // if (!view.controller)
-        //     return
-        // if (view.controller !== this)
-        //     throw Error("attempt to unregister view from wrong controller")
-
-        let modelIds = this.view2ModelIds.get(view)
-        if (!modelIds)
+        let actionIds = this.view2ActionIds.get(view)
+        if (!actionIds)
             return
 
-        for (let modelId of modelIds) {
-            let views = this.modelId2Views.get(modelId)
+        for (let actionId of actionIds) {
+            let views = this.actionId2Views.get(actionId)
             if (!views)
                 continue
             views.delete(view)
             if (views.size === 0) {
-                this.modelId2Views.delete(modelId)
+                this.actionId2Views.delete(actionId)
             }
             view.setModel(undefined)
         }
     }
 
     clear(): void {
-        for (let entry of this.view2ModelIds) {
+        for (let entry of this.view2ActionIds) {
             entry[0].setModel(undefined)
         }
-        this.modelId2Models.clear()
-        this.modelId2Views.clear()
-        this.view2ModelIds.clear()
+        this.actionId2Actions.clear()
+        this.actionId2Views.clear()
+        this.view2ActionIds.clear()
     }
-
-    // bind<T>(modelId: string, model: Model<T>): void {
-    //     this.registerModel(modelId, model as any)
-    // }
-
-    // action(actionId: string, callback: () => void): Action {
-    //     return this.registerAction(actionId, callback)
-    // }
-
-    // text(modelId: string, value: string): TextModel {
-    //     let model = new TextModel(value)
-    //     this.bind(modelId, model)
-    //     return model
-    // }
-
-    // html(modelId: string, value: string): HtmlModel {
-    //     let model = new HtmlModel(value)
-    //     this.bind(modelId, model)
-    //     return model
-    // }
-
-    // boolean(modelId: string, value: boolean): BooleanModel {
-    //     let model = new BooleanModel(value)
-    //     this.bind(modelId, model)
-    //     return model
-    // }
-
-    // number(modelId: string, value: number, options: any): NumberModel {
-    //     let model = new NumberModel(value, options)
-    //     this.bind(modelId, model)
-    //     return model
-    // }
 }
 
-export let globalController = new Controller()
+export let globalController = new ActionRegistry()
 
 export function action(actionId: string, action: () => void): Action { // FIXME: deprecated
   return globalController.registerAction(actionId, action)
