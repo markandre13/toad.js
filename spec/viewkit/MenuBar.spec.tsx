@@ -422,7 +422,7 @@ describe("view", function() {
 
                 let undo = findMenuButton("undo")
                 let shortcut = undo.shadowRoot!.querySelector(".shortcut") as HTMLElement
-                expect(shortcut.textContent).to.equal("Ctrl+Z")
+                expect(shortcut.textContent).to.equal("⌃Z")
 
                 let button = undo.getBoundingClientRect()
                 let text = shortcut.getBoundingClientRect()

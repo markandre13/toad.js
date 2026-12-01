@@ -26,6 +26,7 @@ import { MenuButtonContainer } from "./MenuButtonContainer"
 import { PopupMenu } from "./PopupMenu"
 import { chevron } from "../viewkit/Icons"
 import menuStyleCss from "./menuStyle.css?inline"
+import { ShortCutWrangler } from "@toad/util/shortcut"
 
 const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
@@ -39,6 +40,7 @@ export class MenuButton extends ModelView<TextModel> {
     static documentMouseDown?: (event: PointerEvent) => void
     static keyActive?: MenuButton
     static keyListener = (event: KeyboardEvent) => MenuButton.keyActive?.keyDown(event)
+    static wrangler = new ShortCutWrangler()
 
     node: MenuNode
     master?: MenuButtonContainer // FIXME: rename into container
@@ -212,7 +214,7 @@ export class MenuButton extends ModelView<TextModel> {
         if (node.shortcut) {
             let shortcut = document.createElement("span")
             shortcut.classList.add("shortcut")
-            shortcut.textContent = node.shortcut
+            shortcut.textContent = MenuButton.wrangler.asDisplayString(node.shortcut)
             this.shadowRoot.appendChild(shortcut)
         }
         if (node.down && master.vertical) {
