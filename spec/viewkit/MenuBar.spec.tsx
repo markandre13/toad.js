@@ -5,7 +5,7 @@ import { Menu } from '@toad/menu/Menu'
 import { action, actionRegistry } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
 import { replaceChildren } from 'toad.jsx'
-import { beforeEach, describe, it } from 'vitest'
+import { afterEach, beforeEach, describe, it } from 'vitest'
 import { sleep } from '../testlib'
 
 describe("view", function() {
@@ -473,6 +473,145 @@ describe("view", function() {
             })
         })
         
+        describe("keyboard", function() {
+            afterEach(() => {
+                MenuButton.dropKeyboard()
+            })
+
+            it("ArrowLeft and ArrowRight move between menubar buttons and open their popup", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+
+                user.keyDown("ArrowLeft")
+                expect(buttonIsActive(findMenuButton("file"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("file"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(false)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(false)
+
+                user.keyDown("ArrowRight")
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("file"))).to.equal(false)
+                expect(buttonHasPopup(findMenuButton("file"))).to.equal(false)
+            })
+
+            it("ArrowDown and ArrowUp move between items of a popup", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+
+                user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(true)
+
+                user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("redo"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(false)
+
+                user.keyDown("ArrowUp")
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("redo"))).to.equal(false)
+            })
+
+            it("ArrowUp on the first item returns to the menubar button and closes its popup", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+
+                user.keyDown("ArrowUp")
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(false)
+            })
+
+            it("ArrowLeft on an item of a popup returns to the menubar button and closes its popup", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+
+                user.keyDown("ArrowLeft")
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(false)
+            })
+
+            it("ArrowRight opens a submenu, ArrowLeft returns to the item having it", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+                for (let i = 0; i < 6; i++) user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("search"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("search"))).to.equal(true)
+
+                user.keyDown("ArrowRight")
+                expect(buttonHasPopup(findMenuButton("search"))).to.equal(true)
+                expect(buttonIsActive(findMenuButton("searchDialog"))).to.equal(true)
+
+                user.keyDown("ArrowLeft")
+                expect(buttonIsActive(findMenuButton("search"))).to.equal(true)
+                expect(buttonHasPopup(findMenuButton("search"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("searchDialog"))).to.equal(false)
+            })
+
+            it("Enter triggers the active item and closes the menu", function() {
+                const triggered: string[] = []
+                registerLeafActions(triggered)
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+
+                user.keyDown("Enter")
+                expect(triggered).to.deep.equal(["edit|undo"])
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(false)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(false)
+            })
+
+            it("Space triggers the active item", function() {
+                const triggered: string[] = []
+                registerLeafActions(triggered)
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+                user.keyDown("ArrowDown")
+
+                user.keyDown("Space")
+                expect(triggered).to.deep.equal(["edit|redo"])
+            })
+
+            it("Escape closes the menu and ignores further keys", function() {
+                registerLeafActions()
+                renderMenu()
+                openMenu("edit")
+                user.keyDown("ArrowDown")
+
+                user.keyDown("Escape")
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(false)
+                expect(buttonHasPopup(findMenuButton("edit"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(false)
+
+                user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("edit"))).to.equal(false)
+            })
+
+            it("items without an action are skipped", function() {
+                registerLeafActions([], "edit|redo")
+                renderMenu()
+                openMenu("edit")
+
+                user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("undo"))).to.equal(true)
+                user.keyDown("ArrowDown")
+                expect(buttonIsActive(findMenuButton("redo"))).to.equal(false)
+                expect(buttonIsActive(findMenuButton("cut"))).to.equal(true)
+            })
+        })
+
         describe("actions", function() {
             it("create action before menubar", async function() {
                 actionRegistry.clear()
@@ -551,6 +690,23 @@ describe("view", function() {
                 expect(triggered).to.equal(true)
             })
         })
+
+        function registerLeafActions(triggered: string[] = [], without?: string) {
+            actionRegistry.clear()
+            for (const id of [
+                "file|new", "file|open", "file|close", "file|quit",
+                "edit|undo", "edit|redo", "edit|cut", "edit|copy", "edit|paste", "edit|delete",
+                "edit|search|searchDialog", "edit|search|forward", "edit|search|backward",
+            ]) {
+                if (id !== without) action(id, () => { triggered.push(id) })
+            }
+        }
+
+        function openMenu(title: string) {
+            user.move(findMenuButton(title))
+            user.down()
+            user.up()
+        }
 
         function buttonHasPopup(button: MenuButton): boolean {
             if (!button.popup)

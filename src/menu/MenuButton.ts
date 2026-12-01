@@ -37,6 +37,8 @@ export class MenuButton extends ModelView<TextModel> {
     static inside?: MenuButton
     static buttonDown: boolean
     static documentMouseDown?: (event: PointerEvent) => void
+    static keyActive?: MenuButton
+    static keyListener = (event: KeyboardEvent) => MenuButton.keyActive?.keyDown(event)
 
     node: MenuNode
     master?: MenuButtonContainer // FIXME: rename into container
@@ -337,6 +339,107 @@ export class MenuButton extends ModelView<TextModel> {
         this.popup.hide()
     }
 
+    static grabKeyboard(): void {
+        document.addEventListener("keydown", MenuButton.keyListener, { capture: true })
+    }
+
+    static dropKeyboard(): void {
+        document.removeEventListener("keydown", MenuButton.keyListener, { capture: true })
+        MenuButton.keyActive = undefined
+    }
+
+    /**
+     * keyboard navigation, the arrow keys are swapped for popups, which are vertical
+     */
+    keyDown(event: KeyboardEvent): void {
+        if (!this.master) throw Error("yikes")
+        const vertical = this.master.vertical
+        const next = vertical ? "ArrowDown" : "ArrowRight"
+        const previous = vertical ? "ArrowUp" : "ArrowLeft"
+        const child = vertical ? "ArrowRight" : "ArrowDown"
+        const parent = vertical ? "ArrowLeft" : "ArrowUp"
+        switch (event.key) {
+            case "Escape":
+                this.deactivate()
+                this.collapse()
+                break
+            case "Enter":
+            case " ":
+                if (this.node.down) this.openChild()
+                else this.trigger()
+                break
+            case next:
+                this.findSibling(1)?.keyboardActivate()
+                break
+            case previous: {
+                const sibling = this.findSibling(-1)
+                if (sibling) sibling.keyboardActivate()
+                else this.keyboardParent()
+                break
+            }
+            case child:
+                this.openChild()
+                break
+            case parent:
+                this.keyboardParent()
+                break
+            default:
+                return
+        }
+        event.preventDefault()
+    }
+
+    private findSibling(direction: 1 | -1): MenuButton | undefined {
+        if (direction === 1) {
+            for (let n = this.node.next; n; n = n.next) {
+                const button = n.view
+                if (button instanceof MenuButton && button.isEnabled()) return button
+            }
+            return undefined
+        }
+        let found: MenuButton | undefined
+        for (let n = this.node.parent?.down; n && n !== this.node; n = n.next) {
+            const button = n.view
+            if (button instanceof MenuButton && button.isEnabled()) found = button
+        }
+        return found
+    }
+
+    private openChild(): void {
+        const first = this.node.down
+        if (!first) return
+        this.keyboardActivate()
+        for (let n: MenuNode | undefined = first; n; n = n.next) {
+            const button = n.view
+            if (button instanceof MenuButton && button.isEnabled()) {
+                button.keyboardActivate()
+                return
+            }
+        }
+    }
+
+    private keyboardParent(): void {
+        const parent = this.master?.parentButton
+        if (!parent) return
+        parent.closePopup()
+        parent.keyboardSelect()
+    }
+
+    private keyboardActivate(): void {
+        if (!this.master) throw Error("yikes")
+        this.master.state = MenuState.UP_N_HOLD
+        this.activate()
+    }
+
+    private keyboardSelect(): void {
+        if (!this.master) throw Error("yikes")
+        MenuButton.grabKeyboard()
+        MenuButton.keyActive = this
+        this.master.active = this
+        this.master.state = MenuState.UP_N_HOLD
+        this.updateView()
+    }
+
     activate(): void {
         if (!this.master) throw Error("yikes")
         if (!this.node) throw Error("yikes")
@@ -350,12 +453,16 @@ export class MenuButton extends ModelView<TextModel> {
         }
         this.updateView()
         this.openPopup()
+
+        MenuButton.grabKeyboard()
+        MenuButton.keyActive = this
     }
 
     deactivate(): void {
         if (!this.master) throw Error("yikes")
         if (this.master.active !== this) return
 
+        MenuButton.dropKeyboard()
         this.master.active.closePopup()
         this.master.active = undefined
         this.master.state = MenuState.WAIT
