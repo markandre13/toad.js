@@ -4,36 +4,53 @@ import { MenuButton } from '@toad/menu/MenuButton'
 import { Menu } from '@toad/menu/Menu'
 import { action, globalController } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
+import { replaceChildren } from 'toad.jsx'
 import { beforeEach, describe, it } from 'vitest'
 import { sleep } from '../testlib'
-void Menu
 
 describe("view", function() {
 
     describe("menubar", function() {
-        let testData = `
-  <tx-menu>
-    <tx-menuentry name="file" label="File">
-      <tx-menuentry name="new" label="New"></tx-menuentry>
-      <tx-menuentry name="open" label="Open"></tx-menuentry>
-      <tx-menuentry name="close" label="Close"></tx-menuentry>
-      <tx-menuentry name="quit" label="Quit"></tx-menuentry>
-    </tx-menuentry>
-    <tx-menuentry name="edit" label="Edit">
-      <tx-menuentry name="undo" label="Undo" shortcut="Ctrl+Z"></tx-menuentry>
-      <tx-menuentry name="redo" label="Redo" shortcut="Ctrl+Y"></tx-menuentry>
-      <tx-menuentry name="cut" label="Cut" shortcut="Ctrl+X"></tx-menuentry>
-      <tx-menuentry name="copy" label="Copy" shortcut="Ctrl+C"></tx-menuentry>
-      <tx-menuentry name="paste" label="Paste" shortcut="Ctrl+V"></tx-menuentry>
-      <tx-menuentry name="delete" label="Delete" shortcut="Del"></tx-menuentry>
-      <tx-menuentry name="search" label="Search">
-        <tx-menuentry name="searchDialog" label="Search..."></tx-menuentry>
-        <tx-menuentry name="forward" label="Forward"></tx-menuentry>
-        <tx-menuentry name="backward" label="Backward"></tx-menuentry>
-      </tx-menuentry>
-    </tx-menuentry>
-  </tx-menu>
-  <div id="outside" style="position: fixed; left: 0; top: 400px; width: 50px; height: 50px"></div>`
+        const config = [
+            {
+                name: "file",
+                label: "File",
+                sub: [
+                    { name: "new", label: "New" },
+                    { name: "open", label: "Open" },
+                    { name: "close", label: "Close" },
+                    { name: "quit", label: "Quit" },
+                ],
+            },
+            {
+                name: "edit",
+                label: "Edit",
+                sub: [
+                    { name: "undo", label: "Undo", shortcut: "Ctrl+Z" },
+                    { name: "redo", label: "Redo", shortcut: "Ctrl+Y" },
+                    { name: "cut", label: "Cut", shortcut: "Ctrl+X" },
+                    { name: "copy", label: "Copy", shortcut: "Ctrl+C" },
+                    { name: "paste", label: "Paste", shortcut: "Ctrl+V" },
+                    { name: "delete", label: "Delete", shortcut: "Del" },
+                    {
+                        name: "search",
+                        label: "Search",
+                        sub: [
+                            { name: "searchDialog", label: "Search..." },
+                            { name: "forward", label: "Forward" },
+                            { name: "backward", label: "Backward" },
+                        ],
+                    },
+                ],
+            },
+        ]
+
+        function renderMenu() {
+            replaceChildren(document.body, <>
+                <Menu config={config} />
+                <div id="outside" style={{ position: "fixed", left: "0", top: "400px", width: "50px", height: "50px" }}></div>
+            </>)
+        }
 
         let user: BrowserUser
 
@@ -44,7 +61,7 @@ describe("view", function() {
         describe("release outside", function() {
             // runs first: earlier tests leave document mouseup listeners behind
             it("down, drag into submenu, drag outside and release closes the menu", async function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let edit = findMenuButton("edit")
                 user.move(edit)
                 user.down()
@@ -70,7 +87,7 @@ describe("view", function() {
             })
 
             it("down, drag to neighbouring button and entry, drag outside and release closes the menu", async function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 user.move(file)
                 user.down()
@@ -99,7 +116,7 @@ describe("view", function() {
         describe("click interaction", function() {
     
             it("menu opens after 1st click, closes after 2nd click", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let button = findMenuButton("edit")
                 expect(buttonIsActive(button)).to.equal(false)
                 expect(buttonHasPopup(button)).to.equal(false)
@@ -126,7 +143,7 @@ describe("view", function() {
             })
 
             it("menu closes after clicking neighbouring button", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 let edit = findMenuButton("edit")
 
@@ -165,7 +182,7 @@ describe("view", function() {
             })
             
             it("menu closes along with it's children after clicking neighbouring button", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 let edit = findMenuButton("edit")
 
@@ -233,7 +250,7 @@ describe("view", function() {
         
         describe("drag interaction", function() {
             it("down, drag to entry and up", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
@@ -279,7 +296,7 @@ describe("view", function() {
             })
 
             it("down, drag to entry, drag away and back again", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
@@ -322,7 +339,7 @@ describe("view", function() {
             })
 
             it("down, drag to entry, drag to parent button", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let file = findMenuButton("file")
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
@@ -371,7 +388,7 @@ describe("view", function() {
         
         describe("basics", function() {
             it("collapse", function() {
-                document.body.innerHTML = testData
+                renderMenu()
                 let edit = findMenuButton("edit")
                 user.move(edit)
                 user.down()
@@ -398,8 +415,7 @@ describe("view", function() {
             })
             
             it("element order", function() {
-                document.body.innerHTML = `
-                  <div>
+                replaceChildren(document.body, <div>
                     <div id="first">
                       <div>
                         <div>
@@ -428,8 +444,7 @@ describe("view", function() {
                         </div>
                       </div>
                     </div>
-                  </div>
-                `
+                  </div>)
                 let alfa = document.getElementById("alfa")
                 let bravo = document.getElementById("bravo")
                 
@@ -449,7 +464,7 @@ describe("view", function() {
         //           actionTriggered = true
         //         })
             
-        //         document.body.innerHTML = testData
+        //         renderMenu()
                 
         //         let file = findMenuButton("file")
         //         sendMenuButton(file, "pointerover")
@@ -465,7 +480,7 @@ describe("view", function() {
         //     it("create action after menubar", function() {
         //         globalController.clear()
 
-        //         document.body.innerHTML = testData
+        //         renderMenu()
                 
         //         let actionTriggered = false
         //         action("file|new", () => {
@@ -491,7 +506,7 @@ describe("view", function() {
                 action("edit|undo", () => {
                     triggered = true
                 })
-                document.body.innerHTML = testData
+                renderMenu()
 
                 user.move(findMenuButton("edit"))
                 user.click()
@@ -510,7 +525,7 @@ describe("view", function() {
                 action("edit|undo", () => {
                     triggered = true
                 })
-                document.body.innerHTML = testData
+                renderMenu()
 
                 user.move(findMenuButton("edit"))
                 user.down()
