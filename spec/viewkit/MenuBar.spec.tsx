@@ -27,12 +27,12 @@ describe("view", function() {
                 name: "edit",
                 label: "Edit",
                 sub: [
-                    { name: "undo", label: "Undo", shortcut: "Ctrl+Z" },
-                    { name: "redo", label: "Redo", shortcut: "Ctrl+Y" },
-                    { name: "cut", label: "Cut", shortcut: "Ctrl+X" },
-                    { name: "copy", label: "Copy", shortcut: "Ctrl+C" },
-                    { name: "paste", label: "Paste", shortcut: "Ctrl+V" },
-                    { name: "delete", label: "Delete", shortcut: "Del" },
+                    { name: "undo", label: "Undo", shortcut: "cmd+z" },
+                    { name: "redo", label: "Redo", shortcut: "cmd+y" },
+                    { name: "cut", label: "Cut", shortcut: "cmd+x" },
+                    { name: "copy", label: "Copy", shortcut: "cmd+c" },
+                    { name: "paste", label: "Paste", shortcut: "cmd+v" },
+                    { name: "delete", label: "Delete", shortcut: "del" },
                     {
                         name: "search",
                         label: "Search",
@@ -423,7 +423,7 @@ describe("view", function() {
 
                 let undo = findMenuButton("undo")
                 let shortcut = undo.shadowRoot!.querySelector(".shortcut") as HTMLElement
-                expect(shortcut.textContent).to.equal(isMac() ? "⌃Z" : "Ctrl+Z")
+                expect(shortcut.textContent).to.equal(isMac() ? "⌘Z" : "Ctrl+Z")
 
                 let button = undo.getBoundingClientRect()
                 let text = shortcut.getBoundingClientRect()

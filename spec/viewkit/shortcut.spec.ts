@@ -9,7 +9,7 @@ describe("view", function () {
         })
         it("asDisplayString uses pc symbols elsewhere", () => {
             const wrangler = new ShortCutWrangler(false)
-            expect(wrangler.asDisplayString("ctrl+shift+a")).to.equal("Ctrl+⇧+A")
+            expect(wrangler.asDisplayString("cmd+q")).to.equal("Ctrl+Q")
         })
     })
 })
