@@ -105,6 +105,17 @@ export function isMac(): boolean {
     return navigator.platform.startsWith("Mac")
 }
 
+type Modifier = "ctrlKey" | "metaKey" | "shiftKey" | "altKey"
+
+function modifierOf(def: KeyInfo): Modifier | undefined {
+    const code = def.code[0]
+    if (code.startsWith("Control")) return "ctrlKey"
+    if (code.startsWith("Meta")) return "metaKey"
+    if (code.startsWith("Shift")) return "shiftKey"
+    if (code.startsWith("Alt")) return "altKey"
+    return undefined
+}
+
 export class ShortCutWrangler {
     private name2def = new Map<string, KeyInfo>()
     private mac: boolean
@@ -154,12 +165,41 @@ export class ShortCutWrangler {
         }
         return this.mac ? symbols.join("") : symbols.join("+")
     }
+    /**
+     * true when the keyboard event is the given shortcut, e.g. "cmd+z"
+     *
+     * the event's code must be the key's code and its modifier keys must be
+     * exactly those of the shortcut
+     */
+    matches(shortcut: string, event: KeyboardEvent): boolean {
+        const modifiers: Record<Modifier, boolean> = { ctrlKey: false, metaKey: false, shiftKey: false, altKey: false }
+        let key: KeyInfo | undefined
+        for (const part of shortcut.toLowerCase().split("+")) {
+            const def = this.def(part)
+            if (def === undefined) {
+                throw Error(`unknown key name '${part}' in shortcut '${shortcut}'`)
+            }
+            const modifier = modifierOf(def)
+            if (modifier) {
+                modifiers[modifier] = true
+            } else {
+                key = def
+            }
+        }
+        if (key === undefined || !key.code.includes(event.code)) {
+            return false
+        }
+        return event.ctrlKey === modifiers.ctrlKey
+            && event.metaKey === modifiers.metaKey
+            && event.shiftKey === modifiers.shiftKey
+            && event.altKey === modifiers.altKey
+    }
     def(name: string): KeyInfo | undefined {
         if (name.length === 1 && Lexer.isalnum(name)) {
-            name = name.toUpperCase()
+            const upper = name.toUpperCase()
             return {
-                code: [name],
-                symbol: { mac: name, pc: name },
+                code: [Lexer.isnumber(name) ? `Digit${name}` : `Key${upper}`],
+                symbol: { mac: upper, pc: upper },
                 names: [name]
             }
         }

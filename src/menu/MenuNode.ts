@@ -47,6 +47,18 @@ export class MenuNode {
         return this.entry?.name ?? ""
     }
 
+    /**
+     * id of the action, the titles of the entry and its parents joined by '|'
+     */
+    get actionId(): string {
+        let actionId = this.title
+        for (let node = this.parent; node; node = node.parent) {
+            if (!node.title.length) break
+            actionId = node.title + "|" + actionId
+        }
+        return actionId
+    }
+
     get label(): string {
         return this.entry?.label ?? ""
     }

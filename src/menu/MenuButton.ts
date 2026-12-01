@@ -228,13 +228,7 @@ export class MenuButton extends ModelView<TextModel> {
         // if (this.controller) return
 
         if (this.node.down === undefined) {
-            let actionId = this.node.title
-            for (let node = this.node.parent; node; node = node.parent) {
-                if (!node.title.length) break
-                actionId = node.title + "|" + actionId
-            }
-            //console.log("*** register view action "+actionId, this.node)
-            actionRegistry.registerView(actionId, this)
+            actionRegistry.registerView(this.node.actionId, this)
         }
 
         if (this.node.modelId !== undefined && typeof this.node.modelId !== "string") {

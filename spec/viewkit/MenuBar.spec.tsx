@@ -613,6 +613,31 @@ describe("view", function() {
             })
         })
 
+        describe("shortcuts", function() {
+            afterEach(() => {
+                user.reset()
+            })
+
+            it("a keyboard shortcut triggers the action of its menu entry", function() {
+                const triggered: string[] = []
+                registerLeafActions(triggered)
+                renderMenu()
+
+                user.keyDown(isMac() ? "MetaLeft" : "ControlLeft")
+                user.keyDown("KeyZ")
+                expect(triggered).to.deep.equal(["edit|undo"])
+            })
+
+            it("the modifier keys of the shortcut must be pressed", function() {
+                const triggered: string[] = []
+                registerLeafActions(triggered)
+                renderMenu()
+
+                user.keyDown("KeyZ")
+                expect(triggered).to.deep.equal([])
+            })
+        })
+
         describe("actions", function() {
             it("create action before menubar", async function() {
                 actionRegistry.clear()

@@ -123,6 +123,22 @@ class ActionRegistry {
     }
 
     /**
+     * Trigger the enabled actions registered under the actionId.
+     *
+     * @returns true when an action was triggered
+     */
+    trigger(actionId: string): boolean {
+        let triggered = false
+        for (const action of this.actionId2Actions.get(actionId) ?? []) {
+            if (action.enabled) {
+                action.trigger()
+                triggered = true
+            }
+        }
+        return triggered
+    }
+
+    /**
      * Unregister the view from the action registry.
      * 
      * Calls the view's setModel(undefined) method in case the view was previously

@@ -21,10 +21,20 @@ import { MenuButtonContainer } from "./MenuHelper"
 import { type HTMLElementProps } from "toad.jsx"
 import { TextModel } from "../appkit/TextModel"
 import { HtmlModel } from "../appkit/HtmlModel"
+import { actionRegistry } from "../appkit/Action"
+import { MenuButton } from "./MenuButton"
 import menuStyleCss from "./menuStyle.css?inline"
 
 const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
+
+const menus = new Set<Menu>()
+
+function onShortcut(event: KeyboardEvent): void {
+    for (const menu of menus) {
+        if (menu.triggerShortcut(event)) return
+    }
+}
 
 export interface MenuEntry {
     /**
@@ -93,11 +103,37 @@ export class Menu extends MenuButtonContainer {
             this.config2nodes(this.config, this.root)
         }
         this.createShadowDOM()
+        menus.add(this)
+        document.addEventListener("keydown", onShortcut, { capture: true })
     }
 
     override disconnectedCallback() {
         super.disconnectedCallback()
         window.removeEventListener("blur", this.onWindowBlur)
+        menus.delete(this)
+        if (menus.size === 0) {
+            document.removeEventListener("keydown", onShortcut, { capture: true })
+        }
+    }
+
+    /**
+     * trigger the action of the entry whose shortcut matches the keyboard event
+     *
+     * @returns true when an action was triggered
+     */
+    triggerShortcut(event: KeyboardEvent): boolean {
+        return this.triggerShortcutOf(this.root, event)
+    }
+
+    protected triggerShortcutOf(parent: MenuNode, event: KeyboardEvent): boolean {
+        for (let node = parent.down; node; node = node.next) {
+            if (node.shortcut && MenuButton.wrangler.matches(node.shortcut, event) && actionRegistry.trigger(node.actionId)) {
+                event.preventDefault()
+                return true
+            }
+            if (this.triggerShortcutOf(node, event)) return true
+        }
+        return false
     }
 
     protected onWindowBlur = (): void => {

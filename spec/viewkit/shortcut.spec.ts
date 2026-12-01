@@ -11,5 +11,17 @@ describe("view", function () {
             const wrangler = new ShortCutWrangler(false)
             expect(wrangler.asDisplayString("cmd+q")).to.equal("Ctrl+Q")
         })
+        it("matches the code and the modifiers of a keyboard event on a mac", () => {
+            const wrangler = new ShortCutWrangler(true)
+            expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", metaKey: true }))).to.equal(true)
+            expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", ctrlKey: true }))).to.equal(false)
+            expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", metaKey: true, shiftKey: true }))).to.equal(false)
+            expect(wrangler.matches("cmd+1", new KeyboardEvent("keydown", { code: "Digit1", metaKey: true }))).to.equal(true)
+        })
+        it("matches cmd with the ctrl key on pc", () => {
+            const wrangler = new ShortCutWrangler(false)
+            expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", ctrlKey: true }))).to.equal(true)
+            expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", metaKey: true }))).to.equal(false)
+        })
     })
 })
