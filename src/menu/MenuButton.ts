@@ -55,12 +55,12 @@ export class MenuButton extends ModelView<TextModel> {
         }
         this.updateView()
 
-        this.onmousedown = (event: MouseEvent) => {
+        this.onpointerdown = (event: PointerEvent) => {
             event.stopPropagation()
 
-            //if (this.node) console.log("mousedown ", this.node.title)
-            let documentMouseUp = function (event: MouseEvent) {
-                document.removeEventListener("mouseup", documentMouseUp, { capture: true })
+            //if (this.node) console.log("pointerdown ", this.node.title)
+            let documentMouseUp = function (event: PointerEvent) {
+                document.removeEventListener("pointerup", documentMouseUp, { capture: true })
                 event.preventDefault()
                 setTimeout(() => {
                     if (!MenuButton.buttonDown) return
@@ -71,7 +71,7 @@ export class MenuButton extends ModelView<TextModel> {
                     master.state = MenuState.WAIT
                 }, 0)
             }
-            document.addEventListener("mouseup", documentMouseUp, { capture: true })
+            document.addEventListener("pointerup", documentMouseUp, { capture: true })
             MenuButton.buttonDown = true
 
             if (!this.master) throw Error("yikes")
@@ -94,12 +94,12 @@ export class MenuButton extends ModelView<TextModel> {
             return false
         }
 
-        this.onmouseup = (event: MouseEvent) => {
+        this.onpointerup = (event: PointerEvent) => {
             event.stopPropagation()
             if (!MenuButton.buttonDown) return
             MenuButton.buttonDown = false
 
-            //if (this.node) console.log("mouseup ", this.node.title)
+            //if (this.node) console.log("pointerup ", this.node.title)
             if (!this.master) throw Error("yikes")
             if (!this.node) throw Error("yikes")
             switch (this.master.state) {
@@ -110,8 +110,6 @@ export class MenuButton extends ModelView<TextModel> {
                     } else {
                         this.master.state = MenuState.UP_N_HOLD
 
-                        // pointerdown, not mousedown: a preventDefault() on pointerdown (e.g. ShapeEditor, ToolButton)
-                        // suppresses the compatibility mousedown event
                         if (MenuButton.documentMouseDown) {
                             document.removeEventListener("pointerdown", MenuButton.documentMouseDown, { capture: false })
                         }
@@ -121,8 +119,10 @@ export class MenuButton extends ModelView<TextModel> {
                                     capture: false,
                                 })
                             MenuButton.documentMouseDown = undefined
-                            let tagName = (event.target as HTMLElement).tagName
-                            if (tagName !== "TOAD-MENUBUTTON") {
+                            // event.target is retargeted to the menu host for events inside shadow roots,
+                            // so check the composed path for a menu button instead
+                            let insideMenu = event.composedPath().some((el) => el instanceof MenuButton)
+                            if (!insideMenu) {
                                 menuButton.collapse()
                             }
                         }
@@ -150,9 +150,9 @@ export class MenuButton extends ModelView<TextModel> {
         }
 
         // leave
-        this.onmouseout = (event: MouseEvent) => {
+        this.onpointerout = (event: PointerEvent) => {
             event.stopPropagation()
-            //console.log("mouseout ", this.node.title)
+            //console.log("pointerout ", this.node.title)
             if (!this.master) throw Error("yikes")
             MenuButton.inside = undefined
             switch (this.master.state) {
@@ -172,9 +172,9 @@ export class MenuButton extends ModelView<TextModel> {
             return false
         }
 
-        this.onmouseover = (event: MouseEvent) => {
+        this.onpointerover = (event: PointerEvent) => {
             event.stopPropagation()
-            //console.log("mouseover ", this.node.title)
+            //console.log("pointerover ", this.node.title)
             if (!menuButton.master) throw Error("yikes")
             MenuButton.inside = menuButton
             switch (menuButton.master.state) {
