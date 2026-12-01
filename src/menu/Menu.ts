@@ -27,11 +27,31 @@ const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
 
 interface MenuEntry {
+    /**
+     * id to identify the entry with
+     */
     name?: string,
+    /**
+     * label shown to the user
+     * 
+     * TODO: when an Action related to the MenuEntry, the action's label can be used also
+     */
     label?: string,
+    /**
+     * keyboard shortcut
+     */
     shortcut?: string,
+    /**
+     * obsolete???
+     */
     type?: MenuNodeType,
+    /**
+     * used instead of label??? why not store it in label then???
+     */
     model?: TextModel | HtmlModel,
+    /**
+     * children
+     */
     sub?: MenuConfig[],
 }
 
