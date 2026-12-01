@@ -4,8 +4,7 @@ import { MenuButton } from '@toad/menu/MenuButton'
 import { Menu } from '@toad/menu/Menu'
 import { action, globalController } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
-import { describe, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { beforeEach, describe, it } from 'vitest'
 import { sleep } from '../testlib'
 void Menu
 
@@ -33,29 +32,35 @@ describe("view", function() {
         <tx-menuentry name="backward" label="Backward"></tx-menuentry>
       </tx-menuentry>
     </tx-menuentry>
-  </tx-menu>`
+  </tx-menu>
+  <div id="outside" style="position: fixed; left: 0; top: 400px; width: 50px; height: 50px"></div>`
+
+        let user: BrowserUser
+
+        beforeEach(() => {
+            user = new BrowserUser()
+        })
 
         describe("release outside", function() {
             // runs first: earlier tests leave document mouseup listeners behind
             it("down, drag into submenu, drag outside and release closes the menu", async function() {
                 document.body.innerHTML = testData
-                await userEvent.hover(document.body)
                 let edit = findMenuButton("edit")
-                await userEvent.hover(edit)
-                sendMenuButton(edit, "pointerdown")
+                user.move(edit)
+                user.down()
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
                 let search = findMenuButton("search")
-                await userEvent.hover(search)
+                user.move(search)
                 expect(buttonIsActive(search)).to.equal(true)
                 expect(buttonHasPopup(search)).to.equal(true)
 
                 let forward = findMenuButton("forward")
-                await userEvent.hover(forward)
-                await userEvent.hover(document.body)
+                user.move(forward)
+                user.move(outside())
 
-                document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }))
+                user.up()
                 await sleep()
 
                 expect(buttonIsActive(edit)).to.equal(false)
@@ -66,23 +71,22 @@ describe("view", function() {
 
             it("down, drag to neighbouring button and entry, drag outside and release closes the menu", async function() {
                 document.body.innerHTML = testData
-                await userEvent.hover(document.body)
                 let file = findMenuButton("file")
-                await userEvent.hover(file)
-                sendMenuButton(file, "pointerdown")
+                user.move(file)
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
 
                 let edit = findMenuButton("edit")
-                await userEvent.hover(edit)
+                user.move(edit)
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
                 let undo = findMenuButton("undo")
-                await userEvent.hover(undo)
-                await userEvent.hover(document.body)
+                user.move(undo)
+                user.move(outside())
 
-                document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }))
+                user.up()
                 await sleep()
 
                 expect(buttonIsActive(file)).to.equal(false)
@@ -100,23 +104,23 @@ describe("view", function() {
                 expect(buttonIsActive(button)).to.equal(false)
                 expect(buttonHasPopup(button)).to.equal(false)
 
-                sendMenuButton(button, "pointerover")
+                user.move(button)
                 expect(buttonIsActive(button)).to.equal(false)
                 expect(buttonHasPopup(button)).to.equal(false)
 
-                sendMenuButton(button, "pointerdown")
+                user.down()
                 expect(buttonIsActive(button)).to.equal(true)
                 expect(buttonHasPopup(button)).to.equal(true)
 
-                sendMenuButton(button, "pointerup")
+                user.up()
                 expect(buttonIsActive(button)).to.equal(true)
                 expect(buttonHasPopup(button)).to.equal(true)
 
-                sendMenuButton(button, "pointerdown")
+                user.down()
                 expect(buttonIsActive(button)).to.equal(true)
                 expect(buttonHasPopup(button)).to.equal(true)
 
-                sendMenuButton(button, "pointerup")
+                user.up()
                 expect(buttonIsActive(button)).to.equal(false)
                 expect(buttonHasPopup(button)).to.equal(false)
             })
@@ -126,34 +130,34 @@ describe("view", function() {
                 let file = findMenuButton("file")
                 let edit = findMenuButton("edit")
 
-                sendMenuButton(file, "pointerover")
+                user.move(file)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
 
-                sendMenuButton(file, "pointerup")
+                user.up()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
 
-                sendMenuButton(file, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
-                sendMenuButton(edit, "pointerover")
+                user.move(edit)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(edit)).to.equal(false)
                 expect(buttonHasPopup(edit)).to.equal(false)
 
-                sendMenuButton(edit, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
-                sendMenuButton(edit, "pointerup")
+                user.up()
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
                 expect(buttonIsActive(edit)).to.equal(true)
@@ -165,48 +169,48 @@ describe("view", function() {
                 let file = findMenuButton("file")
                 let edit = findMenuButton("edit")
 
-                sendMenuButton(edit, "pointerover")
+                user.move(edit)
                 expect(buttonIsActive(edit)).to.equal(false)
                 expect(buttonHasPopup(edit)).to.equal(false)
 
-                sendMenuButton(edit, "pointerdown")
+                user.down()
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
-                sendMenuButton(edit, "pointerup")
+                user.up()
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
-                sendMenuButton(edit, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
                 
                 let search = findMenuButton("search")
-                sendMenuButton(search, "pointerover")
+                user.move(search)
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
                 expect(buttonIsActive(search)).to.equal(false)
                 expect(buttonHasPopup(search)).to.equal(false)
 
-                sendMenuButton(search, "pointerdown")
+                user.down()
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
                 expect(buttonIsActive(search)).to.equal(true)
                 expect(buttonHasPopup(search)).to.equal(true)
 
-                sendMenuButton(search, "pointerup")
+                user.up()
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
                 expect(buttonIsActive(search)).to.equal(true)
                 expect(buttonHasPopup(search)).to.equal(true)
                 
-                sendMenuButton(search, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
                 expect(buttonIsActive(search)).to.equal(true)
                 expect(buttonHasPopup(search)).to.equal(true)
 
-                sendMenuButton(file, "pointerover")
+                user.move(file)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
                 expect(buttonIsActive(edit)).to.equal(true)
@@ -214,7 +218,7 @@ describe("view", function() {
                 expect(buttonIsActive(search)).to.equal(true)
                 expect(buttonHasPopup(search)).to.equal(true)
 
-                sendMenuButton(file, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(edit)).to.equal(false)
@@ -222,7 +226,7 @@ describe("view", function() {
                 expect(buttonIsActive(search)).to.equal(false)
                 expect(buttonHasPopup(search)).to.equal(false)
 
-                sendMenuButton(file, "pointerup")
+                user.up()
             })
 
         })
@@ -234,15 +238,15 @@ describe("view", function() {
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerover")
+                user.move(file)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
-                sendMenuButton(file, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
@@ -250,20 +254,20 @@ describe("view", function() {
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
-                sendMenuButton(newFile, "pointerover")
+                user.move(newFile)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(true)
                 expect(buttonHasPopup(newFile)).to.equal(false)
                 
-                sendMenuButton(newFile, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
                 let open = findMenuButton("open")
-                sendMenuButton(open, "pointerover")
+                user.move(open)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(false)
@@ -271,7 +275,7 @@ describe("view", function() {
                 expect(buttonIsActive(open)).to.equal(true)
                 expect(buttonHasPopup(open)).to.equal(false)
                 
-                sendMenuButton(open, "pointerup")
+                user.up()
             })
 
             it("down, drag to entry, drag away and back again", function() {
@@ -280,15 +284,15 @@ describe("view", function() {
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerover")
+                user.move(file)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
-                sendMenuButton(file, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
@@ -296,25 +300,25 @@ describe("view", function() {
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
-                sendMenuButton(newFile, "pointerover")
+                user.move(newFile)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(true)
                 expect(buttonHasPopup(newFile)).to.equal(false)
                 
-                sendMenuButton(newFile, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
-                sendMenuButton(newFile, "pointerover")
+                user.move(newFile)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(true)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
-                sendMenuButton(newFile, "pointerup")
+                user.up()
             })
 
             it("down, drag to entry, drag to parent button", function() {
@@ -323,15 +327,15 @@ describe("view", function() {
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerover")
+                user.move(file)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
 
-                sendMenuButton(file, "pointerdown")
+                user.down()
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
-                sendMenuButton(file, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 
@@ -339,20 +343,20 @@ describe("view", function() {
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
-                sendMenuButton(newFile, "pointerover")
+                user.move(newFile)
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(true)
                 expect(buttonHasPopup(newFile)).to.equal(false)
                 
-                sendMenuButton(newFile, "pointerout")
+                user.move(outside())
                 expect(buttonIsActive(file)).to.equal(true)
                 expect(buttonHasPopup(file)).to.equal(true)
                 expect(buttonIsActive(newFile)).to.equal(false)
                 expect(buttonHasPopup(newFile)).to.equal(false)
 
                 let edit = findMenuButton("edit")
-                sendMenuButton(edit, "pointerover")
+                user.move(edit)
                 expect(buttonIsActive(file)).to.equal(false)
                 expect(buttonHasPopup(file)).to.equal(false)
                 expect(buttonIsActive(newFile)).to.equal(false)
@@ -360,7 +364,7 @@ describe("view", function() {
                 expect(buttonIsActive(edit)).to.equal(true)
                 expect(buttonHasPopup(edit)).to.equal(true)
 
-                sendMenuButton(edit, "pointerup")
+                user.up()
             })
 
         })
@@ -369,21 +373,21 @@ describe("view", function() {
             it("collapse", function() {
                 document.body.innerHTML = testData
                 let edit = findMenuButton("edit")
-                sendMenuButton(edit, "pointerover")
-                sendMenuButton(edit, "pointerdown")
-                sendMenuButton(edit, "pointerup")
-                sendMenuButton(edit, "pointerout")
+                user.move(edit)
+                user.down()
+                user.up()
+                user.move(outside())
                 
                 let search = findMenuButton("search")
-                sendMenuButton(search, "pointerover")
-                sendMenuButton(search, "pointerdown")
-                sendMenuButton(search, "pointerup")
-                sendMenuButton(search, "pointerout")
+                user.move(search)
+                user.down()
+                user.up()
+                user.move(outside())
 
                 let forward = findMenuButton("forward")
-                sendMenuButton(forward, "pointerover")
-                sendMenuButton(forward, "pointerdown")
-                sendMenuButton(forward, "pointerup")
+                user.move(forward)
+                user.down()
+                user.up()
                 
                 expect(buttonIsActive(edit)).to.equal(false)
                 expect(buttonHasPopup(edit)).to.equal(false)
@@ -489,7 +493,6 @@ describe("view", function() {
                 })
                 document.body.innerHTML = testData
 
-                let user = new BrowserUser()
                 user.move(findMenuButton("edit"))
                 user.click()
                 await sleep()
@@ -509,7 +512,6 @@ describe("view", function() {
                 })
                 document.body.innerHTML = testData
 
-                let user = new BrowserUser()
                 user.move(findMenuButton("edit"))
                 user.down()
                 await sleep()
@@ -532,8 +534,8 @@ describe("view", function() {
             return button.classList.contains("active")
         }
 
-        function sendMenuButton(button: MenuButton, eventName: string): void {
-            button.dispatchEvent(new Event(eventName))
+        function outside(): HTMLElement {
+            return document.getElementById("outside")!
         }
         
         function findMenuButton(title: string): MenuButton {
