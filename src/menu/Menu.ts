@@ -16,7 +16,6 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import * as dom from "../util/dom"
 import { MenuNode, type MenuNodeType } from "./MenuNode"
 import { MenuButtonContainer } from "./MenuHelper"
 import { type HTMLElementProps } from "toad.jsx"
@@ -51,8 +50,6 @@ interface MenuProps extends HTMLElementProps {
 export class Menu extends MenuButtonContainer {
     root: MenuNode
     view?: HTMLElement
-    _observer?: MutationObserver
-    _timer?: number
     config?: MenuConfig[]
 
     constructor(props?: MenuProps) {
@@ -69,46 +66,8 @@ export class Menu extends MenuButtonContainer {
 
         if (this.config) {
             this.config2nodes(this.config, this.root)
-            this.referenceActions()
-            this.createShadowDOM()
-            return
         }
-
-        if (this.children.length === 0) {
-            // Chrome, Opera invoke connectedCallback() before the children are conected
-            this._observer = new MutationObserver((_record: MutationRecord[], _observer: MutationObserver) => {
-                if (this._timer !== undefined) {
-                    clearTimeout(this._timer)
-                }
-                this._timer = window.setTimeout(() => {
-                    this._timer = undefined
-                    this.layout2nodes(this.children, this.root)
-                    this.referenceActions()
-                    this.createShadowDOM()
-                }, 100)
-            })
-            this._observer.observe(this, {
-                childList: true,
-                subtree: true
-            })
-        } else {
-            // Safari invokes connectedCallback() after the children are connected
-            this.layout2nodes(this.children, this.root)
-            this.referenceActions()
-            this.createShadowDOM()
-        }
-        /*
-            globalController.sigChanged.add(() => {
-              if (globalController.reasonType==="action-add") {
-                if (!globalController.reasonAction)
-                  return
-                let node = this.findNode(globalController.reasonAction.title)
-                if (node) {
-                  node.addAction(globalController.reasonAction)
-                }
-              }
-            }, this)
-        */
+        this.createShadowDOM()
     }
 
     override disconnectedCallback() {
@@ -118,40 +77,6 @@ export class Menu extends MenuButtonContainer {
 
     protected onWindowBlur = (): void => {
         this.active?.deactivate()
-    }
-
-    protected layout2nodes(children: HTMLCollection, parent: MenuNode): void {
-        let node = parent.down
-        for (let child of children) {
-            let newnode: MenuNode | undefined = undefined
-            switch (child.nodeName) {
-                case "TX-MENUSPACER":
-                    newnode = new MenuNode("", "", "", "spacer")
-                    break
-                case "TX-MENUENTRY":
-                    newnode = new MenuNode(
-                        dom.attribute(child, "name"),
-                        dom.attribute(child, "label"),
-                        dom.attributeOrUndefined(child, "shortcut"),
-                        dom.attributeOrUndefined(child, "type") as MenuNodeType,
-                        dom.attributeOrUndefined(child, "model")
-                    )
-                    break
-            }
-            if (newnode) {
-                newnode.parent = parent
-                if (!node) {
-                    parent.down = newnode
-                } else {
-                    node.next = newnode
-                }
-                node = newnode
-            }
-            if (!node) {
-                throw Error("yikes")
-            }
-            this.layout2nodes(child.children, node)
-        }
     }
 
     protected config2nodes(config: MenuConfig[], parent: MenuNode): void {
@@ -180,19 +105,6 @@ export class Menu extends MenuButtonContainer {
             if (child.sub)
                 this.config2nodes(child.sub, node)
         }
-    }
-
-    referenceActions(): void {
-        /*
-            for(let titleAndAction of globalController.actionStorage) {
-              let title = titleAndAction[0]
-              let action = titleAndAction[1]
-              let node = this.findNode(title)
-              if (node) {
-                node.addAction(action)
-              }
-            }
-        */
     }
 
     findNode(str: string, parent?: MenuNode): MenuNode | undefined {
