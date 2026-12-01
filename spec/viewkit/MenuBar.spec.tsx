@@ -4,6 +4,7 @@ import { MenuButton } from '@toad/menu/MenuButton'
 import { Menu } from '@toad/menu/Menu'
 import { action, actionRegistry } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
+import { isMac } from '@toad/util/shortcut'
 import { replaceChildren } from 'toad.jsx'
 import { afterEach, beforeEach, describe, it } from 'vitest'
 import { sleep } from '../testlib'
@@ -422,7 +423,7 @@ describe("view", function() {
 
                 let undo = findMenuButton("undo")
                 let shortcut = undo.shadowRoot!.querySelector(".shortcut") as HTMLElement
-                expect(shortcut.textContent).to.equal("⌃Z")
+                expect(shortcut.textContent).to.equal(isMac() ? "⌃Z" : "Ctrl+Z")
 
                 let button = undo.getBoundingClientRect()
                 let text = shortcut.getBoundingClientRect()

@@ -25,7 +25,7 @@ const keydefinitions: KeyInfo[] = [
         names: ["esc", "escape"]
     }, {
         code: ["CapsLock"],
-        symbol: { mac: "", pc: "" },
+        symbol: { mac: "⇪", pc: "" },
         names: ["caps", "capslock"]
     }, {
         code: ["ShiftRight", "ShiftLeft"],
@@ -98,9 +98,18 @@ const keydefinitions: KeyInfo[] = [
     }
 ]
 
+/**
+ * true when running on an Apple Mac, which uses the darwin kernel
+ */
+export function isMac(): boolean {
+    return navigator.platform.startsWith("Mac")
+}
+
 export class ShortCutWrangler {
     private name2def = new Map<string, KeyInfo>()
-    constructor() {
+    private mac: boolean
+    constructor(mac: boolean = isMac()) {
+        this.mac = mac
         for (let def of keydefinitions) {
             for (let name of def.names) {
                 this.name2def.set(name, def)
@@ -108,16 +117,21 @@ export class ShortCutWrangler {
         }
     }
     asDisplayString(shortcut: string) {
-        let text = ""
+        const symbols: string[] = []
         const parts = shortcut.toLowerCase().split("+")
         for (const part of parts) {
             let def = this.def(part)
             if (def === undefined) {
                 throw Error(`unknown key name '${part}' in shortcut '${shortcut}'`)
             }
-            text += def.symbol.mac
+            if (this.mac) {
+                symbols.push(def.symbol.mac)
+            } else {
+                const pc = def.symbol.pc
+                symbols.push(pc.charAt(0).toUpperCase() + pc.slice(1))
+            }
         }
-        return text
+        return this.mac ? symbols.join("") : symbols.join("+")
     }
     def(name: string): KeyInfo | undefined {
         if (name.length === 1 && Lexer.isalnum(name)) {
