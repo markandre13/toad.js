@@ -414,6 +414,24 @@ describe("view", function() {
                 expect(buttonHasPopup(forward)).to.equal(false)
             })
             
+            it("shortcut is shown aligned to the right border", async function() {
+                renderMenu()
+                user.move(findMenuButton("edit"))
+                user.down()
+                await sleep()
+
+                let undo = findMenuButton("undo")
+                let shortcut = undo.shadowRoot!.querySelector(".shortcut") as HTMLElement
+                expect(shortcut.textContent).to.equal("Ctrl+Z")
+
+                let button = undo.getBoundingClientRect()
+                let text = shortcut.getBoundingClientRect()
+                // menu-button has a 7px right padding
+                expect(text.right).to.be.closeTo(button.right - 7, 1)
+
+                user.up()
+            })
+
             it("element order", function() {
                 replaceChildren(document.body, <div>
                     <div id="first">

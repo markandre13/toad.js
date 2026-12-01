@@ -42,6 +42,7 @@ export class MenuButton extends ModelView<TextModel> {
     popup?: PopupMenu
 
     declare action?: Action
+    labelElement!: HTMLElement
 
     constructor(master: MenuButtonContainer, node: MenuNode) {
         super()
@@ -199,8 +200,17 @@ export class MenuButton extends ModelView<TextModel> {
         this.attachShadow({ mode: "open" })
         if (!this.shadowRoot) throw Error("yikes")
         this.shadowRoot!.adoptedStyleSheets = [menuStyle]
+        this.labelElement = document.createElement("span")
+        this.labelElement.classList.add("label")
         if (!this.node.modelId) {
-            this.shadowRoot.appendChild(document.createTextNode(node.label))
+            this.labelElement.textContent = node.label
+        }
+        this.shadowRoot.appendChild(this.labelElement)
+        if (node.shortcut) {
+            let shortcut = document.createElement("span")
+            shortcut.classList.add("shortcut")
+            shortcut.textContent = node.shortcut
+            this.shadowRoot.appendChild(shortcut)
         }
     }
 
@@ -256,16 +266,9 @@ export class MenuButton extends ModelView<TextModel> {
     override updateView(): void {
         if (this.model && this.model.value) {
             // FIXME: use updateView only for Model stuff
-            if (!this.shadowRoot) throw Error("yikes")
             //      console.log("update view with model")
-            let span = document.createElement("span")
-            if (this.model instanceof HtmlModel) span.innerHTML = this.model.value
-            else span.innerText = this.model.value
-
-            // FIXME: dom.replaceChild(this.shadowRoot, 1, span)
-            if (this.shadowRoot.children.length > 1) this.shadowRoot.removeChild(this.shadowRoot.children[1])
-            if (this.shadowRoot.children.length > 1) this.shadowRoot.insertBefore(span, this.shadowRoot.children[1])
-            else this.shadowRoot.appendChild(span)
+            if (this.model instanceof HtmlModel) this.labelElement.innerHTML = this.model.value
+            else this.labelElement.innerText = this.model.value
         }
 
         if (!this.master) throw Error("yikes")

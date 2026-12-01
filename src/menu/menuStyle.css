@@ -24,6 +24,9 @@
     font-family: var(--tx-font-family);
     font-size: var(--tx-edit-font-size);
     font-weight: var(--tx-edit-font-weight);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 2px 7px 2px 7px;
     border-radius: 4px;
     vertical-align: middle;
@@ -33,6 +36,9 @@
     /* color: var(--tx-gray-900); */
     color: var(--tx-gray-700);
     cursor: default;
+  }
+  .shortcut {
+    margin-left: 2em;
   }
   :host(.menu-button:hover) {
     color: var(--tx-gray-900);
