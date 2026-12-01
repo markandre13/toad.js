@@ -9,6 +9,7 @@ import { selectedDate, navigate } from "./dateNavigation"
 import * as popups from "./popup"
 import { calendarIcon } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
+import { txHost } from "../style/tx-host"
 
 const txDatePicker = new CSSStyleSheet()
 txDatePicker.replaceSync(txDatePickerCss + specialStyle)
@@ -72,7 +73,7 @@ export class DatePicker extends ModelView<PlainDateModel | ZonedDateTimeModel> {
         this.addEventListener("keydown", (ev) => this.keyDown(ev))
         this.addEventListener("wheel", (ev) => this.wheel(ev))
         this.attachShadow({ mode: "open" })
-        this.shadowRoot!.adoptedStyleSheets = [txDatePicker]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txDatePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
     }
 

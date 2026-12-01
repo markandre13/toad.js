@@ -6,6 +6,7 @@ import { specialStyle } from "../style/tx-special"
 import { chevron } from "./Icons"
 import * as popups from "./popup"
 import { ModelView, type ModelViewProps } from "./ModelView"
+import { txHost } from "../style/tx-host"
 
 const txTimePicker = new CSSStyleSheet()
 txTimePicker.replaceSync(txTimePickerCss + specialStyle)
@@ -167,7 +168,7 @@ export class TimePicker extends ModelView<ZonedDateTimeModel> {
             }
         })
         this.attachShadow({ mode: "open" })
-        this.shadowRoot!.adoptedStyleSheets = [txTimePicker]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txTimePicker]
         this.shadowRoot!.replaceChildren(this.root, this.popup)
     }
 

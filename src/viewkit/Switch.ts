@@ -23,6 +23,7 @@ import { type ModelViewProps } from "./ModelView"
 import { input, span } from "../util/lsx"
 import { specialStyle } from "../style/tx-special"
 import txSwitchCss from "../style/tx-switch.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txSwitch = new CSSStyleSheet()
 txSwitch.replaceSync(txSwitchCss + specialStyle)
@@ -46,7 +47,7 @@ export class Switch extends BooleanView {
         this.track = span()
 
         this.attachShadow({ mode: 'open' })
-        this.shadowRoot!.adoptedStyleSheets = [txSwitch]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txSwitch]
         this.shadowRoot!.appendChild(this.input)
         this.shadowRoot!.appendChild(this.track)
     }

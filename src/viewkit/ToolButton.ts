@@ -20,6 +20,7 @@ import { OptionModelBase } from "../appkit/OptionModelBase"
 import { ModelView, type ModelViewProps } from "./ModelView"
 
 import styleText from "./ToolButton.css?inline"
+import { txHost } from "../style/tx-host"
 
 export const toolbuttonStyle = new CSSStyleSheet()
 toolbuttonStyle.replaceSync(styleText)
@@ -60,7 +61,7 @@ export class ToolButton<V> extends ModelView<OptionModelBase<V>> {
         }
 
         this.attachShadow({mode: 'open', delegatesFocus: true})
-        this.shadowRoot!.adoptedStyleSheets = [toolbuttonStyle]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, toolbuttonStyle]
         this.shadowRoot!.appendChild(document.createElement("slot"))
     }
 

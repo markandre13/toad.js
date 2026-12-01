@@ -1,0 +1,21 @@
+/*
+ * Inherited typography of a component. Shadow roots inherit these properties
+ * from the context the component is placed in, so every component sets them on
+ * its host. Add a property here only when a component renders text that would
+ * otherwise depend on its surroundings.
+ */
+:host {
+    font-family: var(--tx-font-family);
+    font-size: var(--tx-edit-font-size);
+    font-style: normal;
+    font-variant: normal;
+    font-weight: var(--tx-edit-font-weight);
+    line-height: var(--tx-component-line-height);
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-align: left;
+    text-indent: 0;
+    text-transform: none;
+    white-space: normal;
+    color: var(--tx-edit-fg-color);
+}

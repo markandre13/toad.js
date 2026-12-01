@@ -21,6 +21,7 @@ import { ActionView, type ActionViewProps } from "./ActionView"
 
 import { button, span } from "../util/lsx"
 import txButtonCss from "../style/tx-button.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txButton = new CSSStyleSheet()
 txButton.replaceSync(txButtonCss)
@@ -86,7 +87,7 @@ export class Button extends ActionView {
         }
 
         this.attachShadow({ mode: "open" })
-        this.shadowRoot!.adoptedStyleSheets = [txButton]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txButton]
         this.shadowRoot!.appendChild(this.button)
     }
 

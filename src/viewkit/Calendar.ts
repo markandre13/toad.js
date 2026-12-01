@@ -7,6 +7,7 @@ import { specialStyle } from "../style/tx-special"
 import { chevron } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { gridStart, navigate, selectedDate } from "./dateNavigation"
+import { txHost } from "../style/tx-host"
 
 const txCalendar = new CSSStyleSheet()
 txCalendar.replaceSync(txCalendarCss + specialStyle)
@@ -86,7 +87,7 @@ export class Calendar extends ModelView<CalendarModel> {
         this.onkeydown = (ev) => this.keyDown(ev)
         this.addEventListener("focusout", (ev) => this.focusOut(ev))
         this.attachShadow({ mode: "open" })
-        this.shadowRoot!.adoptedStyleSheets = [txCalendar]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txCalendar]
         this.shadowRoot!.replaceChildren(heading, grid)
         this.render()
     }

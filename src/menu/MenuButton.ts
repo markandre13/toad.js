@@ -26,6 +26,7 @@ import { MenuButtonContainer } from "./MenuButtonContainer"
 import { PopupMenu } from "./PopupMenu"
 import { chevron } from "../viewkit/Icons"
 import menuStyleCss from "./menuStyle.css?inline"
+import { txHost } from "../style/tx-host"
 import { ShortCutWrangler } from "@toad/util/shortcut"
 
 const menuStyle = new CSSStyleSheet()
@@ -204,7 +205,7 @@ export class MenuButton extends ModelView<TextModel> {
 
         this.attachShadow({ mode: "open" })
         if (!this.shadowRoot) throw Error("yikes")
-        this.shadowRoot!.adoptedStyleSheets = [menuStyle]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, menuStyle]
         this.labelElement = document.createElement("span")
         this.labelElement.classList.add("label")
         if (!this.node.modelId) {

@@ -24,6 +24,7 @@ import { HtmlModel } from "../appkit/HtmlModel"
 import { actionRegistry } from "../appkit/Action"
 import { MenuButton } from "./MenuButton"
 import menuStyleCss from "./menuStyle.css?inline"
+import { txHost } from "../style/tx-host"
 
 const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
@@ -191,7 +192,7 @@ export class Menu extends MenuButtonContainer {
         }
 
         this.attachShadow({ mode: 'open' })
-        this.shadowRoot!.adoptedStyleSheets = [menuStyle]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, menuStyle]
         this.shadowRoot!.appendChild(this.view)
     }
 }

@@ -5,6 +5,7 @@ import { TextField } from "./TextField"
 import { RGBModel } from "../appkit/RGBModel"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
+import { txHost } from "../style/tx-host"
 import styleCss from "../style/tx-colorselector.css?inline"
 import { replaceChildren } from "toad.jsx/jsx-runtime"
 import { FormLabel } from "./Form"
@@ -95,7 +96,7 @@ export class ColorSelector extends ModelView<RGBModel> {
         this.oldColor = <div id="oc" /> as HTMLDivElement
         this.newColor = <div id="nc" /> as HTMLDivElement
 
-        this.shadowRoot!.adoptedStyleSheets = [style]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, style]
         const content = <>
             {canvas}
             {this.hsCaret}

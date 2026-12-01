@@ -20,6 +20,7 @@ import { ModelView, type ModelViewProps } from "./ModelView"
 import { TextModel } from "../appkit/TextModel"
 import txSearchCss from "../style/tx-search.css?inline"
 import sprite from "./Search.svg?raw"
+import { txHost } from "../style/tx-host"
 
 const txSearch = new CSSStyleSheet()
 txSearch.replaceSync(txSearchCss)
@@ -45,7 +46,7 @@ export class Search extends ModelView<TextModel> {
             this.input.focus()
         }
         this.attachShadow({ mode: 'open' })
-        this.shadowRoot!.adoptedStyleSheets = [txSearch]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txSearch]
         this.shadowRoot!.replaceChildren(
             spriteTemplate.content,
             <svg><use href="#magnifier" /></svg> as SVGElement,

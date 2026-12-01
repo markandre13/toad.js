@@ -21,6 +21,7 @@ import { OptionModelBase } from "../appkit/OptionModelBase"
 import { input, label, slot, span } from "../util/lsx"
 import { specialStyle } from "../style/tx-special"
 import txRadioCss from "../style/tx-radio.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txRadio = new CSSStyleSheet()
 txRadio.replaceSync(txRadioCss + specialStyle)
@@ -63,7 +64,7 @@ export class RadioButton<V> extends ModelView<OptionModelBase<V>> {
         this.dot = span()
 
         this.attachShadow({ mode: 'open' })
-        this.shadowRoot!.adoptedStyleSheets = [txRadio]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txRadio]
         this.shadowRoot!.replaceChildren(
             this.input,
             this.dot,

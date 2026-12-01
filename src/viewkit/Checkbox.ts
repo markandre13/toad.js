@@ -23,6 +23,7 @@ import { type ModelViewProps } from "./ModelView"
 import { input, svg, path } from "../util/lsx"
 import { specialStyle } from "../style/tx-special"
 import txCheckboxCss from "../style/tx-checkbox.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txCheckbox = new CSSStyleSheet()
 txCheckbox.replaceSync(txCheckboxCss + specialStyle)
@@ -46,7 +47,7 @@ export class Checkbox extends BooleanView {
         )
 
         this.attachShadow({ mode: 'open', delegatesFocus: true })
-        this.shadowRoot!.adoptedStyleSheets = [txCheckbox]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txCheckbox]
         this.shadowRoot!.replaceChildren(this.input, checkmark)
     }
 }

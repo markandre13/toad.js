@@ -23,6 +23,7 @@ import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import txTextCss from "../style/tx-text.css?inline"
 import txTextAreaCss from "../style/tx-textarea.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txText = new CSSStyleSheet()
 txText.replaceSync(txTextCss + specialStyle)
@@ -141,7 +142,7 @@ export class TextArea extends ModelView<TextModel> {
         }
 
         this.attachShadow({mode: 'open'})
-        this.shadowRoot!.adoptedStyleSheets = [txText, txTextArea]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txText, txTextArea]
         this.shadowRoot!.appendChild(content)
     }
     

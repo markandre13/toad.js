@@ -19,6 +19,7 @@
 import { Model } from "../appkit/Model"
 import { ModelView } from "./ModelView"
 import { textAreaStyle } from "./textAreaStyle"
+import { txHost } from "../style/tx-host"
 import sprite from "./TextTool.svg?raw"
 
 // TODO: we should be able to reduce the amount of code by adding some helper functions
@@ -213,7 +214,7 @@ export class TextTool extends ModelView<Model> {
         // toolbar.appendChild(this.buttonOrderedList)
 
         this.attachShadow({ mode: 'open' })
-        this.shadowRoot!.adoptedStyleSheets = [textAreaStyle]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, textAreaStyle]
         this.shadowRoot!.appendChild(toolbar)
     }
 

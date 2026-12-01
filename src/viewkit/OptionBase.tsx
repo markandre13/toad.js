@@ -6,6 +6,7 @@ import * as popups from "./popup"
 import { specialStyle } from "../style/tx-special"
 import txComboboxCss from "../style/tx-combobox.css?inline"
 import txMenuCss from "../style/tx-menu.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txCombobox = new CSSStyleSheet()
 txCombobox.replaceSync(txComboboxCss + specialStyle)
@@ -71,6 +72,7 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
         // SHADOW
         this.attachShadow({ mode: "open" })
         this.shadowRoot!.adoptedStyleSheets = [
+            txHost,
             txCombobox,
             txMenu, // menu & popover
         ]

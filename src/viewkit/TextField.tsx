@@ -22,6 +22,7 @@ import { Converter } from "../appkit/Converter"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import txTextCss from "../style/tx-text.css?inline"
+import { txHost } from "../style/tx-host"
 
 const txText = new CSSStyleSheet()
 txText.replaceSync(txTextCss + specialStyle)
@@ -61,7 +62,7 @@ export class TextField extends ModelView<TextFieldModel> {
         /> as HTMLInputElement
 
         this.attachShadow({ mode: "open", delegatesFocus: true })
-        this.shadowRoot!.adoptedStyleSheets = [txText]
+        this.shadowRoot!.adoptedStyleSheets = [txHost, txText]
         this.shadowRoot!.replaceChildren(this.input)
         this.updateView()
     }
