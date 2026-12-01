@@ -26,19 +26,24 @@ import menuStyleCss from "./menuStyle.css?inline"
 const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
 
-
-
-interface MenuConfig {
+interface MenuEntry {
     name?: string,
     label?: string,
     shortcut?: string,
     type?: MenuNodeType,
     model?: TextModel | HtmlModel,
     sub?: MenuConfig[],
-
-    space?: boolean
-    separator?: boolean
 }
+
+interface MenuSpacer {
+    spacer: boolean
+}
+
+interface MenuSeparator {
+    separator: boolean
+}
+
+type MenuConfig = MenuEntry | MenuSpacer | MenuSeparator
 
 interface MenuProps extends HTMLElementProps {
     config?: MenuConfig[]
@@ -83,10 +88,10 @@ export class Menu extends MenuButtonContainer {
         let node = parent.down
         for (let child of config) {
             let newnode: MenuNode | undefined = undefined
-            if (child.separator) {
+            if ("separator" in child) {
                 newnode = new MenuNode("", "", "", "separator")
             }
-            else if (child.space) {
+            else if ("spacer" in child) {
                 newnode = new MenuNode("", "", "", "spacer")
             } else {
                 newnode = new MenuNode(child.name!, child.label!, child.shortcut, child.type, child.model)
@@ -102,7 +107,7 @@ export class Menu extends MenuButtonContainer {
             }
             if (!node)
                 throw Error("yikes")
-            if (child.sub)
+            if ("sub" in child && child.sub)
                 this.config2nodes(child.sub, node)
         }
     }
