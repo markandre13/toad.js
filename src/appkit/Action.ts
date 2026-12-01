@@ -21,22 +21,19 @@ import { Signal } from "../reactive/Signal"
 import { View } from "../viewkit/View"
 
 /**
+ * An Action is a model which wraps a function and can be enabled/disabled like model.
+ * 
+ * Button's for example takes Action as a model and invokes it's function
+ * when the button is pressed.
+ *
  * @category Application Model
  */
 export class Action extends Model {
-    private action = new Signal<any>()
+    private action = new Signal<any>() // TODO: does this have to be a Signal or we just store the function?
 
     constructor(callback: () => void, options?: ModelOptions) {
         super(options)
         this.action.add(callback)
-    }
-
-    set value(_: any) {
-        throw Error("Action.value can not be assigned a value")
-    }
-
-    get value(): any {
-        throw Error("Action.value can not return a value")
     }
 
     trigger(data?: any): void {
@@ -47,27 +44,35 @@ export class Action extends Model {
     }
 }
 
-export class ActionRegistry {
-    actionId2Actions: Map<string, Set<Action>>
-    actionId2Views: Map<string, Set<View>>
-    view2ActionIds: Map<View, Set<string>>
+/**
+ * The action registry decouples the application layer from the view layer.
+ * 
+ * The application layer can register an action with an id, e.g. "file|new"
+ * and the view layer can locate that action using this id.
+ * 
+ * The main use at the moment is the menubar provided by <Menu>.
+ */
+class ActionRegistry {
 
-    sigChanged: Signal
+    private actionId2Actions = new Map<string, Set<Action>>()
+    private actionId2Views = new Map<string, Set<View>>()
+    private view2ActionIds = new Map<View, Set<string>>()
 
-    constructor() {
-        this.actionId2Actions = new Map<string, Set<Action>>()
-        this.actionId2Views = new Map<string, Set<View>>()
-        this.view2ActionIds = new Map<View, Set<string>>()
-        this.sigChanged = new Signal()
-    }
+    /**
+     * Register an action by id to be looked up by views.
+     * 
+     * @param actionId An id under which views can locate the registered action.
+     * @param callbackOrAction The action to be registered
+     * @returns the Action being registered
+     */
+    registerAction(actionId: string, callbackOrAction: Action | (() => void)): Action {
+        let action: Action
+        if (typeof callbackOrAction === "function") {
+            action = new Action(callbackOrAction)
+        } else {
+            action = callbackOrAction
+        }
 
-    registerAction(actionId: string, callback: () => void): Action {
-        let action = new Action(callback)
-        this.addAction(actionId, action)
-        return action
-    }
-
-    addAction(actionId: string, action: Action): void {
         let actionsForActionId = this.actionId2Actions.get(actionId)
         if (!actionsForActionId) {
             actionsForActionId = new Set<Action>()
@@ -77,14 +82,23 @@ export class ActionRegistry {
         actionsForActionId.add(action)
 
         let viewsForActionId = this.actionId2Views.get(actionId)
-        if (!viewsForActionId)
-            return
+        if (!viewsForActionId) {
+            return action
+        }
 
         for (let view of viewsForActionId) {
             view.setModel(action)
         }
+        return action
     }
 
+    /**
+     * views can register to have their setModel() method called with an
+     * action, when that action is registered under the given actionId.
+     * 
+     * when the action is already registered, the view's setModel() method
+     * will be called at once.
+     */
     registerView(actionId: string, view: View): void {
         let actionIdsForView = this.view2ActionIds.get(view)
         if (!actionIdsForView) {
@@ -109,6 +123,14 @@ export class ActionRegistry {
         }
     }
 
+    /**
+     * Unregister the view from the action registry.
+     * 
+     * Calls the view's setModel(undefined) method in case the view was previously
+     * registered.
+     * 
+     * @param view 
+     */
     unregisterView(view: View): void {
         let actionIds = this.view2ActionIds.get(view)
         if (!actionIds)
@@ -126,6 +148,11 @@ export class ActionRegistry {
         }
     }
 
+    /**
+     * Unregister all views and actions.
+     * 
+     * Usually only needed for testing.
+     */
     clear(): void {
         for (let entry of this.view2ActionIds) {
             entry[0].setModel(undefined)
@@ -136,8 +163,8 @@ export class ActionRegistry {
     }
 }
 
-export let globalController = new ActionRegistry()
+export const actionRegistry = new ActionRegistry()
 
 export function action(actionId: string, action: () => void): Action { // FIXME: deprecated
-  return globalController.registerAction(actionId, action)
+    return actionRegistry.registerAction(actionId, action)
 }

@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Action, globalController } from "../appkit/Action"
+import { Action, actionRegistry } from "../appkit/Action"
 import { HtmlModel } from "../appkit/HtmlModel"
 import { TextModel } from "../appkit/TextModel"
 import { ModelView } from "../viewkit/ModelView"
@@ -214,7 +214,7 @@ export class MenuButton extends ModelView<TextModel> {
                 actionId = node.title + "|" + actionId
             }
             //console.log("*** register view action "+actionId, this.node)
-            globalController.registerView(actionId, this)
+            actionRegistry.registerView(actionId, this)
         }
 
         if (this.node.modelId !== undefined && typeof this.node.modelId !== "string") {
@@ -224,7 +224,7 @@ export class MenuButton extends ModelView<TextModel> {
 
     override disconnectedCallback(): void {
         // if (this.controller) this.controller.unregisterView(this)
-        globalController.unregisterView(this)
+        actionRegistry.unregisterView(this)
     }
 
     override setModel(model?: TextModel): void {

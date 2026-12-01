@@ -2,7 +2,7 @@ import { expect } from 'chai'
 import * as dom from "@toad/util/dom"
 import { MenuButton } from '@toad/menu/MenuButton'
 import { Menu } from '@toad/menu/Menu'
-import { action, globalController } from '@toad/appkit/Action'
+import { action, actionRegistry } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
 import { replaceChildren } from 'toad.jsx'
 import { beforeEach, describe, it } from 'vitest'
@@ -457,7 +457,7 @@ describe("view", function() {
         
         describe("actions", function() {
             it("create action before menubar", async function() {
-                globalController.clear()
+                actionRegistry.clear()
                 let actionTriggered = false
                 action("file|new", () => {
                     actionTriggered = true
@@ -476,7 +476,7 @@ describe("view", function() {
             })
 
             it("create action after menubar", async function() {
-                globalController.clear()
+                actionRegistry.clear()
 
                 renderMenu()
 
@@ -496,7 +496,7 @@ describe("view", function() {
             })
 
             it("click Edit, click Undo triggers action", async function() {
-                globalController.clear()
+                actionRegistry.clear()
                 let triggered = false
                 action("edit|undo", () => {
                     triggered = true
@@ -515,7 +515,7 @@ describe("view", function() {
             })
 
             it("press Edit, drag to Undo, release triggers action", async function() {
-                globalController.clear()
+                actionRegistry.clear()
                 let triggered = false
                 action("edit|undo", () => {
                     triggered = true
