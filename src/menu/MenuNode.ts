@@ -20,6 +20,7 @@ import { MenuButton } from "./MenuButton"
 import { MenuButtonContainer } from "./MenuHelper"
 import { TextModel } from "../appkit/TextModel"
 import { HtmlModel } from "../appkit/HtmlModel"
+import type { MenuConfig, MenuEntry } from "./Menu"
 
 export type MenuNodeType = "entry" | "spacer" | "separator"
 
@@ -27,11 +28,10 @@ export type MenuNodeType = "entry" | "spacer" | "separator"
  * @internal 
  */
 export class MenuNode {
-    title: string
-    label: string
-    shortcut?: string
-    type: MenuNodeType
-    modelId?: string | TextModel | HtmlModel
+    /**
+     * the entry of the menu configuration this node was created from
+     */
+    config: MenuConfig
 
     parent?: MenuNode
     down?: MenuNode
@@ -39,12 +39,35 @@ export class MenuNode {
 
     view?: HTMLElement
 
-    constructor(title: string, label: string, shortcut?: string, type?: MenuNodeType, modelId?: string | TextModel | HtmlModel) {
-        this.title = title
-        this.label = label
-        this.shortcut = shortcut
-        this.type = type ? type : "entry"
-        this.modelId = modelId
+    constructor(config: MenuConfig) {
+        this.config = config
+    }
+
+    get title(): string {
+        return this.entry?.name ?? ""
+    }
+
+    get label(): string {
+        return this.entry?.label ?? ""
+    }
+
+    get shortcut(): string | undefined {
+        return this.entry?.shortcut
+    }
+
+    get type(): MenuNodeType {
+        if ("separator" in this.config) return "separator"
+        if ("spacer" in this.config) return "spacer"
+        return this.config.type ?? "entry"
+    }
+
+    get modelId(): TextModel | HtmlModel | undefined {
+        return this.entry?.model
+    }
+
+    private get entry(): MenuEntry | undefined {
+        if ("separator" in this.config || "spacer" in this.config) return undefined
+        return this.config
     }
 
     isEnabled(): boolean {

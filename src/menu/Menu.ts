@@ -26,7 +26,7 @@ import menuStyleCss from "./menuStyle.css?inline"
 const menuStyle = new CSSStyleSheet()
 menuStyle.replaceSync(menuStyleCss)
 
-interface MenuEntry {
+export interface MenuEntry {
     /**
      * id to identify the entry with
      */
@@ -63,7 +63,7 @@ interface MenuSeparator {
     separator: boolean
 }
 
-type MenuConfig = MenuEntry | MenuSpacer | MenuSeparator
+export type MenuConfig = MenuEntry | MenuSpacer | MenuSeparator
 
 interface MenuProps extends HTMLElementProps {
     config?: MenuConfig[]
@@ -81,7 +81,7 @@ export class Menu extends MenuButtonContainer {
         super(props)
         this.config = props?.config
         this.vertical = false
-        this.root = new MenuNode("", "", undefined, undefined)
+        this.root = new MenuNode({})
     }
 
     override connectedCallback() {
@@ -107,26 +107,14 @@ export class Menu extends MenuButtonContainer {
     protected config2nodes(config: MenuConfig[], parent: MenuNode): void {
         let node = parent.down
         for (let child of config) {
-            let newnode: MenuNode | undefined = undefined
-            if ("separator" in child) {
-                newnode = new MenuNode("", "", "", "separator")
-            }
-            else if ("spacer" in child) {
-                newnode = new MenuNode("", "", "", "spacer")
+            const newnode = new MenuNode(child)
+            newnode.parent = parent
+            if (!node) {
+                parent.down = newnode
             } else {
-                newnode = new MenuNode(child.name!, child.label!, child.shortcut, child.type, child.model)
+                node.next = newnode
             }
-            if (newnode) {
-                newnode.parent = parent
-                if (!node) {
-                    parent.down = newnode
-                } else {
-                    node.next = newnode
-                }
-                node = newnode
-            }
-            if (!node)
-                throw Error("yikes")
+            node = newnode
             if ("sub" in child && child.sub)
                 this.config2nodes(child.sub, node)
         }
