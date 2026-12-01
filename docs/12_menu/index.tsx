@@ -1,5 +1,10 @@
+import { action } from "@toad/appkit/Action"
 import { code } from "./index.source"
 import { Menu } from "@toad/menu/Menu"
+
+action("edit|undo", () => {
+    console.log("undo")
+})
 
 export default () => (
     <>
@@ -38,7 +43,7 @@ export default () => (
                         { name: "delete", label: "Delete", shortcut: "Del" },
                     ],
                 },
-                { space: true },
+                { spacer: true },
                 {
                     name: "help",
                     label: "Help",

@@ -17,30 +17,29 @@
  */
 
 import { Model, type ModelOptions } from "./Model"
-import { Signal } from "../reactive/Signal"
 import { View } from "../viewkit/View"
 
 /**
- * An Action is a model which wraps a function and can be enabled/disabled like model.
+ * An Action is a model which wraps a function and can be enabled/disabled like a model.
  * 
  * Button's for example takes Action as a model and invokes it's function
  * when the button is pressed.
  *
  * @category Application Model
  */
-export class Action extends Model {
-    private action = new Signal<any>() // TODO: does this have to be a Signal or we just store the function?
+export class Action<T = void> extends Model {
+    private callback: (data: T) => void
 
-    constructor(callback: () => void, options?: ModelOptions) {
+    constructor(callback: (data: T) => void, options?: ModelOptions) {
         super(options)
-        this.action.add(callback)
+        this.callback = callback
     }
 
-    trigger(data?: any): void {
+    trigger(data: T): void {
         if (!this.enabled) {
             return
         }
-        this.action.emit(data)
+        this.callback(data)
     }
 }
 
@@ -65,7 +64,7 @@ class ActionRegistry {
      * @param callbackOrAction The action to be registered
      * @returns the Action being registered
      */
-    registerAction(actionId: string, callbackOrAction: Action | (() => void)): Action {
+    registerAction(actionId: string, callbackOrAction: Action | ((data: any) => void)): Action {
         let action: Action
         if (typeof callbackOrAction === "function") {
             action = new Action(callbackOrAction)
@@ -165,6 +164,6 @@ class ActionRegistry {
 
 export const actionRegistry = new ActionRegistry()
 
-export function action(actionId: string, action: () => void): Action { // FIXME: deprecated
+export function action<T = void>(actionId: string, action: (data: T) => void): Action {
     return actionRegistry.registerAction(actionId, action)
 }
