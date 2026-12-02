@@ -200,7 +200,6 @@ export abstract class AbstractValueModel<V, E = void, O extends ValueModelOption
 export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModelOptions<V>>
     extends AbstractValueModel<V, E, O> {
     protected declare _value: V | SpecialValue
-    private urlHashSuppressed = false
 
     constructor(value: V | SpecialValue, options?: O) {
         super(options)
@@ -218,13 +217,7 @@ export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModel
             this.setSpecialValue(value)
             return
         }
-        if (this._value === value) return
-        this._value = value
-        this.persistToLocalStorage()
-        if (!this.urlHashSuppressed) {
-            this.persistToUrlHash(true)
-        }
-        this.signal.emit({ type: VALUE })
+        this.applyValue(value, true)
     }
     override get value(): V {
         produceValue(this.signal)
@@ -238,6 +231,15 @@ export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModel
     protected restoreFromStorage() {
         this.setFromLocalStorage()
         this.setFromUrlHash()
+    }
+    private applyValue(value: V, writeUrlHash: boolean) {
+        if (this._value === value) return
+        this._value = value
+        this.persistToLocalStorage()
+        if (writeUrlHash) {
+            this.persistToUrlHash(true)
+        }
+        this.signal.emit({ type: VALUE })
     }
     protected setFromLocalStorage() {
         if (this.options?.local === undefined) {
@@ -300,28 +302,20 @@ export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModel
         if (raw === undefined) {
             return false
         }
-        let restored = true
-        this.withoutUrlHashWrite(() => {
-            try {
-                this.decodeUrl(raw)
-            } catch (error) {
-                console.log(`ValueModel: failed to restore "${key}" = "${raw}" from url hash`)
-                restored = false
-            }
-        })
-        return restored
+        try {
+            this.decodeUrl(raw)
+        } catch (error) {
+            console.log(`ValueModel: failed to restore "${key}" = "${raw}" from url hash`)
+            return false
+        }
+        return true
     }
     private onUrlHashChange() {
         if (!this.restoreUrlHash()) {
-            this.withoutUrlHashWrite(() => this.resetToDefault())
-        }
-    }
-    private withoutUrlHashWrite(closure: () => void) {
-        this.urlHashSuppressed = true
-        try {
-            closure()
-        } finally {
-            this.urlHashSuppressed = false
+            const d = this.default
+            if (d !== undefined) {
+                this.applyValue(d, false)
+            }
         }
     }
     protected encodeUrl(): string {
