@@ -63,20 +63,19 @@ enum Color {
     BLUEBERRY = "Blueberry",
     GRAPE = "Grape",
     TANGERINE = "Tangerine",
-    LIME = "Lime",
 }
 
-const choiceKnown = new EnumModel<Color>(Color.GRAPE, Color)
-const choiceUnknown = new EnumModel<Color>(VALUE_UNKNOWN, Color)
-const choiceLoading = new EnumModel<Color>(VALUE_LOADING, Color)
+const enumKnown = new EnumModel<Color>(Color.GRAPE, Color)
+const enumUnknown = new EnumModel<Color>(VALUE_UNKNOWN, Color)
+const enumLoading = new EnumModel<Color>(VALUE_LOADING, Color)
 
 const comboTextKnown = new TextModel("")
 const comboTextUnknown = new TextModel("")
 const comboTextLoading = new TextModel("")
 
-const optionKnown = new OptionModel<string>("Grape", ["Blueberry", "Grape", "Tangerine", "Lime"])
-const optionUnknown = new OptionModel<string>(VALUE_UNKNOWN, ["Blueberry", "Grape", "Tangerine", "Lime"])
-const optionLoading = new OptionModel<string>(VALUE_LOADING, ["Blueberry", "Grape", "Tangerine", "Lime"])
+const optionKnown = new OptionModel<string>("Grape", ["Blueberry", "Grape", "Tangerine"])
+const optionUnknown = new OptionModel<string>(VALUE_UNKNOWN, ["Blueberry", "Grape", "Tangerine"])
+const optionLoading = new OptionModel<string>(VALUE_LOADING, ["Blueberry", "Grape", "Tangerine"])
 
 const optionTextKnown = new TextModel("")
 const optionTextUnknown = new TextModel("")
@@ -373,32 +372,32 @@ export default () => (
                 <tr>
                     <th>&lt;RadioButton&gt;</th>
                     <td>
-                        <RadioButton model={choiceKnown} value={Color.BLUEBERRY} />
-                        <RadioButton model={choiceKnown} value={Color.GRAPE} />
-                        <RadioButton model={choiceKnown} value={Color.TANGERINE} />
+                        <RadioButton model={enumKnown} value={Color.BLUEBERRY} />
+                        <RadioButton model={enumKnown} value={Color.GRAPE} />
+                        <RadioButton model={enumKnown} value={Color.TANGERINE} />
                     </td>
                     <td>
-                        <RadioButton model={choiceUnknown} value={Color.BLUEBERRY} />
-                        <RadioButton model={choiceUnknown} value={Color.GRAPE} />
-                        <RadioButton model={choiceUnknown} value={Color.TANGERINE} />
+                        <RadioButton model={enumUnknown} value={Color.BLUEBERRY} />
+                        <RadioButton model={enumUnknown} value={Color.GRAPE} />
+                        <RadioButton model={enumUnknown} value={Color.TANGERINE} />
                     </td>
                     <td>
-                        <RadioButton model={choiceLoading} value={Color.BLUEBERRY} />
-                        <RadioButton model={choiceLoading} value={Color.GRAPE} />
-                        <RadioButton model={choiceLoading} value={Color.TANGERINE} />
+                        <RadioButton model={enumLoading} value={Color.BLUEBERRY} />
+                        <RadioButton model={enumLoading} value={Color.GRAPE} />
+                        <RadioButton model={enumLoading} value={Color.TANGERINE} />
                     </td>
                 </tr>
                 <tr>
                     <th>&lt;Select&gt;</th>
-                    <td><Select model={choiceKnown} /></td>
-                    <td><Select model={choiceUnknown} /></td>
-                    <td><Select model={choiceLoading} /></td>
+                    <td><Select model={enumKnown} /></td>
+                    <td><Select model={enumUnknown} /></td>
+                    <td><Select model={enumLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;ComboBox&gt;</th>
-                    <td><ComboBox model={choiceKnown} text={comboTextKnown} /></td>
-                    <td><ComboBox model={choiceUnknown} text={comboTextUnknown} /></td>
-                    <td><ComboBox model={choiceLoading} text={comboTextLoading} /></td>
+                    <td><ComboBox model={enumKnown} text={comboTextKnown} /></td>
+                    <td><ComboBox model={enumUnknown} text={comboTextUnknown} /></td>
+                    <td><ComboBox model={enumLoading} text={comboTextLoading} /></td>
                 </tr>
             </table>
         </div>
