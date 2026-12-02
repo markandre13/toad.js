@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { NumberModel, type NumberModelEvent } from "../appkit/NumberModel"
+import { NumericModel, type NumericModelEvent } from "../appkit/NumericModel"
 import { div, input, span } from "../util/lsx"
 import { parseColor, type RGBA } from "../util/color"
 import { type HTMLElementProps } from "toad.jsx"
@@ -33,14 +33,14 @@ txSlider.replaceSync(txSliderCss + specialStyle)
  */
 
 interface SliderProps extends HTMLElementProps {
-    model?: NumberModel | NumberModel[]
+    model?: NumericModel<any> | NumericModel<any>[]
     orientation?: "horizontal" | "vertical"
     minColor?: string
     maxColor?: string
 }
 
 interface Knob {
-    model: NumberModel
+    model: NumericModel<any>
     slider: HTMLInputElement
     thumb: HTMLSpanElement
 }
@@ -82,12 +82,12 @@ export class Slider extends View {
         }
 
         if (init?.model !== undefined) {
-            if (init.model instanceof NumberModel) {
-                this.addModel(init.model)
-            } else {
+            if (Array.isArray(init.model)) {
                 for (const m of init.model) {
                     this.addModel(m)
                 }
+            } else {
+                this.addModel(init.model)
             }
         }
 
@@ -120,7 +120,7 @@ export class Slider extends View {
         // console.trace(`Please note that View.setModel(model) has no implementation.`)
     }
 
-    addModel(model: NumberModel): void {
+    addModel(model: NumericModel<any>): void {
         let thumb: HTMLSpanElement, slider: HTMLInputElement
 
         thumb = span((slider = input()))
@@ -208,13 +208,13 @@ export class Slider extends View {
                 const first = this.knob[0]
                 const last = this.knob[this.knob.length - 1]
                 if (model !== last.model) {
-                    if (v > last.model.value) {
-                        v = last.model.value
+                    if (v > last.model.toNumber()) {
+                        v = last.model.toNumber()
                     }
                 }
                 if (model !== first.model) {
-                    if (v < first.model.value) {
-                        v = first.model.value
+                    if (v < first.model.toNumber()) {
+                        v = first.model.toNumber()
                     }
                 }
             }
@@ -235,7 +235,7 @@ export class Slider extends View {
     /**
      * the value of 'model' at the pointer position, limited to the range of the model
      */
-    protected valueAt(ev: PointerEvent, model: NumberModel): number {
+    protected valueAt(ev: PointerEvent, model: NumericModel<any>): number {
         const b = this.getBoundingClientRect()
         const min = model.min!
         const max = model.max!
@@ -257,7 +257,7 @@ export class Slider extends View {
         for (const knob of this.knob) {
             const distance = knob.model.isUnknown() || knob.model.isLoading()
                 ? Infinity
-                : Math.abs(knob.model.value - this.valueAt(ev, knob.model))
+                : Math.abs(knob.model.toNumber() - this.valueAt(ev, knob.model))
             if (distance < nearestDistance) {
                 nearest = knob
                 nearestDistance = distance
@@ -295,7 +295,7 @@ export class Slider extends View {
         }
     }
 
-    updateView(_event: NumberModelEvent): void {
+    updateView(_event: NumericModelEvent): void {
         let index = -1
         let special = false
         const va: number[] = []
@@ -326,11 +326,11 @@ export class Slider extends View {
                 special = true
                 continue
             }
-            slider.value = String(model.value)
+            slider.value = String(model.toNumber())
 
             const min = model.min!
             const max = model.max!
-            const value = model.value
+            const value = model.toNumber()
             let v = (value - min) / (max - min)
 
             // gradient

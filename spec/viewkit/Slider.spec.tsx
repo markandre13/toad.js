@@ -1,6 +1,7 @@
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { TextModel } from "@toad/appkit/TextModel"
+import { LengthModel } from "@toad/appkit/units/LengthModel"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
 import { expect } from "chai"
@@ -23,6 +24,15 @@ describe("view", function () {
                 let model = new NumberModel(0.5, { min: 0.0, max: 1.0, step: 0.1 })
                 replaceChildren(document.body, <Slider model={model} />)
                 expect(getHTMLInputElement().value).to.equal("0.5")
+            })
+        })
+        describe("UnitModel", function () {
+            it("shows the value of a unit model", function () {
+                let model = new LengthModel(42, { min: 0, max: 100, step: 1 })
+                replaceChildren(document.body, <Slider model={model} />)
+                expect(getHTMLInputElement().value).to.equal("42")
+                model.value = 17
+                expect(getHTMLInputElement().value).to.equal("17")
             })
         })
         describe("TextModel", function () {

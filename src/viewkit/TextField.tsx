@@ -17,7 +17,7 @@
  */
 
 import { TextModel } from "../appkit/TextModel"
-import { NumberModel } from "../appkit/NumberModel"
+import { NumericModel } from "../appkit/NumericModel"
 import { UnitModel } from "../appkit/units/UnitModel"
 import { Converter } from "../appkit/Converter"
 import { ModelView, type ModelViewProps } from "./ModelView"
@@ -28,7 +28,7 @@ import { txHost } from "../style/tx-host"
 const txText = new CSSStyleSheet()
 txText.replaceSync(txTextCss + specialStyle)
 
-export type TextFieldModel = TextModel | NumberModel | UnitModel | Converter<string>
+export type TextFieldModel = TextModel | NumericModel<any> | Converter<string>
 
 /**
  * @category View

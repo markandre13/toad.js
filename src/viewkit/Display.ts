@@ -1,14 +1,14 @@
 import { TextModel } from "../appkit/TextModel"
 import { HtmlModel } from "../appkit/HtmlModel"
-import { NumberModel } from "../appkit/NumberModel"
+import { NumericModel } from "../appkit/NumericModel"
 import { ModelView, type ModelViewProps } from "../viewkit/ModelView"
 
 /**
  * @category View
  */
-export class Display extends ModelView<TextModel|HtmlModel|NumberModel> {
+export class Display extends ModelView<TextModel|HtmlModel|NumericModel<any>> {
 
-  constructor(init?: ModelViewProps<TextModel|HtmlModel|NumberModel>) {
+  constructor(init?: ModelViewProps<TextModel|HtmlModel|NumericModel<any>>) {
     super(init)
   }
 
@@ -30,7 +30,7 @@ export class Display extends ModelView<TextModel|HtmlModel|NumberModel> {
         this.innerHTML = this.model.value
         return
     }
-    if (this.model instanceof NumberModel) {
+    if (this.model instanceof NumericModel) {
         this.innerText = `${this.model.value}`
         return
     }
