@@ -37,38 +37,38 @@ export default () => (
     <>
         <h3>Number</h3>
 
+        <div class="section">
+            Note that number models also accept string values with expressions, e.g. <code>6 * 7</code>
+            which are then evaluated.
+        </div>
+
         <h5>&lt;Text&gt; &amp; &lt;Slider&gt; with NumberModel</h5>
         <div class="section">
-            <TextField model={floatModel} style={{ width: "100px" }}/>
-            <Slider model={floatModel} style={{ width: "200px" }}/>
+            <p>
+                NumberModel is a wrapper for JavaScript's number type.
+            </p>
+            <TextField model={floatModel} style={{ width: "100px" }} />
+            <Slider model={floatModel} style={{ width: "200px" }} />
         </div>
 
         <h5>&lt;Text&gt; &amp; &lt;Slider&gt; with IntegerModel</h5>
         <div class="section">
-            <TextField model={integerModel} style={{ width: "100px" }}/>
-            <Slider model={integerModel} style={{ width: "200px" }}/>
+            <p>
+                IntegerModel is a wrapper for JavaScript's number type which rounds
+                values assigned to it to integer.
+            </p>
+            <TextField model={integerModel} style={{ width: "100px" }} />
+            <Slider model={integerModel} style={{ width: "200px" }} />
         </div>
 
         <h5>&lt;Text&gt; &amp; &lt;Slider&gt; with BigNumberModel</h5>
         <div class="section">
-            <TextField model={bigNumberModel} style={{ width: "100px" }}/>
-            <Slider model={bigNumberModel} style={{ width: "200px" }}/>
-        </div>
-
-        <h5>&lt;Slider&gt;</h5>
-        <div class="section">
-            <div style={{ width: "200px" }}>
-                <Slider model={sliderEnabled} />
-                <Slider model={sliderEnabled} minColor="#00f" maxColor="#f00" />
-                <Slider model={sliderDisabled} />
-            </div>
-        </div>
-
-        <h5>&lt;Slider orientation="vertical"&gt;</h5>
-        <div class="section" style={{ height: "200px" }}>
-            <Slider model={sliderEnabled} orientation="vertical" />
-            <Slider model={sliderEnabled} minColor="#00f" maxColor="#f00" orientation="vertical" />
-            <Slider model={sliderDisabled} orientation="vertical" />
+            <p>
+                BigNumberModel is a wrapper for <a href="https://github.com/MikeMcl/bignumber.js">bignumber.js</a>'
+                supporting arbitrary-precision decimal and non-decimal arithmetic operations.
+            </p>
+            <TextField model={bigNumberModel} style={{ width: "100px" }} />
+            <Slider model={bigNumberModel} style={{ width: "200px" }} />
         </div>
 
         <h5>&lt;Slider&gt; for Range</h5>
