@@ -1,5 +1,4 @@
 import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
-import { placePopupVertical } from "../menu/PopupMenu"
 import { array, button, div, input, span, text } from "../util/lsx"
 import txTimePickerCss from "../style/tx-timepicker.css?inline"
 import { specialStyle } from "../style/tx-special"
@@ -7,6 +6,7 @@ import { chevron } from "./Icons"
 import * as popups from "./popup"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { txHost } from "../style/tx-host"
+import { placePopupVertical } from "./detail/menu/PopupMenu"
 
 const txTimePicker = new CSSStyleSheet()
 txTimePicker.replaceSync(txTimePickerCss + specialStyle)

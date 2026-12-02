@@ -16,14 +16,14 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { MenuNode, type MenuNodeType } from "./MenuNode"
-import { MenuButtonContainer } from "./MenuHelper"
+import { MenuNode, type MenuNodeType } from "./detail/menu/MenuNode"
+import { MenuButtonContainer } from "./detail/menu/MenuHelper"
 import { type HTMLElementProps } from "toad.jsx"
 import { TextModel } from "../appkit/TextModel"
 import { HtmlModel } from "../appkit/HtmlModel"
 import { actionRegistry } from "../appkit/Action"
-import { MenuButton } from "./MenuButton"
-import menuStyleCss from "./menuStyle.css?inline"
+import { MenuButton } from "./detail/menu/MenuButton"
+import menuStyleCss from "./detail/menu/menuStyle.css?inline"
 import { txHost } from "../style/tx-host"
 
 const menuStyle = new CSSStyleSheet()

@@ -1,12 +1,12 @@
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { OptionModelBase } from "../appkit/OptionModelBase"
 import { div, li } from "../util/lsx"
-import { placePopupVertical } from "../menu/PopupMenu"
 import * as popups from "./popup"
 import { specialStyle } from "../style/tx-special"
 import txComboboxCss from "../style/tx-combobox.css?inline"
 import txMenuCss from "../style/tx-menu.css?inline"
 import { txHost } from "../style/tx-host"
+import { placePopupVertical } from "./detail/menu/PopupMenu"
 
 const txCombobox = new CSSStyleSheet()
 txCombobox.replaceSync(txComboboxCss + specialStyle)

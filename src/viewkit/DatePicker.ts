@@ -1,6 +1,5 @@
 import { type PlainDateModel } from "../appkit/PlainDateModel"
 import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
-import { placePopupVertical } from "../menu/PopupMenu"
 import { button, div, span } from "../util/lsx"
 import txDatePickerCss from "../style/tx-datepicker.css?inline"
 import { specialStyle } from "../style/tx-special"
@@ -10,6 +9,7 @@ import * as popups from "./popup"
 import { calendarIcon } from "./Icons"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { txHost } from "../style/tx-host"
+import { placePopupVertical } from "./detail/menu/PopupMenu"
 
 const txDatePicker = new CSSStyleSheet()
 txDatePicker.replaceSync(txDatePickerCss + specialStyle)

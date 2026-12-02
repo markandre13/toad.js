@@ -18,9 +18,9 @@
 
 import { MenuButton } from "./MenuButton"
 import { MenuButtonContainer } from "./MenuHelper"
-import { TextModel } from "../appkit/TextModel"
-import { HtmlModel } from "../appkit/HtmlModel"
-import type { MenuConfig, MenuEntry } from "./Menu"
+import { TextModel } from "@toad/appkit/TextModel"
+import { HtmlModel } from "@toad/appkit/HtmlModel"
+import type { MenuConfig, MenuEntry } from "../../Menu"
 
 export type MenuNodeType = "entry" | "spacer" | "separator"
 

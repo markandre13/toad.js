@@ -1,7 +1,7 @@
 import { Button } from "../viewkit/Button"
 import { Checkbox } from "../viewkit/Checkbox"
 import { Form } from "../viewkit/Form"
-import { Menu } from "../menu/Menu"
+import { Menu } from "@toad/viewkit/Menu"
 import { RadioButton } from "../viewkit/RadioButton"
 import { Select } from "../viewkit/Select"
 import { Slider } from "../viewkit/Slider"

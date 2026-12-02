@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { View } from "../viewkit/View"
+import { View } from "@toad/viewkit/View"
 import { MenuButton } from "./MenuButton"
 import { MenuState } from "./MenuState"
 import { type HTMLElementProps } from "toad.jsx"

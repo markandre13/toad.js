@@ -1,7 +1,7 @@
 import { expect } from 'chai'
 import * as dom from "@toad/util/dom"
-import { MenuButton } from '@toad/menu/MenuButton'
-import { Menu } from '@toad/menu/Menu'
+import { MenuButton } from '@toad/viewkit/detail/menu/MenuButton'
+import { Menu } from '@toad/viewkit/Menu'
 import { action, actionRegistry } from '@toad/appkit/Action'
 import { BrowserUser } from 'clickclick.js'
 import { isMac } from '@toad/util/shortcut'

@@ -16,17 +16,17 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Action, actionRegistry } from "../appkit/Action"
-import { HtmlModel } from "../appkit/HtmlModel"
-import { TextModel } from "../appkit/TextModel"
-import { ModelView } from "../viewkit/ModelView"
+import { Action, actionRegistry } from "@toad/appkit/Action"
+import { HtmlModel } from "@toad/appkit/HtmlModel"
+import { TextModel } from "@toad/appkit/TextModel"
+import { ModelView } from "@toad/viewkit/ModelView"
 import { MenuState } from "./MenuState"
 import { MenuNode } from "./MenuNode"
 import { MenuButtonContainer } from "./MenuButtonContainer"
 import { PopupMenu } from "./PopupMenu"
-import { chevron } from "../viewkit/Icons"
+import { chevron } from "@toad/viewkit/Icons"
 import menuStyleCss from "./menuStyle.css?inline"
-import { txHost } from "../style/tx-host"
+import { txHost } from "@toad/style/tx-host"
 import { ShortCutWrangler } from "@toad/util/shortcut"
 
 const menuStyle = new CSSStyleSheet()

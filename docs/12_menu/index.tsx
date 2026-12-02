@@ -1,6 +1,6 @@
 import { action } from "@toad/appkit/Action"
 import { code } from "./index.source"
-import { Menu } from "@toad/menu/Menu"
+import { Menu } from "@toad/viewkit/Menu"
 
 action("edit|undo", () => {
     console.log("undo")
