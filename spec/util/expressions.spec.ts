@@ -4,6 +4,8 @@ import BigNumber from 'bignumber.js'
 import type { ExpressionNode } from '@toad/util/expressions/ExpressionNode'
 import { evaluate, expression } from '@toad/util/expressions/expression'
 import { LengthUnit } from '@toad/appkit/units/LengthModel'
+import { VelocityUnit } from '@toad/appkit/units/VelocityModel'
+import { AccelerationUnit } from '@toad/appkit/units/AccelerationModel'
 import { Lexer } from '@toad/util/expressions/Lexer'
 
 function num(node: ExpressionNode | undefined): number {
@@ -213,6 +215,21 @@ describe("expressions", () => {
         })
         it("42 cm", () => {
             expect(evaluate("42 cm", LengthUnit)?.toNumber()).equals(0.42)
+        })
+        it("42 m/s", () => {
+            expect(evaluate("42 m/s", VelocityUnit)?.toNumber()).equals(42)
+        })
+        it("3km/h", () => {
+            expect(evaluate("3km/h", VelocityUnit)?.toNumber()).equals(3 * 1000 / 3600)
+        })
+        it("9.81 m/s²", () => {
+            expect(evaluate("9.81 m/s²", AccelerationUnit)?.toNumber()).equals(9.81)
+        })
+        it("9.81 m/s2", () => {
+            expect(evaluate("9.81 m/s2", AccelerationUnit)?.toNumber()).equals(9.81)
+        })
+        it("6/2 is still a division", () => {
+            expect(evaluate("6/2", LengthUnit)?.toNumber()).equals(3)
         })
         it("1m + 2cm + 3mm + 4um", () => {
             expect(evaluate("1m + 2cm + 3mm + 4um", LengthUnit)?.toNumber()).equals(1.023004)

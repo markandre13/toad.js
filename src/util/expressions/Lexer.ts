@@ -24,6 +24,9 @@ export class Lexer {
         // console.log(`isalpha ${c} 0x${code.toString(16).padStart(2, '0')} ${code >= 0x41 && code <= 0x5a || code >= 0x7a && code <= 0x91}`)
         return code >= 0x41 && code <= 0x5a || code >= 0x61 && code <= 0x7a
     }
+    static islower(c: string) {
+        return c >= "a" && c <= "z"
+    }
     static isupper(text: string) {
         return /^[A-Z]+$/.test(text)
     }
@@ -99,6 +102,18 @@ export class Lexer {
                     if (c !== undefined && Lexer.isalpha(c)) {
                         ++this.i
                         break
+                    }
+                    // lower case identifiers are unit symbols, e.g. 'm/s', 'm/s2', 'km/h'
+                    if (Lexer.islower(this.str.charAt(start))) {
+                        if (c !== undefined && Lexer.isnumber(c)) {
+                            ++this.i
+                            break
+                        }
+                        const next = this.str.at(this.i + 1)
+                        if (c === '/' && next !== undefined && Lexer.isalpha(next)) {
+                            ++this.i
+                            break
+                        }
                     }
                     // uppercase letters followed by digits are a cell reference like A1
                     if (c !== undefined && Lexer.isnumber(c) && Lexer.isupper(this.str.substring(start, this.i))) {
