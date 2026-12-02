@@ -52,7 +52,7 @@ export default defineConfig({
             entry: allSourceFiles
         },
         rolldownOptions: {
-            external: ['toad.jsx'],
+            external: /^(?!@toad\/)(@?[a-z])/,
             input: allSourceFilesAsObject,
             output: {
                 minify: true,
