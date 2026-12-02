@@ -117,18 +117,64 @@ function isTypedArray(value: unknown): value is { join(separator: string): strin
  */
 export abstract class AbstractValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModelOptions<V>>
     extends Model<ValueModelEvent | E, O> {
-    /**
-     * holds the value, or VALUE_UNKNOWN / VALUE_LOADING while the value is special.
-     * sub-classes declare the concrete type.
-     */
-    protected _value!: unknown
 
     /**
      * the getter returns undefined (typed as V) while the value is VALUE_UNKNOWN or VALUE_LOADING.
      * use isUnknown() and isLoading() to check for them.
      */
-    abstract set value(value: V | SpecialValue)
+    abstract set value(value: V)
     abstract get value(): V
+
+    set default(aDefault: V | undefined) {
+        if (this.options?.default === aDefault) return
+        if (this.options === undefined) {
+            this.options = {}
+        }
+        this.options.default = aDefault
+        this.signal.emit({ type: DEFAULT_VALUE })
+    }
+    get default(): V | undefined {
+        return this.options?.default
+    }
+
+    resetToDefault() {
+        const d = this.default
+        if (d !== undefined) {
+            this.value = d
+        }
+    }
+}
+
+/**
+ * @category Application Model
+ *
+ */
+export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModelOptions<V>>
+    extends AbstractValueModel<V, E, O> {
+    protected _value: V | SpecialValue
+
+    constructor(value: V | SpecialValue, options?: O) {
+        super(options)
+        claimStorageKeys(this.options?.local, this.options?.fragment)
+        this._value = value
+        this.restoreFromStorage()
+        if (this.options?.fragment !== undefined) {
+            window.addEventListener("popstate", () => this.onUrlHashChange())
+            window.addEventListener("hashchange", () => this.onUrlHashChange())
+        }
+    }
+
+    override set value(value: V | SpecialValue) {
+        if (isSpecialValue(value)) {
+            this.setSpecialValue(value)
+            return
+        }
+        this.applyValue(value, true)
+    }
+    override get value(): V {
+        produceValue(this.signal)
+        return isSpecialValue(this._value) ? undefined as V : this._value
+    }
 
     isUnknown(): boolean {
         produceValue(this.signal)
@@ -171,57 +217,6 @@ export abstract class AbstractValueModel<V, E = void, O extends ValueModelOption
     applySpecialStyle(element: HTMLElement) {
         element.classList.toggle("tx-unknown", this._value === VALUE_UNKNOWN)
         element.classList.toggle("tx-loading", this._value === VALUE_LOADING)
-    }
-
-    set default(aDefault: V | undefined) {
-        if (this.options?.default === aDefault) return
-        if (this.options === undefined) {
-            this.options = {}
-        }
-        this.options.default = aDefault
-        this.signal.emit({ type: DEFAULT_VALUE })
-    }
-    get default(): V | undefined {
-        return this.options?.default
-    }
-
-    resetToDefault() {
-        const d = this.default
-        if (d !== undefined) {
-            this.value = d
-        }
-    }
-}
-
-/**
- * @category Application Model
- *
- */
-export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModelOptions<V>>
-    extends AbstractValueModel<V, E, O> {
-    protected declare _value: V | SpecialValue
-
-    constructor(value: V | SpecialValue, options?: O) {
-        super(options)
-        claimStorageKeys(this.options?.local, this.options?.fragment)
-        this._value = value
-        this.restoreFromStorage()
-        if (this.options?.fragment !== undefined) {
-            window.addEventListener("popstate", () => this.onUrlHashChange())
-            window.addEventListener("hashchange", () => this.onUrlHashChange())
-        }
-    }
-
-    override set value(value: V | SpecialValue) {
-        if (isSpecialValue(value)) {
-            this.setSpecialValue(value)
-            return
-        }
-        this.applyValue(value, true)
-    }
-    override get value(): V {
-        produceValue(this.signal)
-        return isSpecialValue(this._value) ? undefined as V : this._value
     }
 
     //

@@ -18,14 +18,14 @@
 
 import { evaluateAndDiscoverDependencies, produceValue } from "../reactive/Computed"
 import { Signal } from "../reactive/Signal"
-import { AbstractValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 /**
  * Converter is updated whenever one of it's dependant models changes.
  */
-export abstract class Converter<T> extends AbstractValueModel<T, void, ValueModelOptions<T>> {
+export abstract class Converter<T> extends ValueModel<T, void, ValueModelOptions<T>> {
     constructor(options?: ValueModelOptions<T>) {
-        super(options)
+        super(undefined as unknown as T, options)
         queueMicrotask(() => {
             evaluateAndDiscoverDependencies(this.signal as Signal<void>, () => this.output())
         })
