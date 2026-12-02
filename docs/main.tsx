@@ -17,7 +17,7 @@ export enum TAB {
     OPTION = "option",
     TABLE = "table",
     SPECIAL = "special",
-    TABS = "tabs",
+    TAB = "tab",
     MENU = "menu",
     DESIGN = "design",
 }
@@ -42,10 +42,10 @@ window.onload = () => {
             <Tab value={TAB.UNIT} label="Unit" content={() => import("./06_unit")} />
             <Tab value={TAB.DATETIME} label="Date & Time" content={() => import("./07_datetime")} />
             <Tab value={TAB.BOOLEAN} label="Boolean" content={() => import("./08_boolean")} />
-            <Tab value={TAB.OPTION} label="Choice" content={() => import("./09_option")} />
+            <Tab value={TAB.OPTION} label="Option" content={() => import("./09_option")} />
             <Tab value={TAB.TABLE} label="Table" content={() => import("./10_table")} />
             <Tab value={TAB.SPECIAL} label="Special" content={() => import("./11_special")} />
-            <Tab value={TAB.TABS} label="Tabs" content={() => import("./12_tabs")} />
+            <Tab value={TAB.TAB} label="Tab" content={() => import("./12_tab")} />
             <Tab value={TAB.MENU} label="Menu" content={() => import("./13_menu")} />
             <Tab value={TAB.DESIGN} label="Design" content={() => import("./14_design")} />
         </Tabs>

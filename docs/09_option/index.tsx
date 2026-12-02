@@ -34,7 +34,7 @@ const customFlavourDisabled = new TextModel("")
 
 export default () => (
     <>
-        <h3>Choice</h3>
+        <h3>Option</h3>
 
         <div class="section">A list of values out of which one (and only one) can be selected.</div>
 
