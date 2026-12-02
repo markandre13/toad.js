@@ -17,20 +17,18 @@
  */
 
 import { produceValue } from "../reactive/Computed"
-import { AbstractValueModel, isSpecialValue, VALUE, type SpecialValue, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, isSpecialValue, VALUE, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 export type StringFunction = () => string
 
 /**
  * @category Application Model
  */
-export class TextModel extends AbstractValueModel<string, void, ValueModelOptions<string>> {
-    protected declare _value: string | SpecialValue | undefined
+export class TextModel extends ValueModel<string, void, ValueModelOptions<string>> {
     private _promise?: StringFunction
 
     constructor(value: string | SpecialValue = "", options?: ValueModelOptions<string>) {
-        super(options)
-        this.value = value
+        super(value, options)
     }
 
     /**
@@ -43,7 +41,7 @@ export class TextModel extends AbstractValueModel<string, void, ValueModelOption
      */
     set promise(promise: StringFunction) {
         this._promise = promise
-        this._value = undefined
+        this._value = undefined as unknown as string
         this.signal.emit({type: VALUE})
     }
 
@@ -80,12 +78,12 @@ export class TextModel extends AbstractValueModel<string, void, ValueModelOption
 
     override get value(): string {
         produceValue(this.signal)
-        if (this.hasSpecialValue()) {
+        if (isSpecialValue(this._value)) {
             return undefined as unknown as string
         }
         if (this._value === undefined) {
             this._value = this._promise!()
         }
-        return this._value as string
+        return this._value
     }
 }
