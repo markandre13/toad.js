@@ -10,6 +10,6 @@ export const VelocityUnit: Unit = makeUnit([
     ["mph", 1609.344 / 3600],
 ])
 
-export class AccelerationModel extends UnitModel {
+export class VelocityModel extends UnitModel {
     override get unit(): Unit { return VelocityUnit }
 }

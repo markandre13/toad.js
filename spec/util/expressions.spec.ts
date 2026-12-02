@@ -211,6 +211,9 @@ describe("expressions", () => {
         it("1cm", () => {
             expect(evaluate("1cm", LengthUnit)?.toNumber()).equals(0.01)
         })
+        it("42 cm", () => {
+            expect(evaluate("42 cm", LengthUnit)?.toNumber()).equals(0.42)
+        })
         it("1m + 2cm + 3mm + 4um", () => {
             expect(evaluate("1m + 2cm + 3mm + 4um", LengthUnit)?.toNumber()).equals(1.023004)
         })

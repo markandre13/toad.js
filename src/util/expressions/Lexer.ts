@@ -43,7 +43,7 @@ export class Lexer {
         if (this.i >= this.str.length) {
             return undefined
         }
-        const start = this.i
+        let start = this.i
         while (true) {
             let c = this.str.at(this.i)
             // console.log(`state=${state}, i=${this.i}, c=${c}`)
@@ -54,6 +54,7 @@ export class Lexer {
                     }
                     if (Lexer.isspace(c)) {
                         ++this.i
+                        start = this.i
                         break
                     }
                     if (Lexer.isnumber(c)) {

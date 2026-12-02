@@ -4,6 +4,8 @@ import { txBase, txDark, txStatic } from "@toad/util/loadStyle"
 import { TextModel } from "@toad/appkit/TextModel"
 import { TextField } from "@toad/viewkit/TextField"
 import { NumberModel } from "@toad/appkit/NumberModel"
+import { LengthModel } from "@toad/appkit/units/LengthModel"
+import { RotationModel } from "@toad/appkit/units/RotationModel"
 import { Fragment, replaceChildren } from "toad.jsx"
 import { beforeEach, describe, it } from "vitest"
 
@@ -96,6 +98,36 @@ describe("view", function () {
                     let view = document.body.children[0]
                     expect(view.getAttribute("value")).to.equal("alpha")
                 })
+            })
+        })
+        describe("UnitModel", function () {
+            it("displays value with symbol", function () {
+                const model = new LengthModel(1)
+                replaceChildren(document.body, <TextField model={model} />)
+                const view = document.body.children[0] as TextField
+
+                expect(view.value).to.equal("1 m")
+            })
+            it("entering 42cm sets model to 0.42m", function () {
+                const model = new LengthModel(1)
+                replaceChildren(document.body, <TextField model={model} />)
+                const view = document.body.children[0] as TextField
+
+                view.value = "42cm"
+
+                expect(model.toNumber()).to.equal(0.42)
+                expect(view.value).to.equal("0.42 m")
+            })
+            it("unchanged value with unit symbol is not an error on blur", function () {
+                const model = new RotationModel(42)
+                replaceChildren(document.body, <TextField model={model} />)
+                const view = document.body.children[0] as TextField
+
+                expect(view.value).to.equal("42 °")
+                view.shadowRoot!.children[0].dispatchEvent(new Event("blur"))
+
+                expect(model.error).to.be.undefined
+                expect(model.toNumber()).to.equal(42)
             })
         })
     })

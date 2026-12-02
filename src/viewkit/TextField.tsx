@@ -18,6 +18,7 @@
 
 import { TextModel } from "../appkit/TextModel"
 import { NumberModel } from "../appkit/NumberModel"
+import { UnitModel } from "../appkit/units/UnitModel"
 import { Converter } from "../appkit/Converter"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
@@ -27,7 +28,7 @@ import { txHost } from "../style/tx-host"
 const txText = new CSSStyleSheet()
 txText.replaceSync(txTextCss + specialStyle)
 
-export type TextFieldModel = TextModel | NumberModel | Converter<string>
+export type TextFieldModel = TextModel | NumberModel | UnitModel | Converter<string>
 
 /**
  * @category View
@@ -106,8 +107,12 @@ export class TextField extends ModelView<TextFieldModel> {
 
     override updateModel() {
         if (this.model) {
-            // keep unknown/loading values when the empty field is left unchanged
-            if (!(this.isSpecial() && this.input.value === "")) {
+            if (this.isSpecial()) {
+                // keep unknown/loading values when the empty field is left unchanged
+                if (this.input.value !== "") {
+                    this.model.value = this.input.value
+                }
+            } else if (this.model.error !== undefined || this.input.value !== this.displayValue()) {
                 this.model.value = this.input.value
             }
         }
@@ -132,11 +137,18 @@ export class TextField extends ModelView<TextFieldModel> {
             return
         }
 
-        const strValue = this.isSpecial() ? "" : `${this.model.value}`
+        const strValue = this.isSpecial() ? "" : this.displayValue()
         if (this.input.value !== strValue) {
             this.input.value = strValue
             this.setAttribute("value", strValue)
         }
+    }
+
+    protected displayValue(): string {
+        if (this.model instanceof UnitModel) {
+            return `${this.model.value} ${this.model.symbol}`
+        }
+        return `${this.model?.value}`
     }
 
     protected isSpecial() {

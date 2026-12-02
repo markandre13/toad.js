@@ -19,6 +19,6 @@ export const MassUnit: Unit = makeUnit([
     ["oz", 0.028349523125], // ounce
 ])
 
-export class AccelerationModel extends UnitModel {
+export class MassModel extends UnitModel {
     override get unit(): Unit { return MassUnit }
 }
