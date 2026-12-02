@@ -1,12 +1,13 @@
-import { AccelerationModel } from "@toad/appkit/units/AccelerationModel"
-import { AreaModel } from "@toad/appkit/units/AreaModel"
-import { FactorModel } from "@toad/appkit/units/FactorModel"
-import { LengthModel } from "@toad/appkit/units/LengthModel"
-import { MassModel } from "@toad/appkit/units/MassModel"
-import { RotationModel } from "@toad/appkit/units/RotationModel"
-import { TimeModel } from "@toad/appkit/units/TimeModel"
-import { VelocityModel } from "@toad/appkit/units/VelocityModel"
-import { VolumeModel } from "@toad/appkit/units/VolumeModel"
+import { AccelerationModel, AccelerationUnit } from "@toad/appkit/units/AccelerationModel"
+import { AreaModel, AreaUnit } from "@toad/appkit/units/AreaModel"
+import { FactorModel, FactorUnit } from "@toad/appkit/units/FactorModel"
+import { LengthModel, LengthUnit } from "@toad/appkit/units/LengthModel"
+import { MassModel, MassUnit } from "@toad/appkit/units/MassModel"
+import { RotationModel, RotationUnit } from "@toad/appkit/units/RotationModel"
+import { TimeModel, TimeUnit } from "@toad/appkit/units/TimeModel"
+import { VelocityModel, VelocityUnit } from "@toad/appkit/units/VelocityModel"
+import { VolumeModel, VolumeUnit } from "@toad/appkit/units/VolumeModel"
+import { type Unit } from "@toad/appkit/units/Unit"
 import { Form } from "@toad/viewkit/Form"
 import { FormText } from "@toad/viewkit/FormText"
 import { code } from "./index.source"
@@ -15,15 +16,17 @@ import { code } from "./index.source"
 // APPLICATION LAYER
 //
 
-const lengthModel = new LengthModel(42, { label: "Length" })
-const massModel = new MassModel(42, { label: "Mass" })
-const timeModel = new TimeModel(42, { label: "Time" })
-const volumeModel = new VolumeModel(42, { label: "Volume" })
-const areaModel = new AreaModel(42, { label: "Area" })
-const velocityModel = new VelocityModel(42, { label: "Velocity" })
-const accelerationModel = new AccelerationModel(42, { label: "Acceleration" })
-const rotationModel = new RotationModel(42, { label: "Rotation" })
-const factorModel = new FactorModel(42, { label: "Factor" })
+const symbols = (unit: Unit) => `Valid symbols are: ${Array.from(unit.symbol2scale.keys()).join(", ")}`
+
+const lengthModel = new LengthModel(42, { label: "Length", description: symbols(LengthUnit) })
+const massModel = new MassModel(42, { label: "Mass", description: symbols(MassUnit) })
+const timeModel = new TimeModel(42, { label: "Time", description: symbols(TimeUnit) })
+const volumeModel = new VolumeModel(42, { label: "Volume", description: symbols(VolumeUnit) })
+const areaModel = new AreaModel(42, { label: "Area", description: symbols(AreaUnit) })
+const velocityModel = new VelocityModel(42, { label: "Velocity", description: symbols(VelocityUnit) })
+const accelerationModel = new AccelerationModel(42, { label: "Acceleration", description: symbols(AccelerationUnit) })
+const rotationModel = new RotationModel(42, { label: "Rotation", description: symbols(RotationUnit) })
+const factorModel = new FactorModel(42, { label: "Factor", description: symbols(FactorUnit) })
 
 //
 // VIEW LAYER
@@ -34,7 +37,8 @@ export default () => (
         <h3>Unit</h3>
         <div class="section">
             <p>
-                Each unit model shows its value together with its symbol, e.g. <code>42 m</code>.
+                Each unit model shows its value together with its symbol, e.g. <code>42 m</code>.<br />
+                You can also enter expressions like the following <code>3m * 3 + 2mm</code>.
             </p>
         </div>
 
