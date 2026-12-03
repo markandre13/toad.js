@@ -1,4 +1,4 @@
-import { RGBModel } from "@toad/appkit/RGBModel"
+import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import type { RGB } from "@toad/util/color"
@@ -12,7 +12,7 @@ describe("view", function () {
 
     describe("ColorSelector", function () {
         function setup(color: RGB = { r: 255, g: 128, b: 0 }) {
-            const model = new RGBModel(color)
+            const model = new RGBAModel(color)
             const selector = new ColorSelector({ model })
             document.body.replaceChildren(selector)
             const root = selector.shadowRoot!

@@ -7,7 +7,7 @@ import { IntegerModel } from "@toad/appkit/IntegerModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { OptionModel } from "@toad/appkit/OptionModel"
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
-import { RGBModel } from "@toad/appkit/RGBModel"
+import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { TextModel } from "@toad/appkit/TextModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
@@ -55,9 +55,9 @@ const booleanKnown = new BooleanModel(true)
 const booleanUnknown = new BooleanModel(VALUE_UNKNOWN)
 const booleanLoading = new BooleanModel(VALUE_LOADING)
 
-const colorKnown = new RGBModel({ r: 255, g: 128, b: 0 })
-const colorUnknown = new RGBModel(VALUE_UNKNOWN)
-const colorLoading = new RGBModel(VALUE_LOADING)
+const colorKnown = new RGBAModel({ r: 255, g: 128, b: 0 })
+const colorUnknown = new RGBAModel(VALUE_UNKNOWN)
+const colorLoading = new RGBAModel(VALUE_LOADING)
 
 enum Color {
     BLUEBERRY = "Blueberry",
@@ -300,7 +300,7 @@ export default () => (
             </table>
         </div>
 
-        <h5>RGBModel</h5>
+        <h5>RGBAModel</h5>
         <div class="section">
             <table>
                 <tr>

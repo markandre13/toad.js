@@ -1,6 +1,6 @@
 import { IntegerModel } from "@toad/appkit/IntegerModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
-import { RGBModel } from "@toad/appkit/RGBModel"
+import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
@@ -20,7 +20,7 @@ let bigNumberModel = new BigNumberModel(42, { min: 0, max: 99, step: 1 })
 const sliderEnabled = new NumberModel(42, { min: 0, max: 99, step: 1 })
 const sliderDisabled = new NumberModel(83, { min: 0, max: 99, step: 1, enabled: false })
 
-const colorModel = new RGBModel({ r: 255, g: 128, b: 0 })
+const colorModel = new RGBAModel({ r: 255, g: 128, b: 0 })
 
 const loopStart = new NumberModel(10, { min: 0, max: 99, step: 1, label: "Loop start" })
 const position = new NumberModel(42, { min: 0, max: 99, step: 1, label: "Position" })

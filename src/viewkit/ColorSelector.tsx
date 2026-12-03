@@ -2,7 +2,7 @@ import { IntegerModel } from "../appkit/IntegerModel"
 import { hsv2rgb, rgb2hsv } from "../util/color"
 import { Slider } from "./Slider"
 import { TextField } from "./TextField"
-import { RGBModel } from "../appkit/RGBModel"
+import { RGBAModel } from "../appkit/RGBAModel"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import { specialStyle } from "../style/tx-special"
 import { txHost } from "../style/tx-host"
@@ -21,7 +21,7 @@ style.replaceSync(styleCss + specialStyle)
 
 // i know, this implementation is a mess. i just wanted to get it done.
 
-export class ColorSelector extends ModelView<RGBModel> {
+export class ColorSelector extends ModelView<RGBAModel> {
     h = new IntegerModel(0, { min: 0, max: 360, step: 1, label: "H" })
     s = new IntegerModel(0, { min: 0, max: 100, step: 1, label: "S" })
     v = new IntegerModel(0, { min: 0, max: 100, step: 1, label: "V" })
@@ -35,7 +35,7 @@ export class ColorSelector extends ModelView<RGBModel> {
     oldColor: HTMLDivElement
     newColor: HTMLDivElement
 
-    constructor(init?: ModelViewProps<RGBModel>) {
+    constructor(init?: ModelViewProps<RGBAModel>) {
         super(init)
         this.rgbChanged = this.rgbChanged.bind(this)
         this.hsvChanged = this.hsvChanged.bind(this)
@@ -130,8 +130,8 @@ export class ColorSelector extends ModelView<RGBModel> {
         if (!this.model) {
             return
         }
-        const rgb = { r: this.r.value, g: this.g.value, b: this.b.value }
-        this.model.value = rgb
+        const a = this.model.isUnknown() || this.model.isLoading() ? 255 : this.model.value.a
+        this.model.value = { r: this.r.value, g: this.g.value, b: this.b.value, a }
     }
 
     override updateView() {

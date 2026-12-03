@@ -20,7 +20,7 @@ import { Form } from "@toad/viewkit/Form"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { TextTool } from "@toad/viewkit/TextTool"
 import { Menu } from "@toad/viewkit/Menu"
-import { RGBModel } from "@toad/appkit/RGBModel"
+import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
@@ -189,7 +189,7 @@ describe("inherited style", function () {
     })
 
     describe("ColorSelector", function () {
-        itIgnoresInheritedStyle("closed", () => new ColorSelector({ model: new RGBModel("#ff8800") }))
+        itIgnoresInheritedStyle("closed", () => new ColorSelector({ model: new RGBAModel("#ff8800") }))
     })
 
     describe("TextTool", function () {
