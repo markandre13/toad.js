@@ -34,7 +34,7 @@
         "url": "git+https://github.com/markandre13/toad.js.git"
     },
     "scripts": {
-        "start": "node docs/highlight.cjs && vite --open docs/index.dev.html",
+        "start": "node docs/highlight.cjs && vite --open docs/index.html",
         "build": "vite build",
         "typecheck": "tsc",
         "test": "if test -z \"$npm_config_file\" ; then vitest --run ; else vitest --run \"$npm_config_file\" ; fi",

@@ -1,6 +1,6 @@
 //
-// builds the web page served by `npm start` (docs/index.dev.html) into a static site
-// see scripts/publish-docs.sh
+// bundle the docs/ served by `npm start` (docs/index.dev.html) into a static site
+// used scripts/publish-docs.sh
 //
 
 import { defineConfig } from 'vite'
@@ -16,7 +16,6 @@ export default defineConfig({
         alias: {
             "@toad": `${root}src`,
             "src": `${root}src`,
-            "spec": `${root}spec`,
         },
     },
     build: {
@@ -24,6 +23,15 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: {
             input: fileURLToPath(new URL('./index.dev.html', import.meta.url)),
+            output: {
+                manualChunks(id) {
+                    // the tab pages (docs/NN_*) stay separate, everything else goes into one chunk
+                    if (/\/docs\/\d\d_[^/]+\//.test(id)) {
+                        return undefined
+                    }
+                    return "main"
+                },
+            },
         },
     },
 })
