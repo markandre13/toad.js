@@ -297,6 +297,55 @@ describe("SpringLayout", () => {
             })
         })
     })
+    describe("cross axis dependencies", () => {
+        it("horizontal position of an element depends on the width of an element positioned vertically below another", () => {
+            const parent = makeElement(null, 0, 0, 1920, 1080)
+            const menu = makeElement(parent, 0, 0, 1920, 26)
+            const controls = makeElement(parent, 0, 26, 1920, 32)
+            const hint = makeElement(parent, 0, 1056, 1920, 24)
+            const toolbar = makeElement(parent, 1, 83, 48, 100)
+            const vruler = makeElement(parent, 49, 78, 20, 100)
+            const hruler = makeElement(parent, 69, 58, 100, 20)
+            const editor = makeElement(parent, 69, 78, 100, 100)
+            SpringLayout.create()
+                .element(menu).top().left().right()
+                .element(controls).top(menu).left().right()
+                .element(hruler).top(controls).left(vruler).right()
+                .element(toolbar).top(hruler).left().bottom(hint)
+                .element(vruler).top(hruler).left(toolbar).bottom(hint)
+                .element(editor).top(hruler).left(vruler).right().bottom(hint)
+                .element(hint).bottom().left().right()
+                .build()
+            expect(hruler.style).to.deep.equal({
+                "boxSizing": "border-box",
+                "position": "absolute",
+                "left": "68px",
+                "top": "58px",
+                "width": "1852px",
+                "height": "20px",
+            })
+            expect(vruler.style).to.deep.equal({
+                "boxSizing": "border-box",
+                "position": "absolute",
+                "left": "48px",
+                "top": "78px",
+                "width": "20px",
+                "height": "978px",
+            })
+            expect(toolbar.style).to.deep.equal({
+                "boxSizing": "border-box",
+                "position": "absolute",
+                "left": "0px",
+                "top": "78px",
+                "width": "48px",
+                "height": "978px",
+            })
+            expect(editor.style.left).to.equal("68px")
+            expect(editor.style.top).to.equal("78px")
+            expect(editor.style.width).to.equal("1852px")
+            expect(editor.style.height).to.equal("978px")
+        })
+    })
     describe("error handling", () => {
         it("left and right recursion", () => {
             const parent = makeElement(null, 10, 20, 1920, 1080)

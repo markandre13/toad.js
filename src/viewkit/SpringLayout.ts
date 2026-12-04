@@ -316,29 +316,37 @@ export class SpringLayout {
                     }
                 }
 
-                // PLACE WINDOW
-                if ((ptr.done | ptr.nflag) === HAS_ALL) {
-                    // 2nd strategy
-                    // we're almost done with the window, the missing coordinates
-                    // can be calculated from the objects size
-                    //------------------------------------------------------------
-                    // console.log(`2nd strategy`)
-                    if (ptr.nflag & HAS_T) {
-                        // debug && console.log(`${ename}: has no top attachment, calculating it from bottom(${ptr.coord[BOTTOM]}) - height(${ptr.shape.height})`)
-                        ptr.coord[TOP] = ptr.coord[BOTTOM] - ptr.shape.height
-                    }
-                    if (ptr.nflag & HAS_B) {
-                        // debug && console.log(`${ename}: has no bottom attachment, calculating it from top(${ptr.coord[TOP]}) + height(${ptr.shape.height})`)
-                        ptr.coord[BOTTOM] = ptr.coord[TOP] + ptr.shape.height
-                    }
+                // 2nd strategy
+                // the missing coordinates of an axis can be calculated from the
+                // objects size as soon as the axis has one known side. This does
+                // not wait for the other axis, so elements can depend on each
+                // other across axes without deadlocking.
+                //------------------------------------------------------------
+                const H = HAS_L | HAS_R
+                const V = HAS_T | HAS_B
+                if (((ptr.done | ptr.nflag) & H) === H && (ptr.done & H) !== H) {
                     if (ptr.nflag & HAS_L) {
-                        // debug && console.log(`${ename}: has no left attachment, calculating it from right(${ptr.coord[RIGHT]}) - width(${ptr.shape.width})`)
                         ptr.coord[LEFT] = ptr.coord[RIGHT] - ptr.shape.width
                     }
                     if (ptr.nflag & HAS_R) {
-                        // debug && console.log(`${ename}: has no right attachment, calculating it from left(${ptr.coord[RIGHT]}) + width(${ptr.shape.width})`)
                         ptr.coord[RIGHT] = ptr.coord[LEFT] + ptr.shape.width
                     }
+                    ptr.done |= H
+                    count = 0
+                }
+                if (((ptr.done | ptr.nflag) & V) === V && (ptr.done & V) !== V) {
+                    if (ptr.nflag & HAS_T) {
+                        ptr.coord[TOP] = ptr.coord[BOTTOM] - ptr.shape.height
+                    }
+                    if (ptr.nflag & HAS_B) {
+                        ptr.coord[BOTTOM] = ptr.coord[TOP] + ptr.shape.height
+                    }
+                    ptr.done |= V
+                    count = 0
+                }
+
+                // PLACE WINDOW
+                if (ptr.done === HAS_ALL) {
 
                     // (here has been a part in the C++ implementation, were we set the size, calculate again, then set the position)
 
