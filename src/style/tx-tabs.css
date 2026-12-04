@@ -14,13 +14,13 @@
         /* display: grid; */
         /* height: */
         grid-template-rows: 0 max-content auto;
-        grid-template-columns: 1;
+        grid-template-columns: auto;
         /* https://stackoverflow.com/questions/43311943/prevent-content-from-expanding-grid-items */
         /* https://www.w3.org/TR/css3-grid-layout/#min-size-auto */
         min-width: 0;
     }
     :host(.tx-vertical) {
-        grid-template-rows: 1;
+        grid-template-rows: auto;
         grid-template-columns: 0 max-content auto;
         min-height: 0;
     }
