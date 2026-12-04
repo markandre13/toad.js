@@ -23,5 +23,12 @@ describe("view", function () {
             expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", ctrlKey: true }))).to.equal(true)
             expect(wrangler.matches("cmd+z", new KeyboardEvent("keydown", { code: "KeyZ", metaKey: true }))).to.equal(false)
         })
+        it("matches 'shift+++cmd'", () => {
+            const wrangler = new ShortCutWrangler(true)
+            expect(wrangler.matches("cmd+++shift", new KeyboardEvent("keydown", { code: "NumpadAdd", metaKey: true, shiftKey: true }))).to.equal(true)
+            expect(wrangler.matches("cmd++", new KeyboardEvent("keydown", { code: "NumpadAdd", metaKey: true }))).to.equal(true)
+
+            expect(wrangler.asDisplayString("cmd++")).to.equal("⌘+")
+        })
     })
 })
