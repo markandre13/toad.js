@@ -54,9 +54,9 @@ export class Slider extends View {
     private minColor?: RGBA
     private maxColor?: RGBA
 
-    constructor({model, orientation, minColor, maxColor, ...init}: SliderProps = {}) {
-        super(init)
-        this.vertical = (orientation ?? this.getAttribute("orientation")) === "vertical"
+    constructor({model, ...props}: SliderProps = {}) {
+        super(props)
+        this.vertical = props.orientation === "vertical"
 
         let container, rail: HTMLSpanElement, track: HTMLSpanElement
         this.container = container = div((rail = span()), (track = span()))
@@ -95,11 +95,11 @@ export class Slider extends View {
         this.rail = rail
         this.track = track
 
-        const minColorValue = minColor ?? this.getAttribute("minColor")
+        const minColorValue = props.minColor ?? this.getAttribute("minColor")
         if (minColorValue) {
             this.minColor = parseColor(minColorValue)
         }
-        const maxColorValue = maxColor ?? this.getAttribute("maxColor")
+        const maxColorValue = props.maxColor ?? this.getAttribute("maxColor")
         if (maxColorValue) {
             this.maxColor = parseColor(maxColorValue)
         }

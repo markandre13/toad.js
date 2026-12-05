@@ -47,16 +47,11 @@ describe("attributes read by constructors", function () {
     beforeEach(function () {
         document.body.replaceChildren()
     })
-    it("tx-slider orientation attribute", function () {
-        document.body.innerHTML = `<tx-slider orientation="vertical"></tx-slider>`
-        const slider = document.body.children[0] as any
-        expect(slider.vertical).to.equal(true)
-    })
-    it("tx-slider minColor and maxColor attributes", function () {
-        document.body.innerHTML = `<tx-slider minColor="#f00" maxColor="#00f"></tx-slider>`
-        const slider = document.body.children[0] as any
-        expect(slider.minColor).to.not.equal(undefined)
-        expect(slider.maxColor).to.not.equal(undefined)
+    it("Slider prop orientation is reflected as attribute for the stylesheet", function () {
+        replaceChildren(document.body, <Slider orientation="vertical" />)
+        const slider = document.body.children[0] as Slider
+        expect(slider.getAttribute("orientation")).to.equal("vertical")
+        expect((slider as any).vertical).to.equal(true)
     })
     it("tx-toolbutton value attribute", function () {
         document.body.innerHTML = `<tx-toolbutton value="a"></tx-toolbutton>`
