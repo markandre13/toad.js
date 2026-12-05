@@ -1,7 +1,6 @@
-import { popAutorelease, pushAutorelease } from "../reactive/Signal"
-import { Fragment, replaceChildren } from "toad.jsx"
+import { Fragment, replaceChildren, scope } from "toad.jsx"
 
-const modalDialogStack: HTMLDialogElement[] = []
+const modalDialogStack: { dialog: HTMLDialogElement; dispose: () => void }[] = []
 
 function firstTabbable(root: Element | ShadowRoot): HTMLElement | undefined {
     for (const element of root.querySelectorAll<HTMLElement>("*")) {
@@ -24,15 +23,16 @@ export function openModalDialog(createContent: () => Element | Fragment) {
     dialog.addEventListener("close", (_event) => {
         document.body.removeChild(dialog)
     })
-    pushAutorelease()
-    replaceChildren(dialog, createContent())
+    const [content, dispose] = scope(createContent)
+    replaceChildren(dialog, content)
     document.body.appendChild(dialog)
-    modalDialogStack.push(dialog)
+    modalDialogStack.push({ dialog, dispose })
     dialog.showModal()
     firstTabbable(dialog)?.focus()
 }
 
 export function closeModalDialog() {
-    modalDialogStack.pop()?.close()
-    popAutorelease()
+    const entry = modalDialogStack.pop()
+    entry?.dialog.close()
+    entry?.dispose()
 }
