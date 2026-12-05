@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { setEffectHandler } from "toad.jsx"
+import { setEffectHandler, setScopeHandler } from "toad.jsx"
 import { Signal } from "../reactive/Signal"
 
 /**
@@ -36,11 +36,61 @@ export class Computed<T> {
 }
 
 /**
+ * Owns the effects created while it is the current owner. Disposing the owner
+ * disposes these effects.
+ */
+export class Owner {
+    private disposers = new Set<() => void>()
+
+    /**
+     * @returns a function which removes fn from the owner again
+     */
+    add(fn: () => void): () => void {
+        this.disposers.add(fn)
+        return () => {
+            this.disposers.delete(fn)
+        }
+    }
+
+    dispose() {
+        const disposers = [...this.disposers]
+        this.disposers.clear()
+        for (const fn of disposers) {
+            fn()
+        }
+    }
+}
+
+let currentOwner: Owner | undefined
+
+export function runWithOwner<T>(owner: Owner | undefined, fn: () => T): T {
+    const previous = currentOwner
+    currentOwner = owner
+    try {
+        return fn()
+    } finally {
+        currentOwner = previous
+    }
+}
+
+/**
  * evaluate fn once and later whenever one of it's dependencies change
  */
 export function effect(fn: () => void, signal = new Signal()) {
-    signal.add(() => evaluateAndDiscoverDependencies(signal, fn))
-    evaluateAndDiscoverDependencies(signal, fn)
+    const owner = currentOwner
+    const rerun = () => runWithOwner(owner, () => evaluateAndDiscoverDependencies(signal, fn))
+    signal.add(rerun, signal)
+    owner?.add(() => {
+        signal.remove(signal)
+        const sources = observerSources.get(signal)
+        if (sources) {
+            for (const source of sources) {
+                source.remove(signal)
+            }
+            observerSources.delete(signal)
+        }
+    })
+    rerun()
 }
 export const constraint = effect
 
@@ -49,6 +99,19 @@ function effectHandler(fn: (prev?: any) => any, init?: any) {
     effect(() => fn(init))
 }
 setEffectHandler(effectHandler)
+
+function scopeHandler<T>(fn: () => T): [T, () => void] {
+    const owner = new Owner()
+    const result = runWithOwner(owner, fn)
+    let unregister: (() => void) | undefined
+    const dispose = () => {
+        unregister?.()
+        owner.dispose()
+    }
+    unregister = currentOwner?.add(dispose)
+    return [result, dispose]
+}
+setScopeHandler(scopeHandler)
 
 let currentObserver: Signal | undefined
 let currentTrigger: () => void | undefined

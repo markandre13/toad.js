@@ -1,7 +1,7 @@
 import { expect } from "chai"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { BooleanModel } from "@toad/appkit/BooleanModel"
-import { Computed, constraint, effect } from "@toad/reactive/Computed"
+import { Computed, constraint, effect, Owner, runWithOwner } from "@toad/reactive/Computed"
 import { describe, it } from "vitest"
 
 describe("reactivity", () => {
@@ -35,6 +35,19 @@ describe("reactivity", () => {
             expect(log).to.deep.equal([6])
             a.value = 9
             expect(log).to.deep.equal([6, 9])
+        })
+        it("is disposed together with its owner", () => {
+            const a = new NumberModel(1)
+            const owner = new Owner()
+            const log: number[] = []
+            runWithOwner(owner, () => effect(() => log.push(a.value)))
+            expect(a.signal.count).to.equal(1)
+
+            owner.dispose()
+            expect(a.signal.count).to.equal(0)
+
+            a.value = 2
+            expect(log).to.deep.equal([1])
         })
         it("drops dependencies which are no longer read", () => {
             const flag = new BooleanModel(true)
