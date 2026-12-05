@@ -27,6 +27,10 @@ export default defineConfig({
             entryRoot: "src",
             insertTypesEntry: false,
             tsconfigPath: "tsconfig.json",
+            pathsToAliases: false,
+            aliases: {
+                "@toad": path.resolve("dist")
+            },
             compilerOptions: {
                 rootDir: path.resolve("src")
             }
