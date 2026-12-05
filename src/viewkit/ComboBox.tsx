@@ -27,7 +27,7 @@ export class ComboBox<V> extends OptionBase<V> {
     /** true while the user types, the popup then shows only the matching items */
     protected typing = false
     
-    constructor({ text, ...props }: ComboBoxProps<V>) {
+    constructor({ text, ...props }: ComboBoxProps<V> = {}) {
         super(props)
         this.textModel = text
         this.displayElement = input()

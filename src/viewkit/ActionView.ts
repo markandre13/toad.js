@@ -34,12 +34,10 @@ export interface ActionViewProps<T = void> extends HTMLElementProps {
 export abstract class ActionView<T = void> extends ModelView<TextModel> {
     declare action?: Action<T>
 
-    constructor({ action, ...props }: ActionViewProps<T>) {
+    constructor({ action, ...props }: ActionViewProps<T> = {}) {
         super(props)
-        if (typeof action === "function") {
-            this.action = new Action<T>(action)
-         } else {
-            this.action = action
+        if (action !== undefined) {
+            this.setModel(typeof action === "function" ? new Action<T>(action) : action)
         }
     }
 

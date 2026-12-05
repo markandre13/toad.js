@@ -83,6 +83,20 @@ describe("action", () => {
         expect(button.hasAttribute("disabled")).to.equal(false)
     })
 
+    it("disable/enable button passed as JSX action", function () {
+        let logon = new Action(() => {})
+
+        replaceChildren(document.body, <Button action={logon}>Log on</Button>)
+        const button = document.body.children[0] as Button
+        expect(button.hasAttribute("disabled")).to.equal(false)
+
+        logon.enabled = false
+        expect(button.hasAttribute("disabled")).to.equal(true)
+
+        logon.enabled = true
+        expect(button.hasAttribute("disabled")).to.equal(false)
+    })
+
     it.skip("disable/enable button depending on two action states", function () {
         let logon0 = new Action(() => {
             console.log("LOGON")

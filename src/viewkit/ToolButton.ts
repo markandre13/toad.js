@@ -34,11 +34,16 @@ export interface ToolButtonProps<V> extends ModelViewProps<OptionModelBase<V>> {
  */
 export class ToolButton<V> extends ModelView<OptionModelBase<V>> {
     protected value?: V
-    constructor({value, ...init}: ToolButtonProps<V>) {
+    constructor({value, ...init}: Partial<ToolButtonProps<V>> = {}) {
         super(init)
 
         // FIXME: this is what lit could take care of, but what we might not need anyway in toad.js
-        this.value = value
+        if (value === undefined) {
+            this.value = this.getAttribute("value")! as any
+        } else {
+            this.setAttribute("value", `${value}`)
+            this.value = value
+        }
 
         this.onpointerdown = (event) => {
             if (this.hasAttribute("disabled")) {

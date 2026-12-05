@@ -188,7 +188,7 @@ export class Table extends View {
 
     private animator = new Animator()
 
-    constructor({ model, selectionModel, ...props }: TableProps) {
+    constructor({ model, selectionModel, ...props }: TableProps = {}) {
         super(props)
         this.logger = new Table.loggerType()
         this.logger.log("Table::constructor()")

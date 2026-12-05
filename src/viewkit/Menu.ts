@@ -93,7 +93,7 @@ export class Menu extends MenuButtonContainer {
     view?: HTMLElement
     layout?: MenuConfig[]
 
-    constructor({layout, ...props}: MenuProps) {
+    constructor({layout, ...props}: MenuProps = {}) {
         super(props)
         this.layout = layout
         this.vertical = false

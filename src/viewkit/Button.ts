@@ -46,7 +46,7 @@ export class Button extends ActionView {
     _observer?: MutationObserver
     _timer?: number
 
-    constructor({variant, ...props}: ButtonProps) {
+    constructor({variant, ...props}: ButtonProps = {}) {
         super(props)
 
         this.button = button((this.label = span()))
