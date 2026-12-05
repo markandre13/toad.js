@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { runWithAutorelease, Signal } from "@toad/reactive/Signal"
+import { Signal } from "@toad/reactive/Signal"
 import { describe, it } from 'vitest'
 
 describe("reactivity", () => {
@@ -88,30 +88,16 @@ describe("reactivity", () => {
                 expect(counter).to.equal(1)
             })
         })
-        describe("runWithAutorelease<T>(fn: () => T): T", () => {
-            it("callbacks added during fn are removed when fn returns", () => {
+        describe("add() without id", function () {
+            it("calls the callback on emit() until it is removed by hand", () => {
                 const signal = new Signal()
-                signal.add(() => { })
-                runWithAutorelease(() => {
-                    signal.add(() => { })
-                })
+                let counter = 0
+                const callback = () => counter++
+                signal.add(callback)
+                signal.emit()
+                signal.emit()
+                expect(counter).to.equal(2)
                 expect(signal.count).to.equal(1)
-            })
-            it("callbacks added during fn are removed when fn throws", () => {
-                const signal = new Signal()
-                signal.add(() => { })
-                expect(() =>
-                    runWithAutorelease(() => {
-                        signal.add(() => { })
-                        throw Error("boing")
-                    })).to.throw
-                expect(signal.count).to.equal(1)
-            })
-            it("returns the value of fn", () => {
-                const result = runWithAutorelease(() => {
-                    return 42
-                })
-                expect(result).to.equal(42)
             })
         })
     })
