@@ -158,7 +158,8 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
         this.activePanel.open()
         this.activeLabel.classList.add("active")
         if (typeof this.activePanel.jsxstyle === "object" && this.activePanel.jsxstyle.display) {
-            this.activePanel.style.display = this.activePanel.jsxstyle?.display
+            const display = this.activePanel.jsxstyle.display
+            this.activePanel.style.display = (typeof display === "function" ? display() : display) ?? ""
         } else {
             this.activePanel.style.display = ""
         }
