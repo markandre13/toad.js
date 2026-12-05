@@ -46,9 +46,8 @@ export class RadioButton<V> extends ModelView<OptionModelBase<V>> {
     static radioMembers = new WeakMap<OptionModelBase<any>, Set<RadioButton<any>>>()
 
     constructor(init?: RadioButtonProps<V>) {
-        const { value, ...props }: Partial<RadioButtonProps<V>> = init ?? {}
-        super(props)
-        this.value = value
+        super(init)
+        this.value = init?.value
 
         this.updateModel = this.updateModel.bind(this)
         this.updateView = this.updateView.bind(this)

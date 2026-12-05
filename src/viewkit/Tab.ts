@@ -50,13 +50,13 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
 
     labelMap = new Map<Tab<V>, HTMLElement>()
 
-    constructor({orientation, ...props}: TabsProps<V> = {}) {
-        super(props)
+    constructor(init?: TabsProps<V>) {
+        super(init)
 
         this.setActivateTab = this.setActivateTab.bind(this)
 
         this.classList.add("tx-tabs")
-        this.vertical = orientation === "vertical"
+        this.vertical = init?.orientation === "vertical"
         if (this.vertical) {
             this.classList.add("tx-vertical")
         }
@@ -210,10 +210,10 @@ export class Tab<V> extends View {
      */
     content?: () => any
     constructor(init?: TabProps<V>) {
-        const { value, label, content, visibilityChange, ...props }: TabProps<V> = init ?? {}
+        const { content, visibilityChange, ...props }: TabProps<V> = init ?? {}
         super(props)
-        this.value = value
-        this.label = label
+        this.value = init?.value
+        this.label = init?.label
         this.content = content
         this.visibilityChange = visibilityChange
         this.jsxstyle = init?.style

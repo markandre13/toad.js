@@ -188,8 +188,8 @@ export class Table extends View {
 
     private animator = new Animator()
 
-    constructor({ model, selectionModel, ...props }: TableProps = {}) {
-        super(props)
+    constructor(init?: TableProps) {
+        super(init)
         this.logger = new Table.loggerType()
         this.logger.log("Table::constructor()")
 
@@ -243,9 +243,11 @@ export class Table extends View {
         this.shadowRoot!.appendChild(this.measure)
 
         // the View constructor calls setModel() before the table is built, see setModel()
-        this.setModel(model)
-        if (selectionModel) {
-            this.setModel(selectionModel)
+        if (init?.model !== undefined) {
+            this.setModel(init.model)
+        }
+        if (init?.selectionModel) {
+            this.setModel(init.selectionModel)
         }
 
         if (Table.observer === undefined) {

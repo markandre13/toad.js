@@ -46,21 +46,21 @@ interface IfPropsModel<T> extends HTMLElementProps {
 export class If<T> extends ModelView<ValueModel<T>> {
     value: T
     constructor(props?: IfPropsTrue | IfPropsFalse | IfPropsEqual<T> | IfPropsModel<T>) {
-        const { isTrue, isFalse, isEqual, ...init } = (props ?? {}) as Partial<IfPropsTrue & IfPropsFalse & IfPropsEqual<T>>
+        const init = (props ?? {}) as Partial<IfPropsTrue & IfPropsFalse & IfPropsEqual<T>>
         let model: ValueModel<any> | undefined = init.model
         let value: any
-        if (isTrue !== undefined) {
+        if (init.isTrue !== undefined) {
             value = true
-            model = isTrue
+            model = init.isTrue
         }
-        if (isFalse !== undefined) {
+        if (init.isFalse !== undefined) {
             value = false
-            model = isFalse
+            model = init.isFalse
         }
-        if (isEqual !== undefined) {
-            value = isEqual
+        if (init.isEqual !== undefined) {
+            value = init.isEqual
         }
-        super({ ...init, model })
+        super({ ...props, model })
         this.value = value
     }
 

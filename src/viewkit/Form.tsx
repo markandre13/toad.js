@@ -19,10 +19,9 @@ interface FormProps extends HTMLElementProps {
 
 export class Form extends View {
     constructor(init?: FormProps) {
-        const { variant, ...props }: FormProps = init ?? {}
-        super(props)
+        super(init)
         this.attachShadow({ mode: 'open' })
-        if (variant === "narrow") {
+        if (init?.variant === "narrow") {
             this.shadowRoot!.adoptedStyleSheets = [styleBase, styleNarrow]
         } else {
             this.shadowRoot!.adoptedStyleSheets = [styleBase]
