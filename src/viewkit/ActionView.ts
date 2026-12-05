@@ -25,7 +25,7 @@ import { type HTMLElementProps } from "toad.jsx"
 // FIXME: ActionView should also be a template instead of having a fixed TextModel
 
 export interface ActionViewProps<T = void> extends HTMLElementProps {
-    action?: Action<T> | Function
+    action?: Action<T> | ((arg: T) => void)
 }
 
 /**
@@ -34,12 +34,17 @@ export interface ActionViewProps<T = void> extends HTMLElementProps {
 export abstract class ActionView<T = void> extends ModelView<TextModel> {
     declare action?: Action<T>
 
-    constructor(init?: ActionViewProps<T>) {
-        super(init)
+    constructor({ action, ...props }: ActionViewProps<T>) {
+        super(props)
+        if (typeof action === "function") {
+            this.action = new Action<T>(action)
+         } else {
+            this.action = action
+        }
     }
 
     override connectedCallback() {
-        this.updateView({type:ALL})
+        this.updateView({ type: ALL })
     }
 
     override setModel(model?: TextModel | Action<T>): void {

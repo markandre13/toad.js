@@ -19,17 +19,17 @@ function labelText(label: string | number | HTMLElement): string {
  * A text field with a popup list. Typing filters the list. With a TextOptionModel any typed
  * text becomes the value, with an OptionModel only the text of one of the items does.
  */
-export class ComboBox<V> extends OptionBase<string | number> {
+export class ComboBox<V> extends OptionBase<V> {
     override displayElement: HTMLInputElement
     textModel?: TextModel
     /** index of the item the keyboard points at, -1 when there is none */
     protected caret = -1
     /** true while the user types, the popup then shows only the matching items */
     protected typing = false
-
-    constructor(init?: ComboBoxProps<V>) {
-        super(init as any)
-        this.textModel = init?.text
+    
+    constructor({ text, ...props }: ComboBoxProps<V>) {
+        super(props)
+        this.textModel = text
         this.displayElement = input()
         this.displayElement.type = "text"
         this.displayElement.onkeydown = this.keydown

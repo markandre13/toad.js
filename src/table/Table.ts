@@ -68,8 +68,8 @@ export interface Logger {
 }
 
 export class NullLogger implements Logger {
-    log(_: string) {}
-    print() {}
+    log(_: string) { }
+    print() { }
 }
 
 export class MemoryLogger implements Logger {
@@ -188,7 +188,7 @@ export class Table extends View {
 
     private animator = new Animator()
 
-    constructor(props?: TableProps) {
+    constructor({ model, selectionModel, ...props }: TableProps) {
         super(props)
         this.logger = new Table.loggerType()
         this.logger.log("Table::constructor()")
@@ -243,13 +243,9 @@ export class Table extends View {
         this.shadowRoot!.appendChild(this.measure)
 
         // the View constructor calls setModel() before the table is built, see setModel()
-        if (props) {
-            if (props.model !== undefined) {
-                this.setModel(props.model)
-            }
-            if (props.selectionModel) {
-                this.setModel(props.selectionModel)
-            }
+        this.setModel(model)
+        if (selectionModel) {
+            this.setModel(selectionModel)
         }
 
         if (Table.observer === undefined) {
@@ -316,8 +312,7 @@ export class Table extends View {
 
     hostKeyDown(ev: KeyboardEvent) {
         this.logger.log(
-            `Table::hostKeyDown(ev): ${ev.key}, mode: ${TableEditMode[this.selection!.mode]}, adapter edit mode ${
-                EditMode[this.adapter!.config.editMode]
+            `Table::hostKeyDown(ev): ${ev.key}, mode: ${TableEditMode[this.selection!.mode]}, adapter edit mode ${EditMode[this.adapter!.config.editMode]
             }, editing=${this.editing}`
         )
         // console.log(ev)
@@ -654,8 +649,7 @@ export class Table extends View {
 
     selectionChanged() {
         this.logger.log(
-            `Table::selectionChanged(): ${this.selection?.col}, ${this.selection?.row}, mode=${
-                this.selection ? TableEditMode[this.selection!.mode] : "undefined"
+            `Table::selectionChanged(): ${this.selection?.col}, ${this.selection?.row}, mode=${this.selection ? TableEditMode[this.selection!.mode] : "undefined"
             }`
         )
         if (this.model === undefined) {
@@ -685,7 +679,7 @@ export class Table extends View {
                 }
                 break
             case TableEditMode.SELECT_CELL:
-            // case TableEditMode.SELECT_ROW:
+                // case TableEditMode.SELECT_ROW:
                 {
                     // this.log(Log.SELECTION, `Table.createSelection(): mode=EDIT_CELL, selection=${this.selectionModel.col}, ${this.selectionModel.row}`)
                     const cell = this.body.children[
@@ -707,7 +701,7 @@ export class Table extends View {
                     const colCount = this.model.colCount
                     if (colCount > 1) {
                         // remove previous focus style
-                        for(const cell of this.cellsToReset) {
+                        for (const cell of this.cellsToReset) {
                             cell.classList.remove("focus-row-head")
                             cell.classList.remove("focus-row-middle")
                             cell.classList.remove("focus-row-tail")
@@ -721,7 +715,7 @@ export class Table extends View {
                         headCell.classList.add("focus-row-head")
                         this.cellsToReset.push(headCell)
 
-                        for(let col=1; col<colCount-1; ++col) {
+                        for (let col = 1; col < colCount - 1; ++col) {
                             const middleCell = this.body.children[
                                 col + this.selection!.row * this.adapter!.colCount
                             ] as HTMLSpanElement
@@ -1229,13 +1223,12 @@ export class Table extends View {
             this.splitHead!.style.left = `${clientX - this.deltaSplitHead!}px`
             this.splitBody!.style.left = `${clientX - this.deltaSplitBody!}px`
             const h = this.handleIndex!
-            // adjust col head width
-            ;(this.colHeads!.children[h - 1] as HTMLSpanElement).style.width = `${clientX - this.deltaColumn!}px`
+                // adjust col head width
+                ; (this.colHeads!.children[h - 1] as HTMLSpanElement).style.width = `${clientX - this.deltaColumn!}px`
             // adjust row cells width
             for (let row = 0; row < this.adapter!.rowCount; ++row) {
-                ;(this.body.children[h - 1 + row * h] as HTMLSpanElement).style.width = `${
-                    clientX - this.deltaColumn!
-                }px`
+                ; (this.body.children[h - 1 + row * h] as HTMLSpanElement).style.width = `${clientX - this.deltaColumn!
+                    }px`
             }
         } else {
             let clientY = ev.clientY
@@ -1247,12 +1240,12 @@ export class Table extends View {
             this.splitHead!.style.top = `${clientY - this.deltaSplitHead!}px`
             this.splitBody!.style.top = `${clientY - this.deltaSplitBody!}px`
             const h = this.handleIndex!
-            // adjust row head height
-            ;(this.rowHeads!.children[h - 1] as HTMLSpanElement).style.height = `${clientY - this.deltaColumn!}px`
+                // adjust row head height
+                ; (this.rowHeads!.children[h - 1] as HTMLSpanElement).style.height = `${clientY - this.deltaColumn!}px`
             // adjust row cells height
             let idx = (h - 1) * this.adapter!.colCount
             for (let col = 0; col < this.adapter!.colCount; ++col) {
-                ;(this.body.children[idx + col] as HTMLSpanElement).style.height = `${clientY - this.deltaColumn!}px`
+                ; (this.body.children[idx + col] as HTMLSpanElement).style.height = `${clientY - this.deltaColumn!}px`
             }
         }
     }
@@ -1773,12 +1766,12 @@ export class Table extends View {
         const bounds = this.body.getBoundingClientRect()
         if (this.colHeads !== undefined) {
             const w = Math.ceil(bounds.width - this.body.clientWidth)
-            ;(this.colHeads.children[this.colHeads.children.length - 1] as HTMLSpanElement).style.width = `${w}px`
+                ; (this.colHeads.children[this.colHeads.children.length - 1] as HTMLSpanElement).style.width = `${w}px`
             this.colHeads.style.right = `${w}px`
         }
         if (this.rowHeads !== undefined) {
             const h = Math.ceil(bounds.height - this.body.clientHeight)
-            ;(this.rowHeads.children[this.rowHeads.children.length - 1] as HTMLSpanElement).style.height = `${h}px`
+                ; (this.rowHeads.children[this.rowHeads.children.length - 1] as HTMLSpanElement).style.height = `${h}px`
             this.rowHeads.style.bottom = `${h}px`
         }
     }

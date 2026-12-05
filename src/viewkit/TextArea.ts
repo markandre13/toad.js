@@ -38,7 +38,7 @@ export class TextArea extends ModelView<TextModel> {
 
     content: HTMLElement
 
-    constructor(init?: ModelViewProps<TextModel | HtmlModel>) {
+    constructor(init: ModelViewProps<TextModel | HtmlModel>) {
         super(init)
 
         // FIXME: when model is not HtmlModel but TextModel, use <textarea> instead of <div contenteditable>

@@ -46,8 +46,8 @@ export class Button extends ActionView {
     _observer?: MutationObserver
     _timer?: number
 
-    constructor(init?: ButtonProps) {
-        super(init)
+    constructor({variant, ...props}: ButtonProps) {
+        super(props)
 
         this.button = button((this.label = span()))
         this.button.classList.add("tx-button")
@@ -72,7 +72,7 @@ export class Button extends ActionView {
                 this.button.classList.add("tx-negative")
                 break
         }
-        switch (init?.variant) {
+        switch (variant) {
             case ButtonVariant.PRIMARY:
                 this.button.classList.add("tx-default")
                 break

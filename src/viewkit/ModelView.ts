@@ -28,13 +28,12 @@ export interface ModelViewProps<M> extends HTMLElementProps {
  * @category View
  */
 export class ModelView<M extends Model<E>, E = InferModelParameter<M>> extends View {
-    model?: M = undefined
+    model?: M
 
-    constructor(init?: ModelViewProps<M>) {
-        super(init)
-        if (init?.model !== undefined) {
-            this.setModel(init.model)
-        }
+    // constructor(init?: ModelViewProps<M>) {
+    constructor({ model, ...props }: ModelViewProps<M> = {}) {
+        super(props)
+        if (model !== undefined) this.setModel(model)
     }
 
     // NOTE: these were 'abstract' but then the 'override' did not work

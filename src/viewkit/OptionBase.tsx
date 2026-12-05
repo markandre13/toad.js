@@ -42,7 +42,7 @@ export abstract class OptionBase<V> extends ModelView<OptionModelBase<V>> {
     protected popup?: HTMLDivElement
     protected hover?: HTMLLIElement
 
-    constructor(init?: ModelViewProps<OptionModelBase<V>>) {
+    constructor(init: ModelViewProps<OptionModelBase<V>> = {}) {
         super(init)
         this.pointerup = this.pointerup.bind(this)
         this.pointermove = this.pointermove.bind(this)

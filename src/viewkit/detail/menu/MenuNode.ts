@@ -73,7 +73,7 @@ export class MenuNode {
         return this.config.type ?? "entry"
     }
 
-    get modelId(): TextModel | HtmlModel | undefined {
+    get model(): TextModel | HtmlModel | undefined {
         return this.entry?.model
     }
 

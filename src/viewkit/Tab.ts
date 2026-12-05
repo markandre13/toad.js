@@ -50,13 +50,13 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
 
     labelMap = new Map<Tab<V>, HTMLElement>()
 
-    constructor(init?: TabsProps<V>) {
-        super(init)
+    constructor({orientation, ...props}: TabsProps<V> = {}) {
+        super(props)
 
         this.setActivateTab = this.setActivateTab.bind(this)
 
         this.classList.add("tx-tabs")
-        this.vertical = this.hasAttribute("vertical") || init?.orientation === "vertical"
+        this.vertical = orientation === "vertical"
         if (this.vertical) {
             this.classList.add("tx-vertical")
         }
@@ -95,7 +95,7 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
             }
 
             let tabLabel: HTMLElement
-            tabContainer.appendChild(li((tabLabel = span(text(panel.getAttribute("label")!) as any))))
+            tabContainer.appendChild(li((tabLabel = span(text(`${panel.label}`)) as any)))
             tabLabel.onpointerdown = (ev: PointerEvent) => {
                 ev.stopPropagation()
                 ev.preventDefault()
@@ -210,11 +210,12 @@ export class Tab<V> extends View {
      */
     content?: () => any
     constructor(init?: TabProps<V>) {
-        super(init)
-        this.value = init?.value
-        this.label = init?.label
-        this.content = init?.content
-        this.visibilityChange = init?.visibilityChange
+        const { value, label, content, visibilityChange, ...props }: TabProps<V> = init ?? {}
+        super(props)
+        this.value = value
+        this.label = label
+        this.content = content
+        this.visibilityChange = visibilityChange
         this.jsxstyle = init?.style
     }
 

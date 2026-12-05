@@ -50,8 +50,9 @@ export class MenuButton extends ModelView<TextModel> {
     declare action?: Action
     labelElement!: HTMLElement
 
+    // FIXME: someone sets a model for this one, or master...
     constructor(master: MenuButtonContainer, node: MenuNode) {
-        super()
+        super({})
         this.master = master
         this.node = node
         let menuButton = this
@@ -208,7 +209,7 @@ export class MenuButton extends ModelView<TextModel> {
         this.shadowRoot!.adoptedStyleSheets = [txHost, menuStyle]
         this.labelElement = document.createElement("span")
         this.labelElement.classList.add("label")
-        if (!this.node.modelId) {
+        if (!this.node.model) {
             this.labelElement.textContent = node.label
         }
         this.shadowRoot.appendChild(this.labelElement)
@@ -232,8 +233,8 @@ export class MenuButton extends ModelView<TextModel> {
             actionRegistry.registerView(this.node.actionId, this)
         }
 
-        if (this.node.modelId !== undefined && typeof this.node.modelId !== "string") {
-            this.setModel(this.node.modelId as TextModel)
+        if (this.node.model !== undefined && typeof this.node.model !== "string") {
+            this.setModel(this.node.model as TextModel)
         }
     }
 
@@ -276,7 +277,7 @@ export class MenuButton extends ModelView<TextModel> {
             else this.labelElement.innerText = this.model.value
         }
 
-        if (!this.master) throw Error("yikes")
+        if (!this.master) throw Error(`MenuButton has no master`)
 
         let active = false
         if (this.master.active == this) {

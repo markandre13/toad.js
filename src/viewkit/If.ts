@@ -1,6 +1,6 @@
 import { type HTMLElementProps } from "toad.jsx"
 import { ValueModel } from "../appkit/ValueModel"
-import { ModelView, type ModelViewProps } from "./ModelView"
+import { ModelView } from "./ModelView"
 import { BooleanModel } from "../appkit/BooleanModel"
 
 interface IfPropsTrue extends HTMLElementProps {
@@ -43,20 +43,21 @@ interface IfPropsEqual<T> extends HTMLElementProps {
 export class If<T> extends ModelView<ValueModel<T>> {
     value: T
     constructor(props: IfPropsTrue | IfPropsFalse | IfPropsEqual<T>) {
-        const newProps = props as ModelViewProps<BooleanModel>
+        const { isTrue, isFalse, isEqual, ...init } = props as Partial<IfPropsTrue & IfPropsFalse & IfPropsEqual<T>>
+        let model: ValueModel<any> | undefined = init.model
         let value: any
         if ("isTrue" in props) {
             value = true
-            newProps.model = props.isTrue
+            model = isTrue
         }
         if ("isFalse" in props) {
             value = false
-            newProps.model = props.isFalse
+            model = isFalse
         }
         if ("isEqual" in props) {
-            value = props.isEqual
+            value = isEqual
         }
-        super(props)
+        super({ ...init, model })
         this.value = value
     }
 

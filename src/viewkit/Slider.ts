@@ -54,12 +54,9 @@ export class Slider extends View {
     private minColor?: RGBA
     private maxColor?: RGBA
 
-    constructor(init?: SliderProps) {
+    constructor({model, orientation, minColor, maxColor, ...init}: SliderProps) {
         super(init)
-
-        // this.knob.push({} as any)
-
-        this.vertical = init ? init.orientation === "vertical" : this.getAttribute("orientation") === "vertical"
+        this.vertical = orientation === "vertical"
 
         let container, rail: HTMLSpanElement, track: HTMLSpanElement
         this.container = container = div((rail = span()), (track = span()))
@@ -81,13 +78,13 @@ export class Slider extends View {
             knob.thumb.onpointerdown!(ev)
         }
 
-        if (init?.model !== undefined) {
-            if (Array.isArray(init.model)) {
-                for (const m of init.model) {
+        if (model !== undefined) {
+            if (Array.isArray(model)) {
+                for (const m of model) {
                     this.addModel(m)
                 }
             } else {
-                this.addModel(init.model)
+                this.addModel(model)
             }
         }
 
@@ -98,8 +95,6 @@ export class Slider extends View {
         this.rail = rail
         this.track = track
 
-        const minColor = init ? init.minColor : this.getAttribute("minColor")
-        const maxColor = init ? init.maxColor : this.getAttribute("maxColor")
         if (minColor) {
             this.minColor = parseColor(minColor)
         }
