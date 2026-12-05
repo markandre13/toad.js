@@ -20,7 +20,6 @@ import { ArrayModel } from "../model/ArrayModel"
 import { TypedTableAdapter, type InferTypedTableModelParameter } from "./TypedTableAdapter"
 import { CELL_CHANGED } from "../TableEvent"
 
-import { Reference } from "toad.jsx"
 import { TablePos } from "../TablePos"
 
 /**
@@ -31,7 +30,7 @@ export abstract class ArrayAdapter<
     T = InferTypedTableModelParameter<M>
 > extends TypedTableAdapter<M> {
     abstract getColumnHeads(): Array<string> | undefined
-    abstract getRow(row: T): Array<Reference<T>>
+    abstract getRow(row: T): Array<keyof T>
 
     override getColumnHead(col: number): Node | undefined {
         const headers = this.getColumnHeads()
@@ -71,13 +70,27 @@ export abstract class ArrayAdapter<
     protected getField(col: number, row: number): string | undefined {
         if (!this.model) return undefined
         const struct = this.model.data[row]
-        const array = this.getRow(struct)
-        return array[col].toString()
+        const attribute = this.getRow(struct)[col]
+        return `${struct[attribute]}`
     }
 
     protected setField(col: number, row: number, text: string): void {
         if (!this.model) return
-        this.getRow(this.model.data[row])[col].fromString(text)
+        const struct = this.model.data[row]
+        const attribute = this.getRow(struct)[col]
+        const type = typeof struct[attribute]
+        let value: unknown
+        switch (type) {
+            case "string":
+                value = text
+                break
+            case "number":
+                value = Number.parseFloat(text)
+                break
+            default:
+                throw Error(`ArrayAdapter.setField() isn't yet supported for type ${type}`)
+        }
+        ;(struct as any)[attribute] = value
         this.model.signal.emit({ type: CELL_CHANGED, col, row })
     }
 }

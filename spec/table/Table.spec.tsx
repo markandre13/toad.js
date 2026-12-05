@@ -56,7 +56,7 @@ import { InsertRowAnimation } from "@toad/table/detail/InsertRowAnimation"
 import { SelectionModel } from "@toad/table/model/SelectionModel"
 import { hasFocus } from "@toad/util/dom"
 import { Tab, Tabs } from "@toad/viewkit/Tab"
-import { refs, replaceChildren } from "toad.jsx"
+import { replaceChildren } from "toad.jsx"
 import { TableEditMode } from "@toad/table/TableEditMode"
 import { beforeEach, describe, it } from "vitest"
 import { fit, xit } from "../spec"
@@ -151,8 +151,8 @@ describe("table", function () {
                 override getColumnHeads() {
                     return ["Title", "Author", "Year"]
                 }
-                override getRow(book: Book) {
-                    return refs(book, "title", "author", "year")
+                override getRow(_book: Book): Array<keyof Book> {
+                    return ["title", "author", "year"]
                 }
             }
             TableAdapter.register(BookAdapter, ArrayModel, Book)

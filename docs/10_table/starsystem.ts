@@ -3,7 +3,6 @@ import { TableModel } from "@toad/table/model/TableModel"
 import { ArrayModel } from "@toad/table/model/ArrayModel"
 import { TableAdapter } from "@toad/table/adapter/TableAdapter"
 import { ArrayAdapter } from "@toad/table/adapter/ArrayAdapter"
-import { refs } from "toad.jsx"
 import { text } from "@toad/util/lsx"
 
 //
@@ -134,8 +133,8 @@ class DynamicSystemAdapter extends ArrayAdapter<ArrayModel<System>> {
     override getColumnHeads() {
         return ["Name", "Government", "Economy", "Species"]
     }
-    override getRow(system: System) {
-        return refs(system, "name", "government", "economy", "species")
+    override getRow(_system: System): Array<keyof System> {
+        return ["name", "government", "economy", "species"]
     }
 }
 

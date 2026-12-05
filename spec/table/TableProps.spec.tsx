@@ -16,8 +16,8 @@ class ItemAdapter extends ArrayAdapter<ArrayModel<Item>> {
     override getColumnHeads() {
         return ["a"]
     }
-    override getRow(item: Item) {
-        return [item.a] as any
+    override getRow(_item: Item): Array<keyof Item> {
+        return ["a"]
     }
 }
 TableAdapter.register(ItemAdapter, ArrayModel, Item)
