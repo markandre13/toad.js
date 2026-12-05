@@ -8,9 +8,9 @@ import { Action } from "@toad/appkit/Action"
 // Application Layer
 //
 
-function dummy() {}
+function dummy() { }
 
-let textModel = new TextModel("")
+let textModel = new TextModel("...")
 
 // TODO: get rid of the 'action' function
 const hitMe = new Action(() => {
@@ -20,7 +20,7 @@ const hitMe = new Action(() => {
 const hitMeMore = new Action(() => {
     textModel.value = "You hit me!"
     hitMeMore.enabled = false
-})
+}, { enabled: false })
 
 //
 // View Layer
@@ -70,7 +70,7 @@ export default () => (
             <br />
 
             <Button action={hitMe}>Hit me!</Button>
-            <Button action={hitMeMore}>TODO: get text from model</Button>
+            <Button action={hitMeMore}>{() => textModel.value}</Button>
         </div>
         {code}
     </>
