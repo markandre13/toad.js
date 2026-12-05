@@ -48,7 +48,7 @@ describe("view", function() {
 
         function renderMenu() {
             replaceChildren(document.body, <>
-                <Menu config={config} />
+                <Menu layout={config} />
                 <div id="outside" style={{ position: "fixed", left: "0", top: "400px", width: "50px", height: "50px" }}></div>
             </>)
         }

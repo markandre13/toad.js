@@ -10,7 +10,7 @@ export default () => (
     <>
         <h3>Menu</h3>
         <Menu
-            config={[
+            layout={[
                 {
                     name: "file",
                     label: "File",

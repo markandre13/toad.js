@@ -48,8 +48,6 @@ export default () => (
             </p>
         </div>
 
-        <h5>Wide</h5>
-
         <Form>
             <FormText model={nameModel} />
             <FormText model={mailModel} />

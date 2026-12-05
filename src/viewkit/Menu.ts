@@ -76,21 +76,26 @@ interface MenuSeparator {
 
 export type MenuConfig = MenuEntry | MenuSpacer | MenuSeparator
 
-interface MenuProps extends HTMLElementProps {
-    config?: MenuConfig[]
+export type MenuLayout = MenuConfig[]
+
+export interface MenuProps extends HTMLElementProps {
+    layout?: MenuLayout
 }
 
 /**
+ * A horizontal bar, usually placed on the top of the application window, holding
+ * drop-down menus for actions and settings.
+ * 
  * @category View
  */
 export class Menu extends MenuButtonContainer {
     root: MenuNode
     view?: HTMLElement
-    config?: MenuConfig[]
+    layout?: MenuConfig[]
 
     constructor(props?: MenuProps) {
         super(props)
-        this.config = props?.config
+        this.layout = props?.layout
         this.vertical = false
         this.root = new MenuNode({})
     }
@@ -99,9 +104,8 @@ export class Menu extends MenuButtonContainer {
         super.connectedCallback()
         this.tabIndex = 0
         window.addEventListener("blur", this.onWindowBlur)
-
-        if (this.config) {
-            this.config2nodes(this.config, this.root)
+        if (this.layout) {
+            this.config2nodes(this.layout, this.root)
         }
         this.createShadowDOM()
         menus.add(this)
