@@ -1,5 +1,6 @@
 import { expect } from "chai"
 import { NumberModel } from "@toad/appkit/NumberModel"
+import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { Computed, constraint, effect } from "@toad/reactive/Computed"
 import { describe, it } from "vitest"
 
@@ -34,6 +35,26 @@ describe("reactivity", () => {
             expect(log).to.deep.equal([6])
             a.value = 9
             expect(log).to.deep.equal([6, 9])
+        })
+        it("drops dependencies which are no longer read", () => {
+            const flag = new BooleanModel(true)
+            const a = new NumberModel(1)
+            const b = new NumberModel(2)
+
+            let runs = 0
+            effect(() => {
+                runs++
+                return flag.value ? a.value : b.value
+            })
+            expect(runs).to.equal(1)
+            expect(a.signal.count).to.equal(1)
+
+            flag.value = false
+            expect(runs).to.equal(2)
+            expect(a.signal.count).to.equal(0)
+
+            a.value = 5
+            expect(runs).to.equal(2)
         })
     })
     // TODO: observe not just ValueModel

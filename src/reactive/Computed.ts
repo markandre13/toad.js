@@ -52,6 +52,8 @@ setEffectHandler(effectHandler)
 
 let currentObserver: Signal | undefined
 let currentTrigger: () => void | undefined
+let currentSources: Set<Signal<any>> | undefined
+const observerSources = new WeakMap<Signal, Set<Signal<any>>>()
 
 /**
  * Called by a potential observer to execute the action start to observe the models used by the action.
@@ -66,16 +68,32 @@ let currentTrigger: () => void | undefined
  * @returns the action's result
  */
 export function evaluateAndDiscoverDependencies<T>(observer: Signal, action: () => T) {
-    const previous = { observer: currentObserver, trigger: currentTrigger }
+    const previous = { observer: currentObserver, trigger: currentTrigger, sources: currentSources }
+    const sources = new Set<Signal<any>>()
 
     // TODO: use WeakRef
     currentObserver = observer
     currentTrigger = () => observer.emit()
+    currentSources = sources
 
-    const result = action()
+    let result: T
+    try {
+        result = action()
+    } finally {
+        currentObserver = previous.observer
+        currentTrigger = previous.trigger
+        currentSources = previous.sources
+    }
 
-    currentObserver = previous.observer
-    currentTrigger = previous.trigger
+    const old = observerSources.get(observer)
+    if (old) {
+        for (const signal of old) {
+            if (!sources.has(signal)) {
+                signal.remove(observer)
+            }
+        }
+    }
+    observerSources.set(observer, sources)
 
     return result
 }
@@ -92,6 +110,7 @@ export function produceValue(signal: Signal<any>): void {
     if (!currentObserver) {
         return
     }
+    currentSources?.add(signal)
     // register the observer, but only once
     if (!signal.has(currentObserver)) {
         signal.add(currentTrigger, currentObserver)
