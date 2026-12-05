@@ -152,11 +152,13 @@ export class Signal<T = void> {
             return
         }
         let error: any
-        for (let i = 0; i < this.callbacks.length; ++i) {
-            const callback = this.callbacks[i]
+        const callbacks = this.callbacks
+        for (const callback of [...callbacks]) {
+            if (!callbacks.includes(callback)) {
+                continue
+            }
             if (callback.id instanceof WeakRef && callback.id.deref() === undefined) {
-                this.callbacks.splice(i, 1)
-                --i
+                callbacks.splice(callbacks.indexOf(callback), 1)
                 continue
             }
             try {

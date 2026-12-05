@@ -59,6 +59,20 @@ describe("reactivity", () => {
                 expect(counter).to.equal(9)
             })
         })
+        describe("remove() during emit()", function () {
+            it("does not skip the observers after a removed observer", function () {
+                const signal = new Signal()
+                const id1 = {}
+                const log: number[] = []
+                signal.add(() => {
+                    log.push(1)
+                    signal.remove(id1)
+                }, id1)
+                signal.add(() => log.push(2), {})
+                signal.emit()
+                expect(log).to.deep.equal([1, 2])
+            })
+        })
         describe("lock()/unlock()", function () {
             it("multiple triggers() after lock() will result in a single signal at unlock()", function () {
                 let signal = new Signal()
