@@ -12,7 +12,7 @@ import { TableTool } from "../table/TableTool"
 import { TextField } from "../viewkit/TextField"
 import { TextArea } from "../viewkit/TextArea"
 import { TextTool } from "../viewkit/TextTool"
-import { ToadIf } from "../viewkit/ToadIf"
+import { If } from "../viewkit/If"
 import { ColorSelector } from "../viewkit/ColorSelector"
 
 /**
@@ -38,6 +38,6 @@ export function loadComponents() {
     Table
     Slider
     Switch
-    ToadIf
+    If
     Form
 }

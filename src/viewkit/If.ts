@@ -13,6 +13,9 @@ interface IfPropsEqual<T> extends HTMLElementProps {
     model: ValueModel<T>
     isEqual: T
 }
+interface IfPropsModel<T> extends HTMLElementProps {
+    model: ValueModel<T>
+}
 
 /**
  * @category View
@@ -42,7 +45,7 @@ interface IfPropsEqual<T> extends HTMLElementProps {
  */
 export class If<T> extends ModelView<ValueModel<T>> {
     value: T
-    constructor(props?: IfPropsTrue | IfPropsFalse | IfPropsEqual<T>) {
+    constructor(props?: IfPropsTrue | IfPropsFalse | IfPropsEqual<T> | IfPropsModel<T>) {
         const { isTrue, isFalse, isEqual, ...init } = (props ?? {}) as Partial<IfPropsTrue & IfPropsFalse & IfPropsEqual<T>>
         let model: ValueModel<any> | undefined = init.model
         let value: any
@@ -63,11 +66,11 @@ export class If<T> extends ModelView<ValueModel<T>> {
 
     override updateView() {
         if (this.model) {
-            this.show(this.model.value === this.value)
+            this.show(this.value === undefined ? !!this.model.value : this.model.value === this.value)
         }
     }
     private show(show: boolean) {
         this.style.display = show ? "" : "none"
     }
 }
-If.define("tx-enhanced-if", If)
+If.define("tx-if", If)

@@ -4,7 +4,7 @@ import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { code } from "./index.source"
 import { Checkbox } from "@toad/viewkit/Checkbox"
 import { Switch } from "@toad/viewkit/Switch"
-import { ToadIf } from "@toad/viewkit/ToadIf"
+import { If } from "@toad/viewkit/If"
 
 //
 // Application Layer
@@ -30,7 +30,7 @@ export default () => (
             A Boolean can either be <em>true</em> or <em>false</em>.
         </div>
 
-        <h5>&lt;Checkbox&gt;, &lt;Switch&gt; and &lt;ToadIf&gt;</h5>
+        <h5>&lt;Checkbox&gt;, &lt;Switch&gt; and &lt;If&gt;</h5>
 
         <div class="section">
             <table>
@@ -83,9 +83,9 @@ export default () => (
         </div>
         <div class="section">
             The answer to life, the universe and everything?
-            <ToadIf model={off}>
+            <If model={off}>
                 <p>What is 6 &times; 7?</p>
-            </ToadIf>
+            </If>
         </div>
         {code}
     </>

@@ -49,6 +49,19 @@ describe("If", function () {
         expect(view.style.display).to.equal("")
     })
 
+    it("model alone shows the content while the model is true", function () {
+        const flag = new BooleanModel(true)
+        replaceChildren(document.body, <If model={flag}>content</If>)
+        const view = document.body.children[0] as HTMLElement
+        expect(view.style.display).to.equal("")
+
+        flag.value = false
+        expect(view.style.display).to.equal("none")
+
+        flag.value = true
+        expect(view.style.display).to.equal("")
+    })
+
     it("does not hide the content while no model is set", function () {
         const props: any = { isEqual: "a" }
         replaceChildren(document.body, <If {...props}>content</If>)
@@ -57,7 +70,7 @@ describe("If", function () {
     })
 
     it("is upgraded from HTML without arguments", function () {
-        document.body.innerHTML = `<tx-enhanced-if></tx-enhanced-if>`
+        document.body.innerHTML = `<tx-if></tx-if>`
         expect(document.body.children[0]).to.be.instanceOf(If)
     })
 })
