@@ -31,7 +31,7 @@ export class Form extends View {
 }
 
 export function FormLabel<T>({ model, ...rest }: ModelViewProps<Model<T>> & JSX.HTMLLabelElementProps) {
-    return <label {...rest}>{() => model?.label}</label>
+    return <label class="tx-formlabel" {...rest}>{() => model?.label}</label>
 }
 
 export class FormField extends View { }

@@ -3,7 +3,7 @@
     padding-bottom: 8px;
 }
 
-::slotted(tx-formlabel) {
+::slotted(.tx-formlabel) {
     text-align: left;
 }
 
