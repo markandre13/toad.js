@@ -28,7 +28,7 @@ node docs/highlight.cjs
 echo "==> building"
 rm -rf "$SITE"
 npx vite build --config docs/vite.config.mjs
-mv "$SITE/index.dev.html" "$SITE/index.html"
+mv "$SITE/index.html" "$SITE/index.html"
 cp -R docs/static "$SITE/static"
 
 echo "==> packing"

@@ -1,5 +1,5 @@
 //
-// bundle the docs/ served by `npm start` (docs/index.dev.html) into a static site
+// bundle the docs/ served by `npm start` (docs/index.html) into a static site
 // used scripts/publish-docs.sh
 //
 
@@ -22,7 +22,7 @@ export default defineConfig({
         outDir: fileURLToPath(new URL('../dist/docs-site', import.meta.url)),
         emptyOutDir: true,
         rollupOptions: {
-            input: fileURLToPath(new URL('./index.dev.html', import.meta.url)),
+            input: fileURLToPath(new URL('./index.html', import.meta.url)),
             output: {
                 manualChunks(id) {
                     // the tab pages (docs/NN_*) stay separate, everything else goes into one chunk
