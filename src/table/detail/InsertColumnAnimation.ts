@@ -302,6 +302,10 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             this.headMask = this.makeColumnMask(left, this.totalSize)
             this.headStaging.appendChild(this.headMask)
         }
+
+        if (previousColCount !== 0) {
+            this.totalSize -= overlap
+        }
     }
 
     split() {

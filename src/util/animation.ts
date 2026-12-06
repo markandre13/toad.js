@@ -23,7 +23,7 @@ export class AnimationBase {
         this._animationFrame = this._animationFrame.bind(this)
     }
 
-    static animationFrameCount = 468
+    static animationFrameCount = 4680 // 10 times slower than before (468)
 
     start() {
         this.prepare()

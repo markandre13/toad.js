@@ -133,6 +133,11 @@ export class Table extends View {
     // * don't observe the whole tree
     static observer: MutationObserver
     static allTables = new Set<Table>()
+    /**
+     * debugging aid: give every body cell created by createCell() a random background,
+     * which makes the cells moving during animations easier to follow
+     */
+    static debugCellColors = false
     protected visible = false
     protected prepareInProgress = false
 
@@ -987,6 +992,9 @@ export class Table extends View {
         cell.tabIndex = 0
         if (this.selection?.mode === TableEditMode.EDIT_CELL) {
             cell.setAttribute("contenteditable", "")
+        }
+        if (Table.debugCellColors) {
+            cell.style.backgroundColor = `hsl(${Math.random() * 360} 70% 60%)`
         }
         return cell
     }
