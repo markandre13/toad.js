@@ -64,5 +64,24 @@ describe("view", function () {
                 it.skip("one can register multiple TableAdapters per TableModel and let Table choose one using an identifier", function() {})
             })
         })
+
+        describe("heads are not enumerated by default", function () {
+            it("isRowHeadEnumerated() returns false", function () {
+                class PlainModel extends TableModel {
+                    get colCount(): number { return 1 }
+                    get rowCount(): number { return 1 }
+                }
+                class PlainAdapter extends TableAdapter<PlainModel> { }
+                expect(new PlainAdapter(new PlainModel()).isRowHeadEnumerated()).to.be.false
+            })
+            it("isColumnHeadEnumerated() returns false", function () {
+                class PlainModel extends TableModel {
+                    get colCount(): number { return 1 }
+                    get rowCount(): number { return 1 }
+                }
+                class PlainAdapter extends TableAdapter<PlainModel> { }
+                expect(new PlainAdapter(new PlainModel()).isColumnHeadEnumerated()).to.be.false
+            })
+        })
     })
 })
