@@ -88,6 +88,32 @@ describe("reactivity", () => {
                 expect(counter).to.equal(1)
             })
         })
+        describe("has(id) and remove(id) with several callbacks", function () {
+            it("finds and removes only the callback with the given id", function () {
+                const signal = new Signal()
+                const id1 = {}
+                const id2 = {}
+                const log: number[] = []
+                signal.add(() => log.push(1), id1)
+                signal.add(() => log.push(2), id2)
+                expect(signal.has(id1)).to.equal(true)
+                expect(signal.has(id2)).to.equal(true)
+                expect(signal.has({})).to.equal(false)
+
+                signal.remove(id1)
+                expect(signal.has(id1)).to.equal(false)
+                expect(signal.has(id2)).to.equal(true)
+                signal.emit()
+                expect(log).to.deep.equal([2])
+            })
+            it("finds a callback by the object a WeakRef id refers to", function () {
+                const signal = new Signal()
+                const owner = {}
+                signal.add(() => { }, new WeakRef(owner))
+                expect(signal.has(owner)).to.equal(true)
+                expect(signal.has({})).to.equal(false)
+            })
+        })
         describe("add() without id", function () {
             it("calls the callback on emit() until it is removed by hand", () => {
                 const signal = new Signal()
