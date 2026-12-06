@@ -69,7 +69,7 @@ export class SpreadsheetCell {
         }
         return ""
     }
-    private isFormula(): boolean {
+    isFormula(): boolean {
         return this._inputValue?.trimStart().startsWith("=") === true
     }
     getDependencies() {
