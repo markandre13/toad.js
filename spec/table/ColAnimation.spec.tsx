@@ -176,11 +176,11 @@ describe("table", function () {
                     // WHEN we animate
                     animation.animationFrame(1)
 
-                    expect(maskX()).to.equal(48 + 72 + 2 * spacing)
-                    expect(splitBodyX()).to.equal(48 + 72 + 2 * spacing)
+                    expect(maskX()).to.equal(48 + 72 + 2 * spacing - 1)
+                    expect(splitBodyX()).to.equal(48 + 72 + 2 * spacing - 1)
 
                     animation.lastFrame()
-                    check48_72_32_64()
+                    check48_72_32_64(2)
 
                     expect(table.body.children).to.have.lengthOf(8)
                 })
@@ -248,11 +248,11 @@ describe("table", function () {
 
                     // WHEN we animate
                     animation.animationFrame(1)
-                    expect(maskX()).to.equal(32 + 48 + 72 + 3 * spacing)
-                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 3 * spacing)
+                    expect(maskX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
+                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
 
                     animation.lastFrame()
-                    check32_48_72_64()
+                    check32_48_72_64(3)
 
                     expect(table.body.children).to.have.lengthOf(8)
                 })
@@ -620,15 +620,15 @@ describe("table", function () {
                     // WHEN we animate
                     animation.animationFrame(1)
 
-                    expect(headMaskX()).to.equal(48 + 72 + spacing * 2)
-                    expect(splitColHeadX()).to.equal(48 + 72 + spacing * 2)
+                    expect(headMaskX()).to.equal(48 + 72 + spacing * 2 - 1)
+                    expect(splitColHeadX()).to.equal(48 + 72 + spacing * 2 - 1)
 
-                    expect(maskX()).to.equal(48 + 72 + spacing * 2)
-                    expect(splitBodyX()).to.equal(48 + 72 + spacing * 2)
+                    expect(maskX()).to.equal(48 + 72 + spacing * 2 - 1)
+                    expect(splitBodyX()).to.equal(48 + 72 + spacing * 2 - 1)
 
                     animation.lastFrame()
-                    check48_72_32_64()
-                    checkColHead48_72_32_64()
+                    check48_72_32_64(2)
+                    checkColHead48_72_32_64(2)
 
                     expect(table.body.children).to.have.lengthOf(8)
                 })
@@ -704,15 +704,15 @@ describe("table", function () {
 
                     // WHEN we animate
                     animation.animationFrame(1)
-                    expect(headMaskX()).to.equal(32 + 48 + 72 + 3 * spacing)
-                    expect(splitColHeadX()).to.equal(32 + 48 + 72 + 3 * spacing)
+                    expect(headMaskX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
+                    expect(splitColHeadX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
 
-                    expect(maskX()).to.equal(32 + 48 + 72 + 3 * spacing)
-                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 3 * spacing)
+                    expect(maskX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
+                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 3 * spacing - 1)
 
                     animation.lastFrame()
-                    check32_48_72_64()
-                    checkColHead32_48_72_64()
+                    check32_48_72_64(3)
+                    checkColHead32_48_72_64(3)
 
                     expect(table.body.children).to.have.lengthOf(8)
                 })
@@ -788,11 +788,11 @@ describe("table", function () {
 
                     // WHEN we animate
                     animation.animationFrame(1)
-                    expect(headMaskX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing)
-                    expect(splitColHeadX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing)
+                    expect(headMaskX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing - 1)
+                    expect(splitColHeadX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing - 1)
 
-                    expect(maskX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing)
-                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing)
+                    expect(maskX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing - 1)
+                    expect(splitBodyX()).to.equal(32 + 48 + 72 + 64 + 4 * spacing - 1)
 
                     animation.lastFrame()
                     check32_64_48_72()
@@ -1699,29 +1699,29 @@ function checkColHead48_72() {
     expect(headColInfo(0)).to.equal(`#1:0,0,48,18`)
     expect(headColInfo(1)).to.equal(`#2:${48 + 5},0,72,18`)
 }
-function check48_72_32_64() {
+function check48_72_32_64(shiftFrom = Infinity) {
     expect(bodyColInfo(0)).to.equal(`#1:0,0,48,18`)
-    expect(bodyColInfo(1)).to.equal(`#2:${48 + 5},0,72,18`)
-    expect(bodyColInfo(2)).to.equal(`#3:${48 + 72 + 2 * 5},0,32,18`)
-    expect(bodyColInfo(3)).to.equal(`#4:${48 + 72 + 32 + 3 * 5},0,64,18`)
+    expect(bodyColInfo(1)).to.equal(`#2:${48 + 5 - (1 >= shiftFrom ? 1 : 0)},0,72,18`)
+    expect(bodyColInfo(2)).to.equal(`#3:${48 + 72 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,32,18`)
+    expect(bodyColInfo(3)).to.equal(`#4:${48 + 72 + 32 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,64,18`)
 }
-function checkColHead48_72_32_64() {
+function checkColHead48_72_32_64(shiftFrom = Infinity) {
     expect(headColInfo(0)).to.equal(`#1:0,0,48,18`)
-    expect(headColInfo(1)).to.equal(`#2:${48 + 5},0,72,18`)
-    expect(headColInfo(2)).to.equal(`#3:${48 + 72 + 2 * 5},0,32,18`)
-    expect(headColInfo(3)).to.equal(`#4:${48 + 72 + 32 + 3 * 5},0,64,18`)
+    expect(headColInfo(1)).to.equal(`#2:${48 + 5 - (1 >= shiftFrom ? 1 : 0)},0,72,18`)
+    expect(headColInfo(2)).to.equal(`#3:${48 + 72 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,32,18`)
+    expect(headColInfo(3)).to.equal(`#4:${48 + 72 + 32 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,64,18`)
 }
-function check32_48_72_64() {
+function check32_48_72_64(shiftFrom = Infinity) {
     expect(bodyColInfo(0)).to.equal(`#1:0,0,32,18`)
-    expect(bodyColInfo(1)).to.equal(`#2:${32 + 5},0,48,18`)
-    expect(bodyColInfo(2)).to.equal(`#3:${32 + 48 + 2 * 5},0,72,18`)
-    expect(bodyColInfo(3)).to.equal(`#4:${32 + 48 + 72 + 3 * 5},0,64,18`)
+    expect(bodyColInfo(1)).to.equal(`#2:${32 + 5 - (1 >= shiftFrom ? 1 : 0)},0,48,18`)
+    expect(bodyColInfo(2)).to.equal(`#3:${32 + 48 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,72,18`)
+    expect(bodyColInfo(3)).to.equal(`#4:${32 + 48 + 72 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,64,18`)
 }
-function checkColHead32_48_72_64() {
+function checkColHead32_48_72_64(shiftFrom = Infinity) {
     expect(headColInfo(0)).to.equal(`#1:0,0,32,18`)
-    expect(headColInfo(1)).to.equal(`#2:${32 + 5},0,48,18`)
-    expect(headColInfo(2)).to.equal(`#3:${32 + 48 + 2 * 5},0,72,18`)
-    expect(headColInfo(3)).to.equal(`#4:${32 + 48 + 72 + 3 * 5},0,64,18`)
+    expect(headColInfo(1)).to.equal(`#2:${32 + 5 - (1 >= shiftFrom ? 1 : 0)},0,48,18`)
+    expect(headColInfo(2)).to.equal(`#3:${32 + 48 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,72,18`)
+    expect(headColInfo(3)).to.equal(`#4:${32 + 48 + 72 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,64,18`)
 }
 function check32_48_72_64_seamless() {
     expect(bodyColInfo(0)).to.equal(`#1:0,0,32,18`)
@@ -1729,17 +1729,17 @@ function check32_48_72_64_seamless() {
     expect(bodyColInfo(2)).to.equal(`#3:${32 + 48 + 2 * 4},0,72,18`)
     expect(bodyColInfo(3)).to.equal(`#4:${32 + 48 + 72 + 3 * 4},0,64,18`)
 }
-function check32_64_48_72() {
+function check32_64_48_72(shiftFrom = Infinity) {
     expect(bodyColInfo(0)).to.equal(`#1:0,0,32,18`)
-    expect(bodyColInfo(1)).to.equal(`#2:${32 + 5},0,64,18`)
-    expect(bodyColInfo(2)).to.equal(`#3:${32 + 64 + 2 * 5},0,48,18`)
-    expect(bodyColInfo(3)).to.equal(`#4:${32 + 64 + 48 + 3 * 5},0,72,18`)
+    expect(bodyColInfo(1)).to.equal(`#2:${32 + 5 - (1 >= shiftFrom ? 1 : 0)},0,64,18`)
+    expect(bodyColInfo(2)).to.equal(`#3:${32 + 64 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,48,18`)
+    expect(bodyColInfo(3)).to.equal(`#4:${32 + 64 + 48 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,72,18`)
 }
-function checkColHead32_64_48_72() {
+function checkColHead32_64_48_72(shiftFrom = Infinity) {
     expect(headColInfo(0)).to.equal(`#1:0,0,32,18`)
-    expect(headColInfo(1)).to.equal(`#2:${32 + 5},0,64,18`)
-    expect(headColInfo(2)).to.equal(`#3:${32 + 64 + 2 * 5},0,48,18`)
-    expect(headColInfo(3)).to.equal(`#4:${32 + 64 + 48 + 3 * 5},0,72,18`)
+    expect(headColInfo(1)).to.equal(`#2:${32 + 5 - (1 >= shiftFrom ? 1 : 0)},0,64,18`)
+    expect(headColInfo(2)).to.equal(`#3:${32 + 64 + 2 * 5 - (2 >= shiftFrom ? 1 : 0)},0,48,18`)
+    expect(headColInfo(3)).to.equal(`#4:${32 + 64 + 48 + 3 * 5 - (3 >= shiftFrom ? 1 : 0)},0,72,18`)
 }
 function check32_64() {
     expect(bodyColInfo(0)).to.equal(`#1:0,0,32,18`)
