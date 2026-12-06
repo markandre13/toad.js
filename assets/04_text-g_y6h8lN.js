@@ -1,0 +1,47 @@
+import{X as e,Y as t,bt as n,ct as r,et as i,st as a,xt as o,yt as s}from"./index-Ng2c_aCj.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> HtmlModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/HtmlModel"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextField <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextField"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextTool <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextTool"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextArea <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextArea"</span>
+
+<span class="token comment">//</span>
+<span class="token comment">// Application Layer</span>
+<span class="token comment">//</span>
+
+<span class="token keyword">const</span> hello <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">TextModel</span><span class="token punctuation">(</span><span class="token string">"hello"</span><span class="token punctuation">)</span>
+
+<span class="token keyword">const</span> markup <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">HtmlModel</span><span class="token punctuation">(</span><span class="token string">"Salt &amp;amp; Pepper"</span><span class="token punctuation">)</span>
+markup<span class="token punctuation">.</span>signal<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">{</span>
+    document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">"rawhtml"</span><span class="token punctuation">)</span><span class="token operator">!</span><span class="token punctuation">.</span>innerText <span class="token operator">=</span> markup<span class="token punctuation">.</span>value
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token comment">//</span>
+<span class="token comment">// View Layer</span>
+<span class="token comment">//</span>
+
+<span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span></span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h4</span><span class="token punctuation">></span></span><span class="token plain-text">TextModel &amp;amp; HtmlModel</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h4</span><span class="token punctuation">></span></span><span class="token plain-text">
+
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">&amp;lt;Text&amp;gt;</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">TextField</span></span> <span class="token attr-name">model</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>hello<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">TextField</span></span> <span class="token attr-name">model</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>hello<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">&amp;lt;TextTool&amp;gt; &amp;amp; &amp;lt;TextArea&amp;gt;</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">TextTool</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">TextArea</span></span> <span class="token attr-name">model</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>markup<span class="token punctuation">}</span></span> <span class="token attr-name">style</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span> width<span class="token operator">:</span> <span class="token string">"100%"</span> <span class="token punctuation">}</span><span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">Raw HTML</span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>h5</span><span class="token punctuation">></span></span><span class="token plain-text">
+        </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>pre</span>
+            <span class="token attr-name">id</span><span class="token attr-value"><span class="token punctuation attr-equals">=</span><span class="token punctuation">"</span>rawhtml<span class="token punctuation">"</span></span>
+            <span class="token attr-name">style</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span><span class="token punctuation">{</span>
+                margin<span class="token operator">:</span> <span class="token string">"0px"</span><span class="token punctuation">,</span>
+                padding<span class="token operator">:</span> <span class="token string">"10px"</span><span class="token punctuation">,</span>
+                <span class="token comment">// FIXME: border: "solid var(--tx-gray-600) 1px;",</span>
+                borderWidth<span class="token operator">:</span> <span class="token string">"1px"</span><span class="token punctuation">,</span>
+                borderStyle<span class="token operator">:</span> <span class="token string">"solid"</span><span class="token punctuation">,</span>
+                borderColor<span class="token operator">:</span> <span class="token string">"var(--tx-gray-600)"</span><span class="token punctuation">,</span>
+            <span class="token punctuation">}</span><span class="token punctuation">}</span></span>
+        <span class="token punctuation">/></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
+<span class="token punctuation">)</span>
+`;var l=new r(`hello`),u=new a(`Salt &amp; Pepper`);u.signal.add(()=>{document.getElementById(`rawhtml`).innerText=u.value});var d=()=>o(s,{children:[n(`h4`,{children:`TextModel & HtmlModel`}),n(`h5`,{children:`<Text>`}),n(i,{model:l}),n(i,{model:l}),n(`h5`,{children:`<TextTool> & <TextArea>`}),n(e,{}),n(t,{model:u,style:{width:`100%`}}),n(`h5`,{children:`Raw HTML`}),n(`pre`,{id:`rawhtml`,style:{margin:`0px`,padding:`10px`,borderWidth:`1px`,borderStyle:`solid`,borderColor:`var(--tx-gray-600)`}}),c]});export{d as default};
