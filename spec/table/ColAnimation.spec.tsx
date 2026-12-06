@@ -9,13 +9,15 @@ import { AnimationBase, Animator } from '@toad/util/animation'
 import {
     Measure, prepareByColumns, flatMapColumns, getTable, testTableLayout,
     bodyColInfo, splitColInfo, stagingColInfo, stagingInsertColInfo, splitBodyX, splitBodyW, maskX, maskW,
-    headColInfo, stagingColHeadInfo, headMaskX, headMaskW, splitColHeadInfo, splitColHeadX, splitColHeadW
+    headColInfo, stagingColHeadInfo, headMaskX, headMaskW, splitColHeadInfo, splitColHeadX, splitColHeadW,
+    useLegacyCellPadding,
 } from "./util"
 import { beforeEach, describe, it } from 'vitest'
 import { xit } from '../spec'
 
 describe("table", function () {
     beforeEach(async function () {
+        useLegacyCellPadding()
         TableAdapter.unbind()
         Table.maskColor = `rgba(0,0,128,0.3)`
         Table.splitColor = `rgba(255,128,0,0.5)`

@@ -16,6 +16,9 @@
     /* equivalent to 12pt on paper */
     --tx-font-size-info: calc((11/16) * 1rem);
 
+    /* Table: padding of the cells. set it on a table (or one of its ancestors) to change the layout */
+    --tx-table-cell-padding: 4px;
+
     --tx-fg-color: var(--tx-gray-700);
     --tx-bg-color: var(--tx-gray-50);
     --tx-placeholder-fg-color: var(--tx-gray-600);

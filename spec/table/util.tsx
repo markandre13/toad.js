@@ -426,12 +426,29 @@ export function insertColInfoCore(col: number, table: TableFriend, body: HTMLDiv
     id = id.substring(0, id.indexOf("R"))
     return `${id}:${x},${y},${w},${h}`
 }
+/**
+ * the cell padding the table layout tests were written for. the stylesheet
+ * default is --tx-table-cell-padding in style/tx.css
+ */
+export function useLegacyCellPadding() {
+    document.documentElement.style.setProperty("--tx-table-cell-padding", "0 2px")
+}
+
+/**
+ * the padding and 1px border of a cell as measured from the stylesheet by the table
+ * (see Table.measureCellAdjust()), which must be added to the size in a cell's style
+ * to get its outer size
+ */
+export function cellAdjust(table: TableFriend) {
+    return { width: table.table.WIDTH_ADJUST, height: table.table.HEIGHT_ADJUST }
+}
+
 export function testTableLayout() {
     const table = getTable()
 
-    const horizontalCellPadding = 2
-    const verticalCellPadding = 0
-    const cellBorder = table.adapter.config.seamless ? 0 : 1
+    // seamless cells have no border, see Table.measureCellAdjust()
+    const borderInAdjust = table.adapter.config.seamless ? 2 : 0
+    const adjust = cellAdjust(table)
     const overlap = table.adapter.config.seamless ? 0 : 1
 
     const rowHeadCellInnerWidth =
@@ -439,8 +456,8 @@ export function testTableLayout() {
     const colHeadCellInnerHeight =
         table.colHeads === undefined ? 0 : px2float((table.colHeads.children[0] as HTMLElement).style.height)
 
-    const cellDeltaInnerToOuterWidth = 2 * (horizontalCellPadding + cellBorder)
-    const cellDeltaInnerToOuterHeight = 2 * (verticalCellPadding + cellBorder)
+    const cellDeltaInnerToOuterWidth = adjust.width - borderInAdjust
+    const cellDeltaInnerToOuterHeight = adjust.height - borderInAdjust
 
     const rowHeadCellOuterWidth = table.rowHeads === undefined ? 0 : rowHeadCellInnerWidth + cellDeltaInnerToOuterWidth
     const colHeadCellOuterHeight =
@@ -532,6 +549,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
     const table = getTable()
     const adapter = table.adapter
     const body = table.body
+    const adjust = cellAdjust(table)
     // console.log(`  body has length ${body.children.length}`)
 
     const expectCol: { x: number; w: number }[] = []
@@ -545,7 +563,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
         const w = px2int(cell.style.width)
         expectCol.push({ x, w })
         // console.log(`expectCol[${col}] = {x: ${x}, w: ${w}}`)
-        x += w + 6 - 1
+        x += w + adjust.width - 1
         if (table.adapter.config.seamless) {
             --x
         }
@@ -558,7 +576,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
         const h = px2int(cell.style.height)
         expectRow.push({ y, h })
         // console.log(`expectRow[${row}] = {x: ${y}, w: ${h}}`)
-        y += h + 2 - 1
+        y += h + adjust.height - 1
         if (table.adapter.config.seamless) {
             --y
         }
@@ -620,7 +638,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
             }
             expect(px2int(rowHandle.style.width), `row handle ${col} width`).to.equal(5)
             expect(px2int(rowHandle.style.top), `row handle ${col} top`).to.equal(0)
-            expect(px2int(rowHandle.style.height), `row handle ${col} height`).to.equal(height + 2)
+            expect(px2int(rowHandle.style.height), `row handle ${col} height`).to.equal(height + adjust.height)
         }
     }
 
@@ -641,7 +659,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
             const colHandle = rowHandles.children[row] as HTMLSpanElement
             expect(colHandle.dataset["idx"], `column handle ${row} index`).to.equal(`${row}`)
             expect(px2int(colHandle.style.left), `column handle ${row} left`).to.equal(0)
-            expect(px2int(colHandle.style.width), `column handle ${row} width`).to.equal(width + 6)
+            expect(px2int(colHandle.style.width), `column handle ${row} width`).to.equal(width + adjust.width)
             if (row + 1 < adapter.rowCount) {
                 expect(px2int(colHandle.style.top), `column handle ${row} top`).to.equal(expectRow[row + 1].y - 3)
             } else {

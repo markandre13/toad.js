@@ -146,14 +146,35 @@ An insert animation (`InsertAnimation`, `InsertRowAnimation`,
 
 ## Geometry constants
 
-* `WIDTH_ADJUST = 6`: a cell's border and padding horizontally. `setCellSize()`
+* `WIDTH_ADJUST` and `HEIGHT_ADJUST`: the horizontal and vertical padding and
+  a 1px border of a cell. They are measured from the stylesheet in
+  `prepareCells()` (`measureCellAdjust()`), so they follow the CSS. `setCellSize()`
   stores `width - WIDTH_ADJUST` in the style.
-* `HEIGHT_ADJUST = 2`: the border vertically.
 * `overlap` is 1 pixel between neighbouring cells, or 0 when seamless.
+  Seamless cells have no border, but the adjustments still include it, and the
+  seamless code compensates for that.
 
 Most layout bugs come from mixing the measured size (which includes the
 border and padding) with the size stored in the style. The row and column
 code do not use the same offsets everywhere, see "Known issues".
+
+### Customizing the cell padding
+
+The padding of the cells is the custom property `--tx-table-cell-padding`,
+defined in `style/tx.css` (default `4px`). To change the layout of a table,
+set the property on the table or on one of its ancestors, for example:
+
+```css
+.my-table-layout {
+    --tx-table-cell-padding: 2px 4px;
+}
+```
+
+```html
+<tx-table class="my-table-layout"></tx-table>
+```
+
+The table measures the new padding, so the layout follows it.
 
 ## Debugging
 

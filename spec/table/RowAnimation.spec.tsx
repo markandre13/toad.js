@@ -8,7 +8,8 @@ import { Animator, AnimationBase } from '@toad/util/animation'
 import {
     Measure, prepareByRows, flatMapRows, getTable, testTableLayout,
     bodyRowInfo, stagingRowInfo, maskY, maskH, splitRowInfo, splitBodyY, splitBodyH,
-    headRowInfo, stagingRowHeadInfo, headMaskY, headMaskH, splitRowHeadInfo, splitRowHeadY, splitRowHeadH
+    headRowInfo, stagingRowHeadInfo, headMaskY, headMaskH, splitRowHeadInfo, splitRowHeadY, splitRowHeadH,
+    useLegacyCellPadding,
 } from "./util"
 import { SpreadsheetModel } from '@toad/table/model/SpreadsheetModel'
 import { SpreadsheetAdapter } from '@toad/table/adapter/SpreadsheetAdapter'
@@ -21,6 +22,7 @@ import { xdescribe, xit } from '../spec'
 
 describe("table", function () {
     beforeEach(async function () {
+        useLegacyCellPadding()
         TableAdapter.unbind()
         // Table.maskColor = `rgba(0,0,128,0.3)`
         // Table.splitColor = `rgba(255,128,0,0.5)`

@@ -52,6 +52,7 @@ import {
     Measure,
     bodyRowInfo,
     testTableLayout,
+    useLegacyCellPadding,
 } from "./util"
 import { Animator, AnimationBase } from "@toad/util/animation"
 
@@ -102,6 +103,7 @@ import { fit, xit } from "../spec"
 
 describe("table", function () {
     beforeEach(async function () {
+        useLegacyCellPadding()
         Logger.setLogLevel(Table, LogLevel.DEBUG)
         Logger.setDestination(Table, new MemoryLogger())
         TableAdapter.unbind()

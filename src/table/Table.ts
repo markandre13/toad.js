@@ -114,8 +114,9 @@ export class Table extends View {
     // includes the padding and border, hence when using this size to set the size
     // of cells, we need to substract padding and border. which is where these
     // constants come in:
-    public WIDTH_ADJUST = 6 // left & right (1px border + 2px padding)
-    public HEIGHT_ADJUST = 2 // top & bottom 1px border
+    // measured from the stylesheet by measureCellAdjust()
+    public WIDTH_ADJUST = 0 // left & right: padding and border
+    public HEIGHT_ADJUST = 0 // top & bottom: padding and border
     public HANDLE_SIZE = 5
     public HANDLE_SKEW = 3
 
@@ -770,6 +771,13 @@ export class Table extends View {
             this.logger.debug(`Table::prepareCells(): no adapter => abort`)
             return
         }
+        // measured before the checks below, so that the adjustments are known even when the table is empty
+        if (this.adapter.config.seamless) {
+            this.root.classList.add("seamless")
+        }
+        if (this.isConnected) {
+            this.measureCellAdjust()
+        }
         if (this.adapter.colCount === 0 || this.adapter.rowCount === 0) {
             this.logger.debug(`Table::prepareCells(): col and/or row count is zero => abort`)
             return
@@ -788,10 +796,6 @@ export class Table extends View {
         this.prepareInProgress = true
 
         this.logger.debug(`Table::prepareCells(): start`)
-
-        if (this.adapter!.config.seamless) {
-            this.root.classList.add("seamless")
-        }
 
         this.prepareMinCellSize()
         this.prepareColumnHeads()
@@ -820,6 +824,27 @@ export class Table extends View {
 
         this.prepareInProgress = false
         this.logger.debug(`Table::arrangeAllMeasuredInGrid(): finish`)
+    }
+
+    /**
+     * the padding and a 1px border of a cell, as set by the stylesheet, which is
+     * subtracted from a measured size to get the size to store in a cell's style.
+     * the probe is not inside the root, so seamless tables are measured like the others
+     * and the seamless code compensates for the missing border.
+     */
+    measureCellAdjust() {
+        const cell = span()
+        const container = div(cell)
+        container.classList.add("measure")
+        this.shadowRoot!.appendChild(container)
+        const style = getComputedStyle(cell)
+        this.WIDTH_ADJUST =
+            px2float(style.paddingLeft) + px2float(style.paddingRight) +
+            px2float(style.borderLeftWidth) + px2float(style.borderRightWidth)
+        this.HEIGHT_ADJUST =
+            px2float(style.paddingTop) + px2float(style.paddingBottom) +
+            px2float(style.borderTopWidth) + px2float(style.borderBottomWidth)
+        this.shadowRoot!.removeChild(container)
     }
 
     prepareMinCellSize() {

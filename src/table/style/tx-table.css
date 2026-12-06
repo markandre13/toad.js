@@ -64,7 +64,7 @@
     white-space: nowrap;
     outline: none;
     border: solid 1px var(--tx-gray-200);
-    padding: 0 2px 0 2px;
+    padding: var(--tx-table-cell-padding);
     margin: 0;
     background-color: #080808;
     font-weight: 400;
