@@ -64,9 +64,13 @@ describe("expressions", function () {
                 const lexer = new Lexer("AB11")
                 expect(lexer.lex()?.value).to.deep.equal([27, 10])
             })
-            xit("SUM(<cell>, ...)", function () {
-                const lexer = new Lexer(")")
-                expect(lexer.lex()?.value).to.equal(')')
+            it(",", function () {
+                const lexer = new Lexer(",")
+                expect(lexer.lex()?.value).to.equal(',')
+            })
+            it(":", function () {
+                const lexer = new Lexer(":")
+                expect(lexer.lex()?.value).to.equal(':')
             })
             it("? is illegal", function () {
                 const lexer = new Lexer("?")
@@ -345,5 +349,47 @@ describe("replaceCellReferences", function () {
     })
     it("keeps text which is no formula", function () {
         expect(replaceCellReferences("hello", () => "X1")).to.equal("hello")
+    })
+})
+
+describe("SUM", function () {
+    it("adds its numbers", function () {
+        expect(expression("SUM(1, 2, 3)")?.eval().toString()).to.equal("6")
+    })
+    it("accepts a single argument", function () {
+        expect(expression("SUM(4)")?.eval().toString()).to.equal("4")
+    })
+    it("accepts expressions as arguments", function () {
+        expect(expression("SUM(1+1, 2*3)")?.eval().toString()).to.equal("8")
+    })
+    it("can be part of an expression", function () {
+        expect(expression("SUM(1, 2)*2")?.eval().toString()).to.equal("6")
+    })
+    it("without a model, a cell in its arguments throws", function () {
+        expect(() => expression("SUM(A1, 2)")?.eval()).to.throw()
+    })
+    it("without a model, a range in its arguments throws", function () {
+        expect(() => expression("SUM(A1:B2)")?.eval()).to.throw()
+    })
+    it("without arguments is an error", function () {
+        expect(() => expression("SUM()")).to.throw("expected an argument of SUM()")
+    })
+    it("without a closing parenthesis is an error", function () {
+        expect(() => expression("SUM(1, 2")).to.throw()
+    })
+    it("with a comma but no argument after it is an error", function () {
+        expect(() => expression("SUM(1,)")).to.throw("expected an argument of SUM()")
+    })
+    it("a range needs two cell references", function () {
+        expect(() => expression("SUM(A1:5)")).to.throw("a range needs two cell references")
+    })
+    it("a range outside of a function is an error", function () {
+        expect(() => expression("A1:B2")).to.throw("unexpected ':'")
+    })
+    it("a function call is a formula", function () {
+        expect(assignmentExpression("=SUM(1, 2)")).not.to.be.undefined
+    })
+    it("a function without parentheses is an error", function () {
+        expect(() => assignmentExpression("=SUM")).to.throw()
     })
 })

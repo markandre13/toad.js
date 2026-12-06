@@ -99,13 +99,11 @@ export function expression(expr: string): ExpressionNode | undefined {
  * the whole input must be consumed, e.g. '1+' or '1)' are errors
  */
 function complete(lexer: Lexer, node: ExpressionNode | undefined): ExpressionNode | undefined {
-    if (node !== undefined) {
-        const rest = lexer.lex()
-        if (rest !== undefined) {
-            throw Error(`unexpected '${rest.value}'`)
-        }
+    const rest = lexer.lex()
+    if (rest !== undefined) {
+        throw Error(`unexpected '${rest.value}'`)
     }
-    // the lexer stops at characters it does not know, e.g. the ',' in '1,5' or the '#' in '#REF!'
+    // the lexer stops at characters it does not know, e.g. the '#' in '#REF!'
     if (lexer.i < lexer.str.length) {
         throw Error(`unexpected '${lexer.str.charAt(lexer.i)}'`)
     }
@@ -192,8 +190,56 @@ function unary_expression(lexer: Lexer): ExpressionNode | undefined {
             return n0
         }
     }
+    if (typeof n0.value === 'string' && Lexer.isupper(n0.value)) {
+        const n1 = lexer.lex()
+        if (n1?.value === '(') {
+            return function_call(n0, lexer)
+        }
+        lexer.unlex(n1)
+    }
     lexer.unlex(n0)
     return undefined
+}
+/**
+ * a function call, e.g. SUM(1, A1:B2), the function's name is already read
+ */
+function function_call(name: ExpressionNode, lexer: Lexer): ExpressionNode {
+    for (;;) {
+        const arg = argument(lexer)
+        if (arg === undefined) {
+            throw Error(`expected an argument of ${name.value}()`)
+        }
+        name.append(arg)
+        const sep = lexer.lex()
+        if (sep?.value === ')') {
+            return name
+        }
+        if (sep?.value !== ',') {
+            throw Error(`expected ',' or ')' in ${name.value}()`)
+        }
+    }
+}
+/**
+ * an argument of a function: an expression or a range, e.g. '1+2' or 'A1:B2'
+ */
+function argument(lexer: Lexer): ExpressionNode | undefined {
+    const first = additive_expression(lexer)
+    if (first === undefined) {
+        return undefined
+    }
+    const colon = lexer.lex()
+    if (colon?.value !== ':') {
+        lexer.unlex(colon)
+        return first
+    }
+    const second = lexer.lex()
+    if (!(first.value instanceof Array) || !(second?.value instanceof Array)) {
+        throw Error(`a range needs two cell references, e.g. A1:B2`)
+    }
+    const range = new ExpressionNode(':')
+    range.append(first)
+    range.append(second)
+    return range
 }
 function identifier(lexer: Lexer) {
     const n1 = lexer.lex()

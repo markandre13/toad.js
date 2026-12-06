@@ -21,18 +21,7 @@ export class ExpressionNode {
     }
     eval(unit?: Unit, cells?: CellSource): BigNumber {
         if (this.value instanceof Array) {
-            if (cells === undefined) {
-                throw Error(`yikes: no model to get cell [${this.value[0]},${this.value[1]}]`)
-            }
-            const cell = cells.getCell(this.value[0], this.value[1])
-            if (cell._calculatedValue !== undefined) {
-                return cell._calculatedValue
-            }
-            // an empty cell counts as 0
-            if (cell._inputValue === undefined || cell._inputValue.trim() === "") {
-                return new BigNumber(0)
-            }
-            throw Error(`cell at column ${this.value[0]}, row ${this.value[1]} is not a number`)
+            return this.cellValue(this.value[0], this.value[1], cells)
         }
         if (this.value instanceof BigNumber) {
             // console.log(`node.value = ${this.value.toNumber()}`)
@@ -61,9 +50,59 @@ export class ExpressionNode {
                 return this.down!.eval(unit, cells).times(this.down!.next!.eval(unit, cells))
             case '/':
                 return this.down!.eval(unit, cells).div(this.down!.next!.eval(unit, cells))
+            case 'SUM':
+                return this.sum(unit, cells)
+            case ':':
+                throw Error(`a range can only be used as argument of a function, e.g. SUM(A1:B2)`)
             default:
                 throw Error(`unexpected token '${this.value}'`)
         }
+    }
+    protected cellValue(col: number, row: number, cells?: CellSource): BigNumber {
+        if (cells === undefined) {
+            throw Error(`yikes: no model to get cell [${col},${row}]`)
+        }
+        const cell = cells.getCell(col, row)
+        if (cell._calculatedValue !== undefined) {
+            return cell._calculatedValue
+        }
+        // an empty cell counts as 0
+        if (cell._inputValue === undefined || cell._inputValue.trim() === "") {
+            return new BigNumber(0)
+        }
+        throw Error(`cell at column ${col}, row ${row} is not a number`)
+    }
+    protected sum(unit?: Unit, cells?: CellSource): BigNumber {
+        let sum = new BigNumber(0)
+        for (let arg = this.down; arg !== undefined; arg = arg.next) {
+            for (const value of arg.argumentValues(unit, cells)) {
+                sum = sum.plus(value)
+            }
+        }
+        return sum
+    }
+    /**
+     * the values of an argument of a function: a range provides the values of all its cells
+     */
+    protected argumentValues(unit?: Unit, cells?: CellSource): BigNumber[] {
+        if (this.value !== ':') {
+            return [this.eval(unit, cells)]
+        }
+        return this.rangeCells().map(([col, row]) => this.cellValue(col, row, cells))
+    }
+    /**
+     * the positions of the cells of a range, e.g. A1:B2
+     */
+    protected rangeCells(): number[][] {
+        const [c0, r0] = this.down!.value as number[]
+        const [c1, r1] = this.down!.next!.value as number[]
+        const cells: number[][] = []
+        for (let row = Math.min(r0, r1); row <= Math.max(r0, r1); ++row) {
+            for (let col = Math.min(c0, c1); col <= Math.max(c0, c1); ++col) {
+                cells.push([col, row])
+            }
+        }
+        return cells
     }
     append(node: ExpressionNode) {
         if (this.down === undefined) {
@@ -79,6 +118,10 @@ export class ExpressionNode {
     dependencies(deps: Array<Array<number>> = []) {
         if (this.value instanceof Array) {
             deps.push(this.value)
+        }
+        if (this.value === ':') {
+            deps.push(...this.rangeCells())
+            return deps
         }
         if (this.next) {
             this.next.dependencies(deps)

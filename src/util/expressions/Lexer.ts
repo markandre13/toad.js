@@ -77,6 +77,8 @@ export class Lexer {
                         case '(':
                         case ')':
                         case '=':
+                        case ',':
+                        case ':':
                             ++this.i
                             return new ExpressionNode(c)
                     }
