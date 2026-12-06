@@ -2,7 +2,7 @@ import { expect } from 'chai'
 import BigNumber from 'bignumber.js'
 import { xit } from '../spec'
 import { Lexer } from '@toad/util/expressions/Lexer'
-import { assignmentExpression, expression } from '@toad/util/expressions/expression'
+import { assignmentExpression, assignmentExpressionOrNumber, expression } from '@toad/util/expressions/expression'
 import { describe, it } from 'vitest'
 
 describe("expressions", function () {
@@ -248,5 +248,55 @@ describe("expressions", function () {
             const t = assignmentExpression("=A2+2*C4")
             expect(t?.dependencies()).to.deep.equal([[0, 1], [2, 3]])
         })
+    })
+})
+
+describe("assignmentExpressionOrNumber", function () {
+    function numberOf(input: string): string | undefined {
+        const node = assignmentExpressionOrNumber(input)
+        if (node === undefined) return undefined
+        return (node.eval() as BigNumber).toString()
+    }
+    it("a plain integer is a number", function () {
+        expect(numberOf("5")).to.equal("5")
+    })
+    it("a plain decimal is a number", function () {
+        expect(numberOf("2.5")).to.equal("2.5")
+    })
+    it("a negative number is a number", function () {
+        expect(numberOf("-2.5")).to.equal("-2.5")
+    })
+    it("a number in exponent notation is a number", function () {
+        expect(numberOf("1e3")).to.equal("1000")
+    })
+    it("surrounding spaces are ignored", function () {
+        expect(numberOf("  5 ")).to.equal("5")
+    })
+    it("a formula is parsed as before", function () {
+        expect(numberOf("=2+3")).to.equal("5")
+    })
+    it("text is no number", function () {
+        expect(assignmentExpressionOrNumber("hello")).to.be.undefined
+    })
+    it("text starting with digits is no number", function () {
+        expect(assignmentExpressionOrNumber("2nd")).to.be.undefined
+    })
+    it("a number followed by a unit is no plain number", function () {
+        expect(assignmentExpressionOrNumber("5 m")).to.be.undefined
+    })
+    it("a decimal comma is no number", function () {
+        expect(assignmentExpressionOrNumber("1,5")).to.be.undefined
+    })
+    it("an empty input is no number", function () {
+        expect(assignmentExpressionOrNumber("")).to.be.undefined
+    })
+    it("a malformed number is no number", function () {
+        expect(assignmentExpressionOrNumber("1e")).to.be.undefined
+    })
+    it("an incomplete formula still throws", function () {
+        expect(() => assignmentExpressionOrNumber("=1+")).to.throw("unexpected '+'")
+    })
+    it("a formula with a decimal comma throws instead of ignoring the rest", function () {
+        expect(() => assignmentExpressionOrNumber("=1,5")).to.throw("unexpected ','")
     })
 })

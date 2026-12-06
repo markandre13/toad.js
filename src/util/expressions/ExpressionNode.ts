@@ -5,7 +5,7 @@ import type { Unit } from "../../appkit/units/Unit"
  * provides the calculated value of a cell, e.g. a SpreadsheetModel
  */
 export interface CellSource {
-    getCell(col: number, row: number): { _calculatedValue?: BigNumber }
+    getCell(col: number, row: number): { _calculatedValue?: BigNumber, _inputValue?: string }
 }
 
 export class ExpressionNode {
@@ -24,7 +24,15 @@ export class ExpressionNode {
             if (cells === undefined) {
                 throw Error(`yikes: no model to get cell [${this.value[0]},${this.value[1]}]`)
             }
-            return cells.getCell(this.value[0], this.value[1])._calculatedValue!
+            const cell = cells.getCell(this.value[0], this.value[1])
+            if (cell._calculatedValue !== undefined) {
+                return cell._calculatedValue
+            }
+            // an empty cell counts as 0
+            if (cell._inputValue === undefined || cell._inputValue.trim() === "") {
+                return new BigNumber(0)
+            }
+            throw Error(`cell at column ${this.value[0]}, row ${this.value[1]} is not a number`)
         }
         if (this.value instanceof BigNumber) {
             // console.log(`node.value = ${this.value.toNumber()}`)

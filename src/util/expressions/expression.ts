@@ -18,6 +18,37 @@ export function assignmentExpression(expr: string): ExpressionNode | undefined {
     }
     return complete(lexer, additive_expression(lexer))
 }
+/**
+ * a formula starting with '=', e.g. '=A1+2', or a plain number, e.g. '5', '-2.5' or '1e3'.
+ * Anything else is no formula and no number: undefined.
+ */
+export function assignmentExpressionOrNumber(expr: string): ExpressionNode | undefined {
+    if (expr.trimStart().startsWith('=')) {
+        return assignmentExpression(expr)
+    }
+    try {
+        const lexer = new Lexer(expr)
+        let n0 = lexer.lex()
+        let negative = false
+        if (n0?.value === '-') {
+            negative = true
+            n0 = lexer.lex()
+        }
+        if (n0 === undefined || !(n0.value instanceof BigNumber)) {
+            return undefined
+        }
+        if (lexer.lex() !== undefined || lexer.i < lexer.str.length) {
+            return undefined
+        }
+        if (negative) {
+            n0.value = n0.value.negated()
+        }
+        return n0
+    } catch (e) {
+        // not a number, e.g. '1e' or '2nd'
+        return undefined
+    }
+}
 export function expression(expr: string): ExpressionNode | undefined {
     const lexer = new Lexer(expr)
     return complete(lexer, additive_expression(lexer))
@@ -30,6 +61,10 @@ function complete(lexer: Lexer, node: ExpressionNode | undefined): ExpressionNod
         const rest = lexer.lex()
         if (rest !== undefined) {
             throw Error(`unexpected '${rest.value}'`)
+        }
+        // the lexer stops at characters it does not know, e.g. the ',' in '1,5'
+        if (lexer.i < lexer.str.length) {
+            throw Error(`unexpected '${lexer.str.charAt(lexer.i)}'`)
         }
     }
     return node
