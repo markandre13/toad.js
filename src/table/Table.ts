@@ -63,6 +63,11 @@ txScrollbar.replaceSync(txScrollbarCss)
 // --spectrum-alias-highlight-selected
 // --spectrum-alias-highlight-selected: rgba(20,115,230,0.1); // --tx-global-blue-500 with alias 0.1
 
+export interface CellAdjust {
+    width: number
+    height: number
+}
+
 export function px2int(s: string) {
     return parseInt(s.substring(0, s.length - 2))
 }
@@ -114,9 +119,11 @@ export class Table extends View {
     // includes the padding and border, hence when using this size to set the size
     // of cells, we need to substract padding and border. which is where these
     // constants come in:
-    // measured from the stylesheet by measureCellAdjust()
+    // measured from the stylesheet by measureCellAdjust(), one for body cells, one for each kind of head
     public WIDTH_ADJUST = 0 // left & right: padding and border
     public HEIGHT_ADJUST = 0 // top & bottom: padding and border
+    public colHeadAdjust: CellAdjust = { width: 0, height: 0 }
+    public rowHeadAdjust: CellAdjust = { width: 0, height: 0 }
     public HANDLE_SIZE = 5
     public HANDLE_SKEW = 3
 
@@ -829,22 +836,50 @@ export class Table extends View {
     /**
      * the padding and a 1px border of a cell, as set by the stylesheet, which is
      * subtracted from a measured size to get the size to store in a cell's style.
-     * the probe is not inside the root, so seamless tables are measured like the others
+     * the probes are not inside the root, so seamless tables are measured like the others
      * and the seamless code compensates for the missing border.
      */
     measureCellAdjust() {
+        const body = this.measureAdjust("")
+        this.WIDTH_ADJUST = body.width
+        this.HEIGHT_ADJUST = body.height
+        this.colHeadAdjust = this.measureAdjust("col-head")
+        this.rowHeadAdjust = this.measureAdjust("row-head")
+    }
+
+    protected measureAdjust(className: string): CellAdjust {
         const cell = span()
+        if (className !== "") {
+            cell.className = className
+        }
         const container = div(cell)
         container.classList.add("measure")
         this.shadowRoot!.appendChild(container)
         const style = getComputedStyle(cell)
-        this.WIDTH_ADJUST =
-            px2float(style.paddingLeft) + px2float(style.paddingRight) +
-            px2float(style.borderLeftWidth) + px2float(style.borderRightWidth)
-        this.HEIGHT_ADJUST =
-            px2float(style.paddingTop) + px2float(style.paddingBottom) +
-            px2float(style.borderTopWidth) + px2float(style.borderBottomWidth)
+        const adjust = {
+            width:
+                px2float(style.paddingLeft) + px2float(style.paddingRight) +
+                px2float(style.borderLeftWidth) + px2float(style.borderRightWidth),
+            height:
+                px2float(style.paddingTop) + px2float(style.paddingBottom) +
+                px2float(style.borderTopWidth) + px2float(style.borderBottomWidth),
+        }
         this.shadowRoot!.removeChild(container)
+        return adjust
+    }
+
+    /**
+     * the adjustment for the cell in the given span, depending on whether it is a
+     * body cell, a column head or a row head
+     */
+    adjustOf(span: HTMLElement): CellAdjust {
+        if (span.classList.contains("col-head")) {
+            return this.colHeadAdjust
+        }
+        if (span.classList.contains("row-head")) {
+            return this.rowHeadAdjust
+        }
+        return { width: this.WIDTH_ADJUST, height: this.HEIGHT_ADJUST }
     }
 
     prepareMinCellSize() {
@@ -887,7 +922,7 @@ export class Table extends View {
         if (this.colHeads !== undefined) {
             for (let col = 0; col < this.adapter!.colCount; ++col) {
                 const cell = span(columnHeaders[col])
-                cell.className = "head"
+                cell.className = "head col-head"
                 this.measure.appendChild(cell)
             }
         }
@@ -911,7 +946,7 @@ export class Table extends View {
         if (this.rowHeads) {
             for (let row = 0; row < this.adapter!.rowCount; ++row) {
                 const cell = span(rowHeaders[row])
-                cell.className = "head"
+                cell.className = "head row-head"
                 this.measure.appendChild(cell)
             }
         }
@@ -940,10 +975,11 @@ export class Table extends View {
     }
 
     setCellSize(span: HTMLSpanElement, x: number, y: number, w: number, h: number) {
+        const adjust = this.adjustOf(span)
         span.style.left = `${x}px`
         span.style.top = `${y}px`
-        span.style.width = `${w - this.WIDTH_ADJUST}px`
-        span.style.height = `${h - this.HEIGHT_ADJUST}px`
+        span.style.width = `${w - adjust.width}px`
+        span.style.height = `${h - adjust.height}px`
     }
 
     showCell(pos: TablePos, cell: HTMLSpanElement) {
@@ -1046,7 +1082,7 @@ export class Table extends View {
         }
 
         let filler = span()
-        filler.classList.add("head")
+        filler.classList.add("head", "col-head")
         filler.classList.add("fill")
         filler.style.left = `${x}px`
         filler.style.top = `0`
@@ -1066,7 +1102,7 @@ export class Table extends View {
 
         x += this.HANDLE_SIZE // handle width
         filler = span()
-        filler.classList.add("head")
+        filler.classList.add("head", "col-head")
         filler.classList.add("fill")
         filler.style.left = `${x}px`
         filler.style.top = `0`
@@ -1090,7 +1126,7 @@ export class Table extends View {
         }
 
         let filler = span()
-        filler.classList.add("head")
+        filler.classList.add("head", "row-head")
         filler.classList.add("fill")
         filler.style.left = `0`
         filler.style.top = `${y}px`
@@ -1110,7 +1146,7 @@ export class Table extends View {
 
         y += this.HANDLE_SIZE // handle width
         filler = span()
-        filler.classList.add("head")
+        filler.classList.add("head", "row-head")
         filler.classList.add("fill")
         filler.style.left = `0`
         filler.style.top = `${y}0px`

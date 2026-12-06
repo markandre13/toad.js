@@ -68,7 +68,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
         if (this.colHeads !== undefined) {
             for (let row = 0; row < this.event.size; ++row) {
                 const cell = span(colHeaders[row])
-                cell.className = "head"
+                cell.className = "head col-head"
                 this.measure.appendChild(cell)
             }
         }
@@ -91,7 +91,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             if (this.rowHeads !== undefined) {
                 for (let row = 0; row < this.adapter.rowCount; ++row) {
                     const cell = span(rowHeaders[row])
-                    cell.className = "head"
+                    cell.className = "head row-head"
                     this.measure.appendChild(cell)
                 }
             }
@@ -183,13 +183,13 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             for (let row = 0; row < this.adapter.rowCount; ++row) {
                 const cell = this.measure.children[idx++] as HTMLSpanElement
                 const bounds = cell.getBoundingClientRect()
-                rowHeight[row] = Math.max(rowHeight[row], bounds.height - this.table.HEIGHT_ADJUST)
-                rowHeadWidth = Math.max(rowHeadWidth, bounds.width - this.table.WIDTH_ADJUST)
+                rowHeight[row] = Math.max(rowHeight[row], bounds.height - this.table.rowHeadAdjust.height)
+                rowHeadWidth = Math.max(rowHeadWidth, bounds.width - this.table.rowHeadAdjust.width)
             }
         } else {
             if (this.rowHeads !== undefined) {
                 const b = this.rowHeads.children[0].getBoundingClientRect()
-                rowHeadWidth = b.width - this.table.WIDTH_ADJUST
+                rowHeadWidth = b.width - this.table.rowHeadAdjust.width
             }
         }
         rowHeadWidth = Math.ceil(rowHeadWidth)
@@ -197,7 +197,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             if (rowHeadWidth === 0) {
                 this.colHeads.style.left = `0px`
             } else {
-                this.colHeads.style.left = `${rowHeadWidth + this.table.WIDTH_ADJUST + 2 - overlap}px` // FIXME: why do i cal
+                this.colHeads.style.left = `${rowHeadWidth + this.table.rowHeadAdjust.width + 2 - overlap}px` // FIXME: why do i cal
             }
             this.colHeads.style.right = `0px`
             this.colHeads.style.height = `${colHeadHeight}px`
@@ -258,12 +258,12 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             for (let row = 0; row < this.adapter.rowCount; ++row) {
                 const cell = this.measure.children[0] as HTMLSpanElement
                 cell.style.top = `${y}px`
-                cell.style.height = `${rowHeight[row] - this.table.HEIGHT_ADJUST}px`
+                cell.style.height = `${rowHeight[row] - this.table.rowHeadAdjust.height}px`
                 cell.style.width = `${rowHeadWidth}px`
                 this.rowHeads.appendChild(cell)
                 y += rowHeight[row] - overlap
             }
-            rowHeadWidth += this.table.WIDTH_ADJUST
+            rowHeadWidth += this.table.rowHeadAdjust.width
             this.body.style.left = `${rowHeadWidth - overlap}px`
             this.bodyStaging.style.left = `${rowHeadWidth - overlap}px`
             this.headStaging.style.left = `${rowHeadWidth - overlap}px`

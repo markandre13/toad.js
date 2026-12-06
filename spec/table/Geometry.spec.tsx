@@ -9,6 +9,7 @@ import { TableFriend } from "@toad/table/detail/TableFriend"
 import { replaceChildren } from "toad.jsx"
 import { beforeEach, describe, it } from "vitest"
 import { sleep } from "../testlib"
+import { getTable, Measure, prepareByColumns } from "./util"
 
 class SeamlessAdapter extends SpreadsheetAdapter<SpreadsheetModel> {
     constructor(model: SpreadsheetModel) {
@@ -53,6 +54,34 @@ describe("table geometry", function () {
             expect(table.HEIGHT_ADJUST).to.equal(0 + 0 + 1 + 1)
         } finally {
             style.remove()
+        }
+    })
+    it("row heads and column heads have their own padding variables", async function () {
+        const root = document.documentElement.style
+        root.setProperty("--tx-table-cell-padding", "4px")
+        root.setProperty("--tx-table-row-head-padding", "0 10px")
+        root.setProperty("--tx-table-col-head-padding", "6px")
+        try {
+            await prepareByColumns([new Measure(1, 32), new Measure(4, 64)], { rowHeaders: true, columnHeaders: true })
+            await sleep(20)
+            const table = getTable()
+            const rowHead = table.rowHeads!.children[0] as HTMLElement
+            const colHead = table.colHeads!.children[0] as HTMLElement
+            const body = table.body.children[0] as HTMLElement
+            expect(getComputedStyle(rowHead).paddingLeft).to.equal("10px")
+            expect(getComputedStyle(colHead).paddingTop).to.equal("6px")
+            expect(getComputedStyle(body).paddingLeft).to.equal("4px")
+            for (const cell of [rowHead, colHead, body]) {
+                const style = getComputedStyle(cell)
+                const width = px(style.paddingLeft) + px(style.paddingRight) + px(style.borderLeftWidth) + px(style.borderRightWidth)
+                const height = px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth)
+                expect(cell.offsetWidth, `width of ${cell.innerText}`).to.equal(px(cell.style.width) + width)
+                expect(cell.offsetHeight, `height of ${cell.innerText}`).to.equal(px(cell.style.height) + height)
+            }
+        } finally {
+            root.removeProperty("--tx-table-cell-padding")
+            root.removeProperty("--tx-table-row-head-padding")
+            root.removeProperty("--tx-table-col-head-padding")
         }
     })
     // seamless tables do not have the border, but the adjustments still include it,

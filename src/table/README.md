@@ -147,9 +147,12 @@ An insert animation (`InsertAnimation`, `InsertRowAnimation`,
 ## Geometry constants
 
 * `WIDTH_ADJUST` and `HEIGHT_ADJUST`: the horizontal and vertical padding and
-  a 1px border of a cell. They are measured from the stylesheet in
-  `prepareCells()` (`measureCellAdjust()`), so they follow the CSS. `setCellSize()`
-  stores `width - WIDTH_ADJUST` in the style.
+  a 1px border of a body cell. `colHeadAdjust` and `rowHeadAdjust` (`{width,
+  height}`) do the same for column heads and row heads. They are measured from
+  the stylesheet in `prepareCells()` (`measureCellAdjust()`), so they follow the
+  CSS. `setCellSize()` picks the adjustment from the cell's class (`col-head`,
+  `row-head`, or neither for body cells) and stores `width - adjust.width` in the
+  style.
 * `overlap` is 1 pixel between neighbouring cells, or 0 when seamless.
   Seamless cells have no border, but the adjustments still include it, and the
   seamless code compensates for that.
@@ -160,13 +163,20 @@ code do not use the same offsets everywhere, see "Known issues".
 
 ### Customizing the cell padding
 
-The padding of the cells is the custom property `--tx-table-cell-padding`,
-defined in `style/tx.css` (default `4px`). To change the layout of a table,
-set the property on the table or on one of its ancestors, for example:
+The padding is set by three custom properties, defined in `style/tx.css`
+(default `4px` each):
+
+* `--tx-table-cell-padding`: body cells
+* `--tx-table-col-head-padding`: column heads
+* `--tx-table-row-head-padding`: row heads
+
+To change the layout of a table, set them on the table or on one of its
+ancestors, for example:
 
 ```css
 .my-table-layout {
     --tx-table-cell-padding: 2px 4px;
+    --tx-table-row-head-padding: 0 8px;
 }
 ```
 
@@ -174,7 +184,9 @@ set the property on the table or on one of its ancestors, for example:
 <tx-table class="my-table-layout"></tx-table>
 ```
 
-The table measures the new padding, so the layout follows it.
+The table measures the padding, so the layout follows it. Cells which are
+created for the head containers get the class `col-head` or `row-head` (also
+the measure cells and the fillers), which selects the head padding.
 
 ## Debugging
 

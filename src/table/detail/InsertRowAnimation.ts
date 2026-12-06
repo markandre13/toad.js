@@ -67,7 +67,7 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
         if (this.rowHeads !== undefined) {
             for (let row = 0; row < this.event.size; ++row) {
                 const cell = span(rowHeaders[row])
-                cell.className = "head"
+                cell.className = "head row-head"
                 this.measure.appendChild(cell)
             }
         }
@@ -91,7 +91,7 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             if (this.colHeads !== undefined) {
                 for (let col = 0; col < this.adapter.colCount; ++col) {
                     const cell = span(colHeaders[col])
-                    cell.className = "head"
+                    cell.className = "head col-head"
                     this.measure.appendChild(cell)
                 }
             }
@@ -183,13 +183,13 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             for (let col = 0; col < this.adapter.colCount; ++col) {
                 const cell = this.measure.children[idx++] as HTMLSpanElement
                 const bounds = cell.getBoundingClientRect()
-                colWidth[col] = Math.max(colWidth[col], bounds.width - this.table.WIDTH_ADJUST)
-                colHeadHeight = Math.max(colHeadHeight, bounds.height - this.table.HEIGHT_ADJUST)
+                colWidth[col] = Math.max(colWidth[col], bounds.width - this.table.colHeadAdjust.width)
+                colHeadHeight = Math.max(colHeadHeight, bounds.height - this.table.colHeadAdjust.height)
             }
         } else {
             if (this.colHeads !== undefined) {
                 const b = this.colHeads.children[0].getBoundingClientRect()
-                colHeadHeight = b.height - this.table.HEIGHT_ADJUST
+                colHeadHeight = b.height - this.table.colHeadAdjust.height
             }
         }
 
@@ -200,7 +200,7 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             if (colHeadHeight === 0) {
                 this.rowHeads.style.top = `0px`
             } else {
-                this.rowHeads.style.top = `${colHeadHeight + this.table.HEIGHT_ADJUST - overlap}px`
+                this.rowHeads.style.top = `${colHeadHeight + this.table.colHeadAdjust.height - overlap}px`
             }
             this.rowHeads.style.bottom = `0px`
             this.rowHeads.style.width = `${rowHeadWidth}px`
@@ -288,7 +288,7 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 x += colWidth[col] - overlap
             }
             // rowHeadWidth += this.table.WIDTH_ADJUST
-            colHeadHeight += this.table.HEIGHT_ADJUST
+            colHeadHeight += this.table.colHeadAdjust.height
             this.body.style.top = `${colHeadHeight - overlap}px`
             this.bodyStaging.style.top = `${colHeadHeight - overlap}px`
             this.headStaging.style.top = `${colHeadHeight - overlap}px`

@@ -73,6 +73,14 @@
     caret-color: transparent;
 }
 
+span.col-head {
+    padding: var(--tx-table-col-head-padding);
+}
+
+span.row-head {
+    padding: var(--tx-table-row-head-padding);
+}
+
 .seamless > .body > span,
 .seamless > .body > .splitBody > span,
 .seamless > .cols > span,
