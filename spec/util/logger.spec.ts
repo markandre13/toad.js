@@ -1,6 +1,7 @@
+import { Logger } from "@toad/util/logger/Logger"
+import { LogLevel } from "@toad/util/logger/LogLevel"
+import { MemoryLogger } from "@toad/util/logger/MemoryLogger"
 import { describe, expect, it } from "vitest";
-import { Logger, LogLevel, MemoryLogger } from "../../src/util/Logger";
-import { fit } from "../testutil/vitest";
 
 function ComponentA() {
 }
