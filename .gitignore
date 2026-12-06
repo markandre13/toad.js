@@ -10,3 +10,5 @@ docs/index.html
 docs/**/*.source.ts
 DEADJOE
 *~
+.stryker-tmp
+reports

@@ -41,9 +41,11 @@
         "build:watch": "vite build --watch",
         "typecheck:watch": "tsc --watch",
         "test:watch": "if test -z \"$npm_config_file\" ; then vitest ; else vitest \"$npm_config_file\" ; fi",
+        "test:mutation": "stryker run",
         "update": "npx npm-check-updates -u && npm install"
     },
     "devDependencies": {
+        "@stryker-mutator/core": "^10.1.1",
         "@types/chai": "^5.2.3",
         "@types/node": "^26.6.11",
         "@types/prismjs": "^1.26.6",

@@ -43,6 +43,9 @@ export default defineConfig({
             "spec": "/spec",
         },
     },
+    define: {
+        "import.meta.env.STRYKER_ACTIVE_MUTANT": JSON.stringify(process.env.__STRYKER_ACTIVE_MUTANT__ ?? ""),
+    },
     server: { port: 3000 },
     optimizeDeps: {
         include: ["expect-type"],
@@ -70,6 +73,7 @@ export default defineConfig({
     },
     test: {
         include: ["spec/**/*.spec.{ts,tsx}"],
+        setupFiles: ["spec/stryker.setup.ts"],
         browser: {
             provider: playwright(),
             enabled: true,
