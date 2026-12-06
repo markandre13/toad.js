@@ -140,6 +140,19 @@ export class Table extends View {
     static debugCellColors = false
     protected visible = false
     protected prepareInProgress = false
+    /**
+     * on Safari the layout can not be calculated when the table has not been rendered yet,
+     * e.g. it is connected to the DOM but inside a hidden tab.
+     * 
+     * hence prepareCells() will set layoutPending to true, return and wait to be called again
+     */
+    private layoutPending = false
+    private resizeObserver = new ResizeObserver(() => {
+        if (this.layoutPending && this.isRendered()) {
+            this.layoutPending = false
+            this.prepareCells()
+        }
+    })
 
     logger: Logger
 
@@ -263,6 +276,7 @@ export class Table extends View {
 
     override connectedCallback(): void {
         this.logger.debug(`Table::connectedCallback()`)
+        this.resizeObserver.observe(this)
 
         if (isVisible(this)) {
             this.logger.debug(`Table::connectedCallback() => is visible => prepareCells()`)
@@ -291,6 +305,7 @@ export class Table extends View {
     override disconnectedCallback(): void {
         this.logger.debug(`Table::disconnectedCallback()`)
         Table.allTables.delete(this)
+        this.resizeObserver.unobserve(this)
     }
 
     addStaging(...elements: HTMLElement[]) {
@@ -825,18 +840,33 @@ export class Table extends View {
         }
     }
 
+    /**
+     * whether the table has a size in the layout, unlike isVisible() which only looks at 'display'.
+     * e.g. a tab which is still being shown has no size yet.
+     */
+    isRendered(): boolean {
+        const bounds = this.getBoundingClientRect()
+        return bounds.width > 0 && bounds.height > 0
+    }
+
     prepareCells() {
         if (this.adapter === undefined) {
             this.logger.debug(`Table::prepareCells(): no adapter => abort`)
             return
         }
-        // measured before the checks below, so that the adjustments are known even when the table is empty
         if (this.adapter.config.seamless) {
             this.root.classList.add("seamless")
         }
-        if (this.isConnected) {
-            this.measureCellAdjust()
+        // the sizes of an element which is not rendered are not known, e.g. browsers return no
+        // padding for it. resizeObserver calls prepareCells() once the table is rendered.
+        if (!this.isRendered()) {
+            this.logger.debug(`Table::prepareCells(): not rendered => wait for resize`)
+            this.layoutPending = true
+            return
         }
+        this.layoutPending = false
+        // measured before the checks below, so that the adjustments are known even when the table is empty
+        this.measureCellAdjust()
         if (this.adapter.colCount === 0 || this.adapter.rowCount === 0) {
             this.logger.debug(`Table::prepareCells(): col and/or row count is zero => abort`)
             return
