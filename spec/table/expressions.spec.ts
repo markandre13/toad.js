@@ -2,7 +2,7 @@ import { expect } from 'chai'
 import BigNumber from 'bignumber.js'
 import { xit } from '../spec'
 import { Lexer } from '@toad/util/expressions/Lexer'
-import { assignmentExpression, assignmentExpressionOrNumber, expression } from '@toad/util/expressions/expression'
+import { assignmentExpression, assignmentExpressionOrNumber, cellName, expression, replaceCellReferences } from '@toad/util/expressions/expression'
 import { describe, it } from 'vitest'
 
 describe("expressions", function () {
@@ -296,7 +296,54 @@ describe("assignmentExpressionOrNumber", function () {
     it("an incomplete formula still throws", function () {
         expect(() => assignmentExpressionOrNumber("=1+")).to.throw("unexpected '+'")
     })
+    it("a formula with a reference marked as removed throws", function () {
+        expect(() => assignmentExpressionOrNumber("=#REF!")).to.throw("unexpected '#'")
+    })
     it("a formula with a decimal comma throws instead of ignoring the rest", function () {
         expect(() => assignmentExpressionOrNumber("=1,5")).to.throw("unexpected ','")
+    })
+})
+
+describe("cellName", function () {
+    it("names the first cell A1", function () {
+        expect(cellName(0, 0)).to.equal("A1")
+    })
+    it("names the columns A to Z", function () {
+        expect(cellName(2, 4)).to.equal("C5")
+        expect(cellName(25, 0)).to.equal("Z1")
+    })
+    it("continues with AA after Z", function () {
+        expect(cellName(26, 9)).to.equal("AA10")
+        expect(cellName(701, 0)).to.equal("ZZ1")
+    })
+})
+
+describe("replaceCellReferences", function () {
+    it("replaces each cell reference", function () {
+        const shifted = replaceCellReferences("=A1+B2", (col, row) => cellName(col + 1, row))
+        expect(shifted).to.equal("=B1+C2")
+    })
+    it("keeps the formula as it is when nothing changes", function () {
+        expect(replaceCellReferences("= A1 * (B2 - 3)", (col, row) => cellName(col, row))).to.equal("= A1 * (B2 - 3)")
+    })
+    it("keeps spaces and operators", function () {
+        expect(replaceCellReferences("=  A1/ 2", () => "C3")).to.equal("=  C3/ 2")
+    })
+    it("replaces references with more than one letter", function () {
+        expect(replaceCellReferences("=AA10*2", () => "#REF!")).to.equal("=#REF!*2")
+    })
+    it("keeps units and numbers", function () {
+        expect(replaceCellReferences("=A1 m+5", () => "C1")).to.equal("=C1 m+5")
+    })
+    it("passes the position of each reference", function () {
+        const seen: string[] = []
+        replaceCellReferences("=A1+B2", (col, row) => {
+            seen.push(`${col},${row}`)
+            return cellName(col, row)
+        })
+        expect(seen).to.deep.equal(["0,0", "1,1"])
+    })
+    it("keeps text which is no formula", function () {
+        expect(replaceCellReferences("hello", () => "X1")).to.equal("hello")
     })
 })

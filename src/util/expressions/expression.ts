@@ -49,6 +49,48 @@ export function assignmentExpressionOrNumber(expr: string): ExpressionNode | und
         return undefined
     }
 }
+/**
+ * 'A1' for [0, 0], 'AA10' for [26, 9]
+ */
+export function cellName(col: number, row: number): string {
+    let letters = ""
+    let code = col
+    while (true) {
+        letters = `${String.fromCharCode((code % 26) + 0x41)}${letters}`
+        code = Math.floor(code / 26)
+        if (code === 0) {
+            break
+        }
+        code -= 1
+    }
+    return `${letters}${row + 1}`
+}
+
+/**
+ * replaces the cell references of a formula, e.g. 'A1' in '=A1+2'. The rest of the
+ * formula is kept as it is, including its spaces.
+ *
+ * @param replace returns the text for the cell at (col, row), e.g. 'B2' or '#REF!'
+ */
+export function replaceCellReferences(expr: string, replace: (col: number, row: number) => string): string {
+    const lexer = new Lexer(expr)
+    let result = ""
+    let copied = 0
+    for (;;) {
+        const node = lexer.lex()
+        if (node === undefined) {
+            break
+        }
+        if (node.value instanceof Array) {
+            const end = lexer.i
+            const text = expr.substring(0, end).match(/[A-Z]+[0-9]+$/)![0]
+            const start = end - text.length
+            result += expr.substring(copied, start) + replace(node.value[0], node.value[1])
+            copied = end
+        }
+    }
+    return result + expr.substring(copied)
+}
 export function expression(expr: string): ExpressionNode | undefined {
     const lexer = new Lexer(expr)
     return complete(lexer, additive_expression(lexer))
@@ -62,10 +104,10 @@ function complete(lexer: Lexer, node: ExpressionNode | undefined): ExpressionNod
         if (rest !== undefined) {
             throw Error(`unexpected '${rest.value}'`)
         }
-        // the lexer stops at characters it does not know, e.g. the ',' in '1,5'
-        if (lexer.i < lexer.str.length) {
-            throw Error(`unexpected '${lexer.str.charAt(lexer.i)}'`)
-        }
+    }
+    // the lexer stops at characters it does not know, e.g. the ',' in '1,5' or the '#' in '#REF!'
+    if (lexer.i < lexer.str.length) {
+        throw Error(`unexpected '${lexer.str.charAt(lexer.i)}'`)
     }
     return node
 }
