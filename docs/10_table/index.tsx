@@ -22,10 +22,10 @@ const sheet = [
     ["Apple", "=4", "=0.98", "=B2*C2"],
     ["Banana", "=2", "=1.98", "=B3*C3"],
     ["Citrus", "=1", "=1.48", "=B4*C4"],
-    ["SUM", "", "", "=D2+D3+D4"],
+    ["SUM", "", "", "=SUM(D2:D4)"],
 ]
 
-const spreadsheet = new SpreadsheetModel(25, 25)
+const spreadsheet = new SpreadsheetModel(8, 8)
 for (let row = 0; row < spreadsheet.rowCount; ++row) {
     for (let col = 0; col < spreadsheet.colCount; ++col) {
         if (row < sheet.length && col < sheet[row].length) {
@@ -96,14 +96,14 @@ export default () => (
         <Table style={{ width: "100%", height: "200px" }} model={dynamicSystem} />
 
         <h4>Spreadsheet</h4>
-
-        <p>Field values beginning with '=' define formulas. Valid operators are +, -, *, / and (, ).</p>
-
+        <p>
+            Field values beginning with '=' define formulas. Valid operators are +, -, *, / and (, )
+            and a SUM function for ranges which can be used like this: SUM(A1:B2, 10, C3*2).
+        </p>
         <TableTool />
         <Table style={{ width: "100%", height: "200px" }} model={spreadsheet} />
 
         <h4>Tree</h4>
-
         <TableTool />
         <Table style={{ width: "320px", height: "200px" }} model={tree} />
         {code}
