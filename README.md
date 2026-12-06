@@ -1,19 +1,16 @@
-<p align="center">
-   <img src="https://markandre13.github.io/toad.js/toad.gif" alt="TOAD" /><br />
-   Thing On A Desktop
-</p>
+![toad](docs/static/toad.gif)
 
-<p align="center">
-  Take the <a href="https://markandre13.github.io/toad.js/">→ Tour</a>
-</p>
+**t**hing **o**n **a** **d**esktop
 
 toad.js is a lightweight, cross-platform, mvc framework for applications
+
+[→ see it live](https://markandre13.github.io/toad.js/)
 
 ![apps written with toad.js](docs/static/toad-2026-12-04.png)
 
 * **mvc** means[^1] toad.js provides ready-to-use collections of
   * [models](https://github.com/markandre13/toad.js/tree/master/src/appkit">models) to define your application's behaviour and
-  * [view](https://github.com/markandre13/toad.js/tree/master/src/viewkit) components to let users interact with the models.
+  * [view](https://github.com/markandre13/toad.js/tree/master/src/viewkit) components to let your users interact with the models.
   * no *controllers* as the OS already sends user input to the *views*
 * **cross-platform** means toad.js runs in the web browser.
 * **lightweight** means toad.js has almost no external dependencies
