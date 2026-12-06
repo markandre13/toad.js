@@ -15,8 +15,8 @@ toad.js is a lightweight, cross-platform, mvc framework for applications
 * **cross-platform** means toad.js runs in the web browser.
 * **lightweight** means toad.js has almost no external dependencies
   and offers fine-grained reactivity with typescript's JSX support
-* **for applications** means toad.js is more suited for technical and
-  business applications than websites.
+* **for applications** means toad.js is aimed at technical and
+  business applications rather than websites.
 
 [^1] no, really. that's mvc and toad.js implements it:
 * Reenskaug, Trygve *[MVC, XEROX PARC 1978-79](https://wayback.archive-it.org/10370/20180425071111/http://folk.uio.no/trygver/themes/mvc/mvc-index.html)*
