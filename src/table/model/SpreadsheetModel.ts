@@ -214,6 +214,8 @@ export class SpreadsheetModel extends GridTableModel<SpreadsheetCell> {
                 this.eval(observer, marks)
             })
         }
+        // marks hold the path of this evaluation only: a cell reached over two paths is no cycle
+        marks.delete(cell)
     }
 
     protected observe(cell: SpreadsheetCell) {

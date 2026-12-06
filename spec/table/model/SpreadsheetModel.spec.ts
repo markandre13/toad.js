@@ -423,3 +423,77 @@ describe("formulas follow the cells they refer to", function () {
         expect(m.getField(0, 1)).to.equal("3")
     })
 })
+
+describe("SUM in spreadsheets", function () {
+    function sheet(): SpreadsheetModel {
+        const m = new SpreadsheetModel(3, 4)
+        m.setField(0, 0, "=1")
+        m.setField(0, 1, "=2")
+        m.setField(0, 2, "=3")
+        return m
+    }
+    it("sums a range", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A3)")
+        expect(m.getField(1, 0)).to.equal("6")
+    })
+    it("sums a range given from bottom right to top left", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A3:A1)")
+        expect(m.getField(1, 0)).to.equal("6")
+    })
+    it("sums references and ranges together", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A2, A3, 10)")
+        expect(m.getField(1, 0)).to.equal("16")
+    })
+    it("empty cells of a range count as 0", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A4)")
+        expect(m.getField(1, 0)).to.equal("6")
+    })
+    it("a text cell in a range is an error", function () {
+        const m = sheet()
+        m.setField(0, 3, "hello")
+        m.setField(1, 0, "=SUM(A1:A4)")
+        expect(m.getCell(1, 0)._error).to.not.be.undefined
+    })
+    it("the sum follows changes of any cell of the range", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A3)")
+        m.setField(0, 1, "=20")
+        expect(m.getField(1, 0)).to.equal("24")
+    })
+    it("the sum follows changes of a formula in the range", function () {
+        const m = sheet()
+        m.setField(0, 1, "=A1*10")
+        m.setField(1, 0, "=SUM(A1:A3)")
+        m.setField(0, 0, "=2")
+        expect(m.getField(1, 0)).to.equal("25")
+    })
+    it("the sum can be used in other formulas", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A3)*2")
+        expect(m.getField(1, 0)).to.equal("12")
+    })
+    it("a range with an error in it makes the sum an error", function () {
+        const m = sheet()
+        m.setField(0, 0, "=1+")
+        m.setField(1, 0, "=SUM(A1:A3)")
+        expect(m.getCell(1, 0)._error).to.not.be.undefined
+    })
+    it("a range is moved with its cells when a row is inserted in it", function () {
+        const m = sheet()
+        m.setField(1, 0, "=SUM(A1:A3)")
+        m.insertRow(1)
+        expect(m.getCell(1, 0)._inputValue).to.equal("=SUM(A1:A4)")
+        expect(m.getField(1, 0)).to.equal("6")
+    })
+    it("a range is moved when a row above it is inserted", function () {
+        const m = sheet()
+        m.setField(1, 3, "=SUM(A1:A3)")
+        m.insertRow(0)
+        expect(m.getCell(1, 4)._inputValue).to.equal("=SUM(A2:A4)")
+        expect(m.getField(1, 4)).to.equal("6")
+    })
+})

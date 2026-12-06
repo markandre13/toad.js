@@ -49,6 +49,7 @@ export class SpreadsheetCell {
     set value(value: string) {
         // console.log(`SpreadsheetCell.value('${value}')`)
         this._error = undefined
+        this._calculatedValue = undefined
         try {
             this._node = assignmentExpressionOrNumber(value)
         } catch (e) {
