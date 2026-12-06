@@ -132,11 +132,8 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
         if (this.body.children.length !== 0) {
             for (let row = 0; row < this.adapter.rowCount; ++row) {
                 const cell = this.body.children[row * previousColCount] as HTMLSpanElement
-                const bounds = cell.getBoundingClientRect()
-                rowHeight[row] = bounds.height
-                if (this.adapter.config.seamless) {
-                    rowHeight[row] += 2
-                }
+                // from the stored size, not measured: measurements are in zoomed pixels, the stored sizes are not
+                rowHeight[row] = px2float(cell.style.height) + this.table.HEIGHT_ADJUST
             }
         } else {
             rowHeight.fill(this.table.minCellHeight)

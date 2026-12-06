@@ -131,11 +131,8 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
         if (this.body.children.length > 0) {
             for (let col = 0; col < this.adapter.colCount; ++col) {
                 const cell = this.body.children[col] as HTMLSpanElement
-                const bounds = cell.getBoundingClientRect()
-                colWidth[col] = bounds.width
-                if (this.adapter.config.seamless) {
-                    colWidth[col] += 2
-                }
+                // from the stored size, not measured: measurements are in zoomed pixels, the stored sizes are not
+                colWidth[col] = px2float(cell.style.width) + this.table.WIDTH_ADJUST
             }
         } else {
             colWidth.fill(this.table.minCellWidth)

@@ -227,6 +227,10 @@ animation easier to follow, e.g. when checking the animation visually.
 
 ## Known issues
 
+* The new cells of an inserted column take their height from the stored height
+  of the cells in their row, and the new cells of an inserted row take their width
+  from the stored width of the cells in their column, plus the adjustments. The
+  measured size of the new cells is not used for them.
 * The column insert animation subtracts the overlap from `totalSize` when the
   table already has columns, like the row animation does for rows. As a result
   the mask and the cells after the inserted columns end up 1px to the left after
