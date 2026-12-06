@@ -1,7 +1,10 @@
 import { expect } from "chai"
 import { txBase, txDark, txStatic } from "@toad/util/loadStyle"
 
-import { MemoryLogger, Table } from "@toad/table/Table"
+import { Table } from "@toad/table/Table"
+import { Logger } from "@toad/util/logger/Logger"
+import { LogLevel } from "@toad/util/logger/LogLevel"
+import { MemoryLogger } from "@toad/util/logger/MemoryLogger"
 import { TablePos } from "@toad/table/TablePos"
 
 import { type TreeNode } from "@toad/table/model/TreeNode"
@@ -99,7 +102,8 @@ import { fit, xit } from "../spec"
 
 describe("table", function () {
     beforeEach(async function () {
-        Table.loggerType = MemoryLogger
+        Logger.setLogLevel(Table, LogLevel.DEBUG)
+        Logger.setDestination(Table, new MemoryLogger())
         TableAdapter.unbind()
         Animator.halt = false
         AnimationBase.animationFrameCount = 2000
@@ -312,20 +316,18 @@ describe("table", function () {
             const c0r1 = getByText("Stranger In A Strange Land") as HTMLSpanElement
             expect(c0r1, `cell "Stranger In A Strange Land" should exist`).to.not.be.undefined
 
-            table.logger.log("================= click c0r1")
+            table.logger.debug("================= click c0r1")
             click(c0r1)
             expect(hasFocus(c0r1), "clicked cell should have focus").to.be.true
 
-            table.logger.log("================= hit [Enter] to start editing")
+            table.logger.debug("================= hit [Enter] to start editing")
             keyboard({ key: "Enter" }) // enter edit mode
 
-            table.logger.log("================= type 'Hello'")
+            table.logger.debug("================= type 'Hello'")
             type("Hello", true)
 
-            table.logger.log("================= hit [Enter] to finish editing")
+            table.logger.debug("================= hit [Enter] to finish editing")
             keyboard({ key: "Enter" }) // leave edit mode and jump to next cell
-
-            // table.logger.print()
 
             expect(hasFocus(c0r1), "cell should lose focus after Enter").to.be.false
 
@@ -416,20 +418,18 @@ describe("table", function () {
             const table = getTable()
             table.focus()
 
-            table.logger.log("================= click c0r1")
+            table.logger.debug("================= click c0r1")
             const c0r1 = getByText("Stranger In A Strange Land") as HTMLSpanElement
             expect(c0r1, `cell "Stranger In A Strange Land" should exist`).to.not.be.undefined
             click(c0r1)
             expect(hasFocus(c0r1), "clicked cell should have focus").to.be.true
 
-            table.logger.log("================= type 'Hello'")
+            table.logger.debug("================= type 'Hello'")
             type("Hello", true)
 
-            table.logger.log("================= hit [Enter] to finish editing")
+            table.logger.debug("================= hit [Enter] to finish editing")
             keyboard({ key: "Enter" }) // leave edit mode and jump to next cell
             expect(hasFocus(c0r1), "cell should lose focus after Enter").to.be.false
-
-            // table.logger.print()
 
             expect(model.data[1].title).to.equal("Hello")
         })

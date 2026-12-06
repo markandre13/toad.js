@@ -1,6 +1,7 @@
 import { Animator } from '../../util/animation'
 import { TableAdapter } from '../adapter/TableAdapter'
-import { type Logger, Table } from '../Table'
+import { Table } from '../Table'
+import type { Logger } from '../../util/logger/Logger'
 import { TableAnimation } from './TableAnimation'
 
 // workaround for missing 'friend' declarator in typescript

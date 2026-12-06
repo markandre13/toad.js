@@ -36,6 +36,7 @@ import { span, div, text } from "../util/lsx"
 import { scrollIntoView } from "../util/scrollIntoView"
 import { hasFocus } from "../util/dom"
 import { ALL } from "../appkit/Model"
+import { Logger } from "../util/logger/Logger"
 import txScrollbarCss from "../style/tx-scrollbar.css?inline"
 import txTableCss from "./style/tx-table.css?inline"
 
@@ -61,28 +62,6 @@ txScrollbar.replaceSync(txScrollbarCss)
 // --spectrum-table-row-background-color-selected
 // --spectrum-alias-highlight-selected
 // --spectrum-alias-highlight-selected: rgba(20,115,230,0.1); // --tx-global-blue-500 with alias 0.1
-
-export interface Logger {
-    log(msg: string): void
-    print(): void
-}
-
-export class NullLogger implements Logger {
-    log(_: string) { }
-    print() { }
-}
-
-export class MemoryLogger implements Logger {
-    logs: string[] = []
-    log(msg: string) {
-        // console.log(msg)
-        this.logs.push(msg)
-    }
-    print() {
-        console.log(`MemoryLogger collected ${this.logs.length} logs`)
-        this.logs.forEach((msg) => console.log(msg))
-    }
-}
 
 export function px2int(s: string) {
     return parseInt(s.substring(0, s.length - 2))
@@ -149,7 +128,6 @@ export class Table extends View {
     protected visible = false
     protected prepareInProgress = false
 
-    static loggerType: new () => Logger = NullLogger
     logger: Logger
 
     // test api
@@ -190,8 +168,8 @@ export class Table extends View {
 
     constructor(init?: TableProps) {
         super(init)
-        this.logger = new Table.loggerType()
-        this.logger.log("Table::constructor()")
+        this.logger = Logger.get(Table)
+        this.logger.debug("Table::constructor()")
 
         this.arrangeAllMeasuredInGrid = this.arrangeAllMeasuredInGrid.bind(this)
         this.hostKeyDown = this.hostKeyDown.bind(this)
@@ -254,7 +232,7 @@ export class Table extends View {
             Table.observer = new MutationObserver((_mutations: MutationRecord[], _observer: MutationObserver) => {
                 Table.allTables.forEach((table) => {
                     if (isVisible(table)) {
-                        this.logger.log(`Table.observer => table became visible => prepareCells()`)
+                        this.logger.debug(`Table.observer => table became visible => prepareCells()`)
                         Table.allTables.delete(table)
                         table.prepareCells()
                     }
@@ -268,16 +246,16 @@ export class Table extends View {
     }
 
     override connectedCallback(): void {
-        this.logger.log(`Table::connectedCallback()`)
+        this.logger.debug(`Table::connectedCallback()`)
 
         // when defined as HTML, isVisible() for the parents does not work as they are
         // HTMLElements waiting to be upgraded to our custom elements.
         setTimeout(() => {
             if (isVisible(this)) {
-                this.logger.log(`Table::connectedCallback() => is visible => prepareCells()`)
+                this.logger.debug(`Table::connectedCallback() => is visible => prepareCells()`)
                 this.prepareCells()
             } else {
-                this.logger.log(`Table::connectedCallback() => is not visible => track in Table.allTables`)
+                this.logger.debug(`Table::connectedCallback() => is not visible => track in Table.allTables`)
                 Table.allTables.add(this)
             }
         }, 0)
@@ -290,7 +268,7 @@ export class Table extends View {
     }
 
     override disconnectedCallback(): void {
-        this.logger.log(`Table::disconnectedCallback()`)
+        this.logger.debug(`Table::disconnectedCallback()`)
         Table.allTables.delete(this)
     }
 
@@ -313,7 +291,7 @@ export class Table extends View {
     }
 
     hostKeyDown(ev: KeyboardEvent) {
-        this.logger.log(
+        this.logger.debug(
             `Table::hostKeyDown(ev): ${ev.key}, mode: ${TableEditMode[this.selection!.mode]}, adapter edit mode ${EditMode[this.adapter!.config.editMode]
             }, editing=${this.editing}`
         )
@@ -463,7 +441,7 @@ export class Table extends View {
     }
 
     cellKeyDown(ev: KeyboardEvent) {
-        this.logger.log(`Table::cellKeyDown()`)
+        this.logger.debug(`Table::cellKeyDown()`)
         const cell = ev.target as HTMLElement
         // console.log(`### CELL KEYDOWN ${ev.key}, edit=${cell.classList.contains("edit")}, editing=${this.editing !== undefined}`)
         // console.log(cell)
@@ -513,7 +491,7 @@ export class Table extends View {
     }
 
     cellFocus(event: FocusEvent) {
-        this.logger.log("Table::cellFocus(event)")
+        this.logger.debug("Table::cellFocus(event)")
         const cell = event.target
         if (cell instanceof HTMLElement) {
             const b = cell.getBoundingClientRect()
@@ -541,7 +519,7 @@ export class Table extends View {
     editCell() {
         const col = this.selection!.value.col
         const row = this.selection!.value.row
-        this.logger.log(`Table.editCell(): cell[${col}, ${row}]`)
+        this.logger.debug(`Table.editCell(): cell[${col}, ${row}]`)
         if (this.editing !== undefined) {
             if (this.editing.col === this.selection!.value.col && this.editing.row === this.selection!.value.row) {
                 return
@@ -562,7 +540,7 @@ export class Table extends View {
         }
         const col = this.editing.col
         const row = this.editing.row
-        this.logger.log(`Table::saveCell(): cell[${col}, ${row}]`)
+        this.logger.debug(`Table::saveCell(): cell[${col}, ${row}]`)
         const cell = this.body.children[col + row * this.adapter!.colCount] as HTMLSpanElement
         // console.log(`save cell ${this.editing.col}, ${this.editing.row}`)
         // cell.onkeydown = null
@@ -601,7 +579,7 @@ export class Table extends View {
             return
         }
         if (model === undefined) {
-            this.logger.log(`Table::setModel(undefined) => remove all models`)
+            this.logger.debug(`Table::setModel(undefined) => remove all models`)
             if (this.selection) {
                 this.selection.signal.remove(this)
             }
@@ -613,7 +591,7 @@ export class Table extends View {
         }
 
         if (model instanceof SelectionModel) {
-            this.logger.log(`Table::setModel(SelectionModel) => set selection model`)
+            this.logger.debug(`Table::setModel(SelectionModel) => set selection model`)
             if (this.selection) {
                 this.selection.signal.remove(this)
             }
@@ -624,7 +602,7 @@ export class Table extends View {
         }
 
         if (model instanceof TableModel) {
-            this.logger.log(`Table::setModel(TableModel) => set table model`)
+            this.logger.debug(`Table::setModel(TableModel) => set table model`)
             this.model = model
             this.model.signal.add(this.modelChanged, this)
             const adapter = TableAdapter.lookup(model) as new (model: TableModel) => TableAdapter<any>
@@ -642,7 +620,7 @@ export class Table extends View {
             return
         }
         if ((model as any) instanceof Object) {
-            this.logger.log(
+            this.logger.debug(
                 `Table::setModel(TableModel) => unexpected model of type ${(model as Object).constructor.name}`
             )
             throw Error(`Table.setModel(): unexpected model of type ${(model as Object).constructor.name}`)
@@ -650,7 +628,7 @@ export class Table extends View {
     }
 
     selectionChanged() {
-        this.logger.log(
+        this.logger.debug(
             `Table::selectionChanged(): ${this.selection?.col}, ${this.selection?.row}, mode=${this.selection ? TableEditMode[this.selection!.mode] : "undefined"
             }`
         )
@@ -737,7 +715,7 @@ export class Table extends View {
     }
 
     modelChanged(event: TableEvent) {
-        this.logger.log(`Table::modelChanged(${event})`)
+        this.logger.debug(`Table::modelChanged(${event})`)
         if (!this.visible && this.body.children.length === 0) {
             return
         }
@@ -784,27 +762,27 @@ export class Table extends View {
 
     prepareCells() {
         if (this.adapter === undefined) {
-            this.logger.log(`Table::prepareCells(): no adapter => abort`)
+            this.logger.debug(`Table::prepareCells(): no adapter => abort`)
             return
         }
         if (this.adapter.colCount === 0 || this.adapter.rowCount === 0) {
-            this.logger.log(`Table::prepareCells(): col and/or row count is zero => abort`)
+            this.logger.debug(`Table::prepareCells(): col and/or row count is zero => abort`)
             return
         }
 
         this.visible = isVisible(this)
         if (!this.visible) {
-            this.logger.log(`Table::prepareCells(): not visible, can not calculate layout => abort`)
+            this.logger.debug(`Table::prepareCells(): not visible, can not calculate layout => abort`)
             return
         }
 
         if (this.prepareInProgress) {
-            this.logger.log(`Table::prepareCells(): prepareInProgress => abort`)
+            this.logger.debug(`Table::prepareCells(): prepareInProgress => abort`)
             return
         }
         this.prepareInProgress = true
 
-        this.logger.log(`Table::prepareCells(): start`)
+        this.logger.debug(`Table::prepareCells(): start`)
 
         if (this.adapter!.config.seamless) {
             this.root.classList.add("seamless")
@@ -815,13 +793,13 @@ export class Table extends View {
         this.prepareRowHeads()
         this.prepareBody()
 
-        this.logger.log(`Table::prepareCells(): finish, schedule arrangeAllMeasuredInGrid()`)
+        this.logger.debug(`Table::prepareCells(): finish, schedule arrangeAllMeasuredInGrid()`)
         setTimeout(this.arrangeAllMeasuredInGrid, 0)
     }
 
     // this method is called once during the initial setup
     arrangeAllMeasuredInGrid() {
-        this.logger.log(`Table::arrangeAllMeasuredInGrid(): begin`)
+        this.logger.debug(`Table::arrangeAllMeasuredInGrid(): begin`)
 
         this.calculateMinCellSize()
 
@@ -836,11 +814,11 @@ export class Table extends View {
         this.setHeadingFillerSizeToScrollbarSize()
 
         this.prepareInProgress = false
-        this.logger.log(`Table::arrangeAllMeasuredInGrid(): finish`)
+        this.logger.debug(`Table::arrangeAllMeasuredInGrid(): finish`)
     }
 
     prepareMinCellSize() {
-        this.logger.log(`Table::prepareMinCellSize()`)
+        this.logger.debug(`Table::prepareMinCellSize()`)
         if (this.minCellHeight !== undefined) {
             return
         }
@@ -849,7 +827,7 @@ export class Table extends View {
     }
 
     calculateMinCellSize() {
-        this.logger.log(`Table::calculateMinCellSize()`)
+        this.logger.debug(`Table::calculateMinCellSize()`)
         if (this.minCellHeight !== undefined) {
             return
         }
@@ -861,7 +839,7 @@ export class Table extends View {
     }
 
     prepareColumnHeads() {
-        this.logger.log(`Table::prepareColumnHeads()`)
+        this.logger.debug(`Table::prepareColumnHeads()`)
         const columnHeaders = new Array(this.adapter!.colCount)
         for (let col = 0; col < this.adapter!.colCount; ++col) {
             const content = this.adapter!.getColumnHead(col)
@@ -886,7 +864,7 @@ export class Table extends View {
     }
 
     prepareRowHeads() {
-        this.logger.log(`Table::prepareRowHeads()`)
+        this.logger.debug(`Table::prepareRowHeads()`)
         let rowHeaders = new Array(this.adapter!.rowCount)
         for (let row = 0; row < this.adapter!.rowCount; ++row) {
             const content = this.adapter!.getRowHead(row)
@@ -910,7 +888,7 @@ export class Table extends View {
     }
 
     prepareBody() {
-        this.logger.log(`Table::prepareBody()`)
+        this.logger.debug(`Table::prepareBody()`)
         for (let row = 0; row < this.adapter!.rowCount; ++row) {
             for (let col = 0; col < this.adapter!.colCount; ++col) {
                 const cell = this.createCell()
@@ -948,7 +926,7 @@ export class Table extends View {
     }
 
     calculateRowHeights() {
-        this.logger.log(`Table::calculateRowHeights()`)
+        this.logger.debug(`Table::calculateRowHeights()`)
         let idx = this.colHeads ? this.adapter!.colCount : 0
         let rowHeadWidth = 0
         const rowHeights = Array<number>(this.adapter!.rowCount)
@@ -981,7 +959,7 @@ export class Table extends View {
     }
 
     calculateColumnWidths(withinBody = false) {
-        this.logger.log(`Table::calculateColumnWidths(withinBody = ${withinBody})`)
+        this.logger.debug(`Table::calculateColumnWidths(withinBody = ${withinBody})`)
         // header
         let colHeadHeight = 0
         const colWidths = Array<number>(this.adapter!.colCount)
@@ -1023,7 +1001,7 @@ export class Table extends View {
     }
 
     placeColumnHeads(colWidths: number[], colHeadHeight: number, rowHeadWidth: number) {
-        this.logger.log(`Table::placeColumnHeads(...)`)
+        this.logger.debug(`Table::placeColumnHeads(...)`)
         // move and place column heads
         if (this.colHeads === undefined) {
             return
@@ -1068,7 +1046,7 @@ export class Table extends View {
     }
 
     placeRowHeads(rowHeights: number[], colHeadHeight: number, rowHeadWidth: number) {
-        this.logger.log(`Table::placeRowHeads(...)`)
+        this.logger.debug(`Table::placeRowHeads(...)`)
         if (this.rowHeads === undefined) {
             return
         }
@@ -1112,7 +1090,7 @@ export class Table extends View {
     }
 
     private placeBody(rowHeadWidth: number, colHeadHeight: number) {
-        this.logger.log(`Table::placeBody(...)`)
+        this.logger.debug(`Table::placeBody(...)`)
         if (this.colHeads !== undefined) {
             if (this.adapter?.config.seamless) {
                 this.colHeads.style.height = `${colHeadHeight - 2}px`
@@ -1151,7 +1129,7 @@ export class Table extends View {
     }
 
     placeBodyCells(colWidths: number[], rowHeights: number[], _colHeadHeight: number, _rowHeadWidth: number) {
-        this.logger.log(`Table::placeBodyCells(...)`)
+        this.logger.debug(`Table::placeBodyCells(...)`)
         const seam = this.adapter!.config.seamless ? 0 : 1
 
         let y = 0
@@ -1279,13 +1257,13 @@ export class Table extends View {
     // move all rows in body into splitBody, starting with row splitRow
     // splitRow refers to the actual display, not to the model
     splitVerticalNew(splitCol: number) {
-        this.logger.log(`Table.splitVerticalNew(splitCol = ${splitCol})`)
+        this.logger.debug(`Table.splitVerticalNew(splitCol = ${splitCol})`)
         this.splitHeadVertical(splitCol)
         this.splitBodyVertical(splitCol)
     }
 
     splitHeadVertical(splitCol: number) {
-        this.logger.log(`Table.splitHeadVertical(splitCol = ${splitCol})`)
+        this.logger.debug(`Table.splitHeadVertical(splitCol = ${splitCol})`)
         if (this.colHeads === undefined) {
             return
         }
@@ -1334,7 +1312,7 @@ export class Table extends View {
     }
 
     splitBodyVertical(splitCol: number) {
-        this.logger.log(`Table.splitBodyVertical(splitCol=${splitCol})`)
+        this.logger.debug(`Table.splitBodyVertical(splitCol=${splitCol})`)
         const overlap = this.adapter!.config.seamless ? 0 : 1
         this.splitBody = div()
         this.splitBody.className = "splitBody"
@@ -1425,7 +1403,7 @@ export class Table extends View {
     // create 'splitBody' and move the right half of 'body' into it to begin animation
     // TODO: split/join only the visible area
     splitVertical(splitColumn: number, extra: number = 0) {
-        this.logger.log(`Table::splitVertical(splitColumn=${splitColumn}, extra=${extra})`)
+        this.logger.debug(`Table::splitVertical(splitColumn=${splitColumn}, extra=${extra})`)
         // initialize splitHead
         if (this.colHeads !== undefined) {
             this.splitHead = div()
@@ -1473,7 +1451,7 @@ export class Table extends View {
 
     // move 'splitBody' back into 'body' to end animation
     joinVertical(splitCol: number, delta: number, extra: number = 0, colCount?: number, rowCount?: number) {
-        this.logger.log(
+        this.logger.debug(
             `Table::joinVertical(splitCol=${splitCol}, delta=${delta}, extra=${extra}, colCount = ${colCount}, rowCount = ${rowCount})`
         )
         if (colCount === undefined) {
@@ -1529,13 +1507,13 @@ export class Table extends View {
     // move all rows in body into splitBody, starting with row splitRow
     // splitRow refers to the actual display, not to the model
     splitHorizontalNew(splitRow: number) {
-        this.logger.log(`Table.splitHorizontalNew(splitRow = ${splitRow})`)
+        this.logger.debug(`Table.splitHorizontalNew(splitRow = ${splitRow})`)
         this.splitHeadHorizontal(splitRow)
         this.splitBodyHorizontal(splitRow)
     }
 
     splitHeadHorizontal(splitRow: number) {
-        this.logger.log(`Table.splitHeadHorizontal(splitRow = ${splitRow})`)
+        this.logger.debug(`Table.splitHeadHorizontal(splitRow = ${splitRow})`)
         if (this.rowHeads === undefined) {
             return
         }
@@ -1584,7 +1562,7 @@ export class Table extends View {
     }
 
     splitBodyHorizontal(splitRow: number) {
-        this.logger.log(`Table.splitBodyHorizontal(splitRow = ${splitRow})`)
+        this.logger.debug(`Table.splitBodyHorizontal(splitRow = ${splitRow})`)
         const overlap = this.adapter!.config.seamless ? 0 : 1
         this.splitBody = div()
         this.splitBody.className = "splitBody"
@@ -1630,7 +1608,7 @@ export class Table extends View {
     }
 
     splitHorizontal(splitRow: number) {
-        this.logger.log(`Table.splitHorizontal(splitRow = ${splitRow})`)
+        this.logger.debug(`Table.splitHorizontal(splitRow = ${splitRow})`)
         // initialize splitHead
         if (this.rowHeads !== undefined) {
             this.splitHead = div()
@@ -1711,7 +1689,7 @@ export class Table extends View {
 
     // move 'splitBody' back into 'body' to end animation
     joinHorizontal(splitRow: number, delta: number, extra: number = 0, colCount?: number, rowCount?: number) {
-        this.logger.log(
+        this.logger.debug(
             `Table. joinHorizontal(splitRow = ${splitRow}, delta = ${delta}, extra = ${extra}, colCount = ${colCount}, rowCount = ${rowCount}`
         )
         if (colCount === undefined) {
@@ -1764,7 +1742,7 @@ export class Table extends View {
     }
 
     setHeadingFillerSizeToScrollbarSize() {
-        this.logger.log(`Table.setHeadingFillerSizeToScrollbarSize()`)
+        this.logger.debug(`Table.setHeadingFillerSizeToScrollbarSize()`)
         const bounds = this.body.getBoundingClientRect()
         if (this.colHeads !== undefined) {
             const w = Math.ceil(bounds.width - this.body.clientWidth)
