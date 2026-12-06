@@ -213,6 +213,10 @@ Logger.setLogLevel(Table, LogLevel.DEBUG)
 Logger.setDestination(Table, new MemoryLogger())
 ```
 
+`Table.debugCellColors` (default `false`) gives every cell created by
+`createCell()` a random background. This makes the cells moving during an
+animation easier to follow, e.g. when checking the animation visually.
+
 ## Test hooks
 
 * `Table.animationDone`: called after an insert or remove animation has been
@@ -223,12 +227,12 @@ Logger.setDestination(Table, new MemoryLogger())
 
 ## Known issues
 
-* The column insert animation computes `totalSize` differently from the row
-  animation: it is overwritten with the placed widths, and the row animation's
-  `totalSize -= overlap` step is missing. Adding that step breaks the two-column
-  tests, so the value needs to be reworked together with them. The test "insert
-  column into table which already has row and column headers (UNSTABLE)" fails
-  by 1px because of this. Two fixed corrections in the column animation were
-  removed: the offset of the column heads had an extra `+ 2`, which moved them 2px
-  to the right, and the measured width of new cells was reduced by 2 and increased
-  by 4, which made the head of an inserted column too narrow for its text.
+* The column insert animation subtracts the overlap from `totalSize` when the
+  table already has columns, like the row animation does for rows. As a result
+  the mask and the cells after the inserted columns end up 1px to the left after
+  the animation. The tests in `ColAnimation.spec.tsx` expect this; their helpers
+  take a `shiftFrom` argument for the cells after the inserted columns.
+* Two fixed corrections in the column animation were removed: the column heads
+  had an extra `+ 2` on their offset, which moved them 2px to the right, and the
+  measured width of new cells was reduced by 2 and increased by 4, which made the
+  head of an inserted column too narrow for its text.
