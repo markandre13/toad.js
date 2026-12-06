@@ -22,8 +22,8 @@ import { SelectionModel } from "./model/SelectionModel"
 import { EditMode, TableAdapter } from "./adapter/TableAdapter"
 import { TablePos } from "./TablePos"
 import { TableEditMode } from "./TableEditMode"
-import { CELL_CHANGED, INSERT_COL, INSERT_ROW, REMOVE_COL, REMOVE_ROW, type TableEvent } from "./TableEvent"
-import { Animator } from "../util/animation"
+import { CELL_CHANGED, INSERT_COL, INSERT_ROW, REMOVE_COL, REMOVE_ROW, type CellChangedEvent, type TableEvent } from "./TableEvent"
+import { Animator, type Animation } from "../util/animation"
 import { TableAnimation } from "./detail/TableAnimation"
 import { InsertRowAnimation } from "./detail/InsertRowAnimation"
 import { RemoveRowAnimation } from "./detail/RemoveRowAnimation"
@@ -662,6 +662,26 @@ export class Table extends View {
         }
     }
 
+    private runStructureAnimation(animation: Animation) {
+        this.structureAnimating = true
+        this.animator.run(animation)
+    }
+
+    /**
+     * called when an insert or remove animation has moved the cells into their final place.
+     */
+    animationFinished() {
+        this.structureAnimating = false
+        const pending = this.pendingCellChanges
+        this.pendingCellChanges = []
+        for (const event of pending) {
+            this.modelChanged(event)
+        }
+        if (this.animationDone) {
+            this.animationDone()
+        }
+    }
+
     selectionChanged() {
         this.logger.debug(
             `Table::selectionChanged(): ${this.selection?.col}, ${this.selection?.row}, mode=${this.selection ? TableEditMode[this.selection!.mode] : "undefined"
@@ -749,6 +769,11 @@ export class Table extends View {
         }
     }
 
+    /** set while an insert or remove animation runs, the cells are then moved */
+    private structureAnimating = false
+    /** cell changes which arrived during such an animation */
+    private pendingCellChanges: CellChangedEvent[] = []
+
     modelChanged(event: TableEvent) {
         this.logger.debug(`Table::modelChanged(${event})`)
         if (!isVisible(this) && this.body.children.length === 0) {
@@ -756,6 +781,11 @@ export class Table extends View {
         }
         switch (event.type) {
             case CELL_CHANGED:
+                if (this.structureAnimating) {
+                    // the cells are still at their old position in the DOM
+                    this.pendingCellChanges.push(event)
+                    break
+                }
                 {
                     const index = event.col + event.row * this.adapter!.colCount
                     const cell = this.body.children[index]
@@ -771,16 +801,16 @@ export class Table extends View {
                 }
                 break
             case INSERT_ROW:
-                this.animator.run(new InsertRowAnimation(this, event))
+                this.runStructureAnimation(new InsertRowAnimation(this, event))
                 break
             case REMOVE_ROW:
-                this.animator.run(new RemoveRowAnimation(this, event))
+                this.runStructureAnimation(new RemoveRowAnimation(this, event))
                 break
             case INSERT_COL:
-                this.animator.run(new InsertColumnAnimation(this, event))
+                this.runStructureAnimation(new InsertColumnAnimation(this, event))
                 break
             case REMOVE_COL:
-                this.animator.run(new RemoveColumnAnimation(this, event))
+                this.runStructureAnimation(new RemoveColumnAnimation(this, event))
                 break
             case ALL:
                 this.rowHeads?.replaceChildren()

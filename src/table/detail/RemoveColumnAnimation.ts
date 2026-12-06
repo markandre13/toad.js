@@ -152,9 +152,7 @@ export class RemoveColumnAnimation extends TableAnimation {
             this.renumberColHeads(this.event.index)
         }
 
-        if (this.table.animationDone) {
-            this.table.animationDone()
-        }
+        this.table.animationFinished()
     }
 
     private moveSplitHeadToHead() {

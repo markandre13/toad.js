@@ -66,8 +66,6 @@ export abstract class InsertAnimation<T> extends TableAnimation {
         this.joinHeader()
         this.joinBody()
 
-        if (this.table.animationDone) {
-            this.table.animationDone()
-        }
+        this.table.animationFinished()
     }
 }

@@ -221,6 +221,9 @@ animation easier to follow, e.g. when checking the animation visually.
 
 * `Table.animationDone`: called after an insert or remove animation has been
   joined. Set it with `TableFriend.animationDone` to wait for an animation.
+* Cell changes (`CELL_CHANGED`) which arrive while an insert or remove animation
+  runs are applied when it has been joined, because the cells are still at their
+  old place in the DOM until then.
 * `TableFriend` (in `detail/`) gives tests access to the internals of a table.
 * `spec/table/util.tsx` has the helpers used by the animation tests, for
   example `testTableLayout()`, which checks the header and cell positions.
