@@ -331,6 +331,16 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
                 this.colHeads.appendChild(cell)
             }
         }
+
+        if (this.adapter.isColumnHeadEnumerated()) {
+            for (let col = this.event.index + this.event.size; col < this.colHeads.children.length; ++col) {
+                const cell = this.colHeads.children[col] as HTMLSpanElement
+                const content = this.adapter.getColumnHead(col)
+                if (content !== undefined) {
+                    cell.replaceChildren(content)
+                }
+            }
+        }
     }
 
     joinBody() {

@@ -41,6 +41,8 @@ export abstract class GridAdapter<M extends GridTableModel<any>> extends TypedTa
         return text(`${row + 1}`)
     }
 
+    override isRowHeadEnumerated(): boolean { return true }
+
     override getColumnHead(col: number): Node | undefined {
         let str = ""
         let code = col
@@ -54,4 +56,6 @@ export abstract class GridAdapter<M extends GridTableModel<any>> extends TypedTa
         }
         return text(str)
     }
+
+    override isColumnHeadEnumerated(): boolean { return true }
 }

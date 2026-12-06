@@ -80,6 +80,8 @@ export class MeasureAdapter extends GridAdapter<MeasureModel> {
             return document.createTextNode(`R${data.idx}`)
         }
     }
+    override isRowHeadEnumerated(): boolean { return false }
+    override isColumnHeadEnumerated(): boolean { return false }
     override getColumnHead(col: number): Node | undefined {
         if (this.model?.columnHeaders !== true) return undefined
         const data = this.model!!.getCell(col, 0)

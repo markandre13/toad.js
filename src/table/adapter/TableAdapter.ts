@@ -86,6 +86,21 @@ export class TableAdapter<T extends TableModel> {
     getRowHead(_row: number): Node | undefined { return undefined }
 
     /**
+     * Override to return 'true' when the column heads are enumerated (e.g. A, B, C, ...).
+     * When inserting columns, the column heads following the inserted ones are then updated as well.
+     *
+     * @returns 'false' when the column heads are not enumerated
+     */
+    isColumnHeadEnumerated(): boolean { return false }
+    /**
+     * Override to return 'true' when the row heads are enumerated (e.g. 1, 2, 3, ...).
+     * When inserting rows, the row heads following the inserted ones are then updated as well.
+     *
+     * @returns 'false' when the row heads are not enumerated
+     */
+    isRowHeadEnumerated(): boolean { return false }
+
+    /**
      * Override to copy data from the model into the table cell.
      * 
      * @param pos cell position (col, row) to use when getting data frm the model.

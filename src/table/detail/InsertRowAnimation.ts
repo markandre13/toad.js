@@ -356,6 +356,16 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 this.rowHeads.appendChild(cell)
             }
         }
+
+        if (this.adapter.isRowHeadEnumerated()) {
+            for (let row = this.event.index + this.event.size; row < this.rowHeads.children.length; ++row) {
+                const cell = this.rowHeads.children[row] as HTMLSpanElement
+                const content = this.adapter.getRowHead(row)
+                if (content !== undefined) {
+                    cell.replaceChildren(content)
+                }
+            }
+        }
     }
 
     joinBody() {
