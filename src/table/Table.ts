@@ -584,6 +584,20 @@ export class Table extends View {
         this.selection?.trigger.emit()
     }
 
+    /**
+     * focus the cell of the current selection (or the table, when there is no such cell)
+     */
+    focusSelection() {
+        const selection = this.selection
+        const colCount = this.adapter?.colCount ?? 0
+        const cell = selection ? (this.body.children[selection.col + selection.row * colCount] as HTMLElement | undefined) : undefined
+        if (cell === undefined) {
+            this.focus()
+            return
+        }
+        cell.focus()
+    }
+
     getModel(): TableModel | undefined {
         return this.model
     }

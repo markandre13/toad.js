@@ -23,7 +23,7 @@ import { textAreaStyle } from "../viewkit/textAreaStyle"
 import sprite from "./TableTool.svg?raw"
 
 import { Table } from "./Table"
-import { type RowEditInterface, type ColumnEditInterface } from "./model/TableModel"
+import { type RowEditInterface, type ColumnEditInterface, type TableModel } from "./model/TableModel"
 
 // TODO: we should be able to reduce the amount of code by adding some helper functions
 
@@ -58,9 +58,7 @@ export class TableTool extends GenericTool<Model> {
             <svg style={{ display: "block" }} width="13" height="13"><use href="#add-row-above" /></svg>
         </button>as HTMLElement
         this.buttonAddRowAbove.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isRowEditInterface(model)) {
                 model.insertRow(selection.row)
             }
@@ -71,9 +69,7 @@ export class TableTool extends GenericTool<Model> {
             <svg width="13" height="13"><use href="#add-row-below" /></svg>
         </button>as HTMLElement
         this.buttonAddRowBelow.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isRowEditInterface(model)) {
                 model.insertRow(selection.row+1)
             }
@@ -84,9 +80,7 @@ export class TableTool extends GenericTool<Model> {
             <svg width="13" height="13"><use href="#delete-row" /></svg>
         </button>as HTMLElement
         this.buttonDeleteRow.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isRowEditInterface(model)) {
                 model.removeRow(selection.row, 1)
             }
@@ -99,9 +93,7 @@ export class TableTool extends GenericTool<Model> {
             <svg width="13" height="13"><use href="#add-column-left" /></svg>
         </button> as HTMLElement
         this.buttonAddColumnLeft.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isColumnEditInterface(model)) {
                 model.insertColumn(selection.col)
             }
@@ -112,9 +104,7 @@ export class TableTool extends GenericTool<Model> {
             <svg width="13" height="13"><use href="#add-column-right" /></svg>
         </button> as HTMLElement
         this.buttonAddColumnRight.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isColumnEditInterface(model)) {
                 model.insertColumn(selection.col+1)
             }
@@ -125,9 +115,7 @@ export class TableTool extends GenericTool<Model> {
             <svg width="13" height="13"><use href="#delete-column" /></svg>
         </button> as HTMLElement
         this.buttonDeleteColumn.onclick = () => {
-            this.lastActiveTable?.focus()
-            const model = this.lastActiveTable?.model
-            const selection = this.lastActiveTable?.selection
+            const { model, selection } = this.activeSelection()
             if (selection && isColumnEditInterface(model)) {
                 model.removeColumn(selection.col, 1)
             }
@@ -184,6 +172,18 @@ export class TableTool extends GenericTool<Model> {
         this.attachShadow({ mode: 'open' })
         this.shadowRoot!.adoptedStyleSheets = [textAreaStyle]
         this.shadowRoot!.appendChild(this.toolbar)
+    }
+
+    /**
+     * the model and a copy of the selection of the last active table. the selected cell
+     * is focused afterwards, which does not change the selection, but the copy is taken
+     * first so that the action uses the selection the user made
+     */
+    protected activeSelection(): { model: TableModel | undefined; selection: { row: number; col: number } | undefined } {
+        const table = this.lastActiveTable
+        const selection = table?.selection ? { row: table.selection.row, col: table.selection.col } : undefined
+        table?.focusSelection()
+        return { model: table?.model, selection }
     }
 
     canHandle(view: View): boolean {
