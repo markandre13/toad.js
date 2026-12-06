@@ -4,7 +4,6 @@ import type { LogEntry } from "./LogEntry"
 import type { LogLevel } from "./LogLevel"
 import { SysLogger } from "./SysLogger"
 
-
 export class MemoryLogger implements LogDestination {
     readonly logs: LogEntry[] = [];
     log(time: Temporal.ZonedDateTime, level: LogLevel, facility: string, message?: any, ...optionalParams: any[]): void {
