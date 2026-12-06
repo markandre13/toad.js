@@ -2,6 +2,7 @@ import { expect } from "chai"
 import { TextModel } from "@toad/appkit/TextModel"
 import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { replaceChildren, scope } from "toad.jsx"
+import { effect, Owner, runWithOwner } from "@toad/reactive/Computed"
 import { describe, it } from "vitest"
 
 describe("ownership", function () {
@@ -29,5 +30,52 @@ describe("ownership", function () {
 
         text.value = "b"
         expect(span.getAttribute("title")).to.equal("a")
+    })
+
+    it("a disposed scope is unregistered from its owner", function () {
+        const owner = new Owner()
+        for (let i = 0; i < 10; i++) {
+            const [, dispose] = runWithOwner(owner, () => scope(() => 1))
+            dispose()
+        }
+        expect((owner as any).disposers.size).to.equal(0)
+    })
+
+    it("effects created by a re-run belong to the owner of the effect", function () {
+        const flag = new BooleanModel(true)
+        const text = new TextModel("a")
+        const owner = new Owner()
+        runWithOwner(owner, () =>
+            effect(() => {
+                flag.value
+                effect(() => text.value)
+            })
+        )
+        flag.value = false
+        flag.value = true
+        expect(text.signal.count).to.be.greaterThan(0)
+
+        owner.dispose()
+        expect(text.signal.count).to.equal(0)
+    })
+
+    it("a function child does not keep effects created while its value is unchanged", function () {
+        const flag = new BooleanModel(true)
+        const text = new TextModel("a")
+        replaceChildren(
+            document.body,
+            <div>
+                {() => {
+                    flag.value
+                    effect(() => text.value)
+                    return "same"
+                }}
+            </div>
+        )
+        const count = text.signal.count
+        flag.value = false
+        flag.value = true
+        flag.value = false
+        expect(text.signal.count).to.equal(count)
     })
 })
