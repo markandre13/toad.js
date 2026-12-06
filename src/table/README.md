@@ -223,10 +223,12 @@ Logger.setDestination(Table, new MemoryLogger())
 
 ## Known issues
 
-* The column insert animation has offsets which the row animation does not
-  have. Its header positions use a `+ 2` (`colHeads.style.left`) and
-  `totalSize` is overwritten after the accumulation. Adding the row
-  animation's `totalSize -= overlap` step breaks the two-column tests, so
-  the offsets need to be reworked together. The test "insert column into
-  table which already has row and column headers (UNSTABLE)" fails by 1px
-  because of this.
+* The column insert animation computes `totalSize` differently from the row
+  animation: it is overwritten with the placed widths, and the row animation's
+  `totalSize -= overlap` step is missing. Adding that step breaks the two-column
+  tests, so the value needs to be reworked together with them. The test "insert
+  column into table which already has row and column headers (UNSTABLE)" fails
+  by 1px because of this. Two fixed corrections in the column animation were
+  removed: the offset of the column heads had an extra `+ 2`, which moved them 2px
+  to the right, and the measured width of new cells was reduced by 2 and increased
+  by 4, which made the head of an inserted column too narrow for its text.

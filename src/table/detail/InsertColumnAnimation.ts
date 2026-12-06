@@ -197,7 +197,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             if (rowHeadWidth === 0) {
                 this.colHeads.style.left = `0px`
             } else {
-                this.colHeads.style.left = `${rowHeadWidth + this.table.rowHeadAdjust.width + 2 - overlap}px` // FIXME: why do i cal
+                this.colHeads.style.left = `${rowHeadWidth + this.table.rowHeadAdjust.width - overlap}px` // FIXME: why do i cal
             }
             this.colHeads.style.right = `0px`
             this.colHeads.style.height = `${colHeadHeight}px`
@@ -210,7 +210,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
                 const cell = this.measure.children[idx++] as HTMLSpanElement
                 const bounds = cell.getBoundingClientRect()
 
-                colWidth[col] = Math.ceil(Math.max(colWidth[col], bounds.width) - 2)
+                colWidth[col] = Math.ceil(Math.max(colWidth[col], bounds.width))
                 // console.log(`  colWidth[${col}]: ${colWidth[col]}: '${cell.innerHTML}' with width ${bounds.width}`)
 
                 if (this.adapter.config.expandRow) {
@@ -224,7 +224,6 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             }
             this.totalSize += colWidth[col] - overlap
         }
-        colWidth.forEach((v, i) => (colWidth[i] = v + 4))
 
         // when expandColumn => adust left & width of all cells
         // TBD

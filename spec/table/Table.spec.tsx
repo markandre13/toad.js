@@ -572,9 +572,72 @@ describe("table", function () {
             // expect(table.rowHeads.style.top).to.equal("19px")
             testTableLayout()
         })
-        // known issue: the column header after the inserted column is 1px off, InsertColumnAnimation
-        // has column specific offsets (see the +2 on colHeads.style.left and totalSize) which the row
-        // animation does not have
+        it("column heads stay aligned with their cells after inserting a column", async function () {
+            AnimationBase.animationFrameCount = 1
+            Animator.halt = false
+            const model = await prepareByColumns([new Measure(1, 32), new Measure(4, 64)], {
+                rowHeaders: true,
+                columnHeaders: true,
+            })
+            await sleep(20)
+            const animated = new Promise<void>((resolve) => {
+                getTable().animationDone = resolve
+            })
+            model.insertColumn(1, flatMapColumns([new Measure(2, 48)]))
+            await animated
+
+            const table = getTable()
+            const colHeads = table.colHeads!.children
+            for (let col = 0; col < table.adapter.colCount; ++col) {
+                const head = colHeads[col].getBoundingClientRect()
+                const cell = table.body.children[col].getBoundingClientRect()
+                expect(head.left, `column head ${col} left`).to.be.closeTo(cell.left, 0.5)
+            }
+        })
+        it("the head of an inserted column with empty cells fits its text", async function () {
+            AnimationBase.animationFrameCount = 1
+            Animator.halt = false
+            TableAdapter.register(SpreadsheetAdapter, SpreadsheetModel, SpreadsheetCell)
+            const model = new SpreadsheetModel(4, 4)
+            for (let row = 0; row < 4; ++row) {
+                for (let col = 0; col < 4; ++col) {
+                    model.setField(col, row, `${col}${row}`)
+                }
+            }
+            replaceChildren(document.body, <Table style={{ width: "100%", height: "200px" }} model={model} />)
+            await sleep(20)
+            const table = getTable()
+            const animated = new Promise<void>((resolve) => {
+                table.animationDone = resolve
+            })
+            model.insertColumn(1, undefined)
+            await animated
+
+            const head = table.colHeads!.children[1] as HTMLElement
+            expect(head.scrollWidth, `width of head '${head.innerText}'`).to.be.at.most(head.clientWidth)
+        })
+        it("the column head of an inserted column fits its text", async function () {
+            AnimationBase.animationFrameCount = 1
+            Animator.halt = false
+            const model = await prepareByColumns([new Measure(1, 32), new Measure(4, 64)], {
+                rowHeaders: true,
+                columnHeaders: true,
+            })
+            await sleep(20)
+            const animated = new Promise<void>((resolve) => {
+                getTable().animationDone = resolve
+            })
+            model.insertColumn(1, flatMapColumns([new Measure(2, 48)]))
+            await animated
+
+            const table = getTable()
+            const head = table.colHeads!.children[1] as HTMLElement
+            expect(head.innerText, "text of the inserted column head").to.not.equal("")
+            expect(head.scrollWidth, `width of '${head.innerText}'`).to.be.at.most(head.clientWidth)
+        })
+        // known issue: the cell after the inserted column is 1px off, because InsertColumnAnimation
+        // overwrites totalSize (the row animation subtracts the overlap) and the two-column tests
+        // depend on the current value
         it("insert column into table which already has row and column headers (UNSTABLE)", async function () {
             AnimationBase.animationFrameCount = 1
             Animator.halt = false
