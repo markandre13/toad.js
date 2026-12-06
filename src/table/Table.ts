@@ -149,6 +149,9 @@ export class Table extends View {
 
     // TODO: friend tabletool, ... should make these getters'n setters
     model?: TableModel
+    /**
+     * the selection mode and depending on the mode, the currently selected cell/row/column
+     */
     selection?: SelectionModel
     protected adapter?: TableAdapter<any>
 

@@ -9,8 +9,8 @@
   the temporary divs have the class 'staging'.
 * to edit a cell, its `contenteditable` attribute is set and the class
   `edit` is added. outside of editing, the attribute is kept only when the
-  selection mode is `EDIT_CELL` (spreadsheet mode), where every cell is
-  created `contenteditable`.
+  selection mode is `EDIT_CELL` (the default), where every cell is created
+  `contenteditable`. see "Selection".
 * table elements are positioned by the code as the requirements
   exceed what css is capable of doing
 * the table is a shadow root with the stylesheets `txTable` and
@@ -143,6 +143,22 @@ An insert animation (`InsertAnimation`, `InsertRowAnimation`,
   adapter.
 * The models are in `model/`: `GridTableModel`, `ArrayModel`, `TreeModel`,
   `SpreadsheetModel`, and `SelectionModel` for the selected `TablePos`.
+
+## Selection
+
+`Table.selection` is a `SelectionModel`. Its `value` is the selected `TablePos`
+(column and row), and its `mode` is a `TableEditMode`, which decides what the
+selection means:
+
+* `EDIT_CELL`: one cell is selected, which becomes editable when selected. This
+  is the default of `SelectionModel`.
+* `SELECT_CELL`: one cell is selected. A table which has no selection gets this
+  mode when it is connected.
+* `SELECT_ROW`: one row is selected. The cells of the row get the classes
+  `focus-row-head`, `focus-row-middle` and `focus-row-tail`.
+
+Focusing a cell sets the selection to the cell's position, found by
+`clientPosToTablePos()` from the cell's bounding box.
 
 ## Geometry constants
 

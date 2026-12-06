@@ -17,8 +17,17 @@
  */
 
 export enum TableEditMode {
+  /**
+   * selection is one cell, which becomes editable when selected (this is the default)
+   */
   EDIT_CELL,
+  /**
+   * selection is one cell
+   */
   SELECT_CELL,
   //  SELECT_COLUMN,
+  /**
+   * selectin is one row
+   */
   SELECT_ROW
 }

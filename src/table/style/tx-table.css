@@ -101,6 +101,7 @@ span.row-head {
     z-index: 1;
 }
 
+/* style for currently selected cell */
 .body > span:focus, .splitBody > span:focus {
     background: #0e2035;
     border-color: #2680eb;
