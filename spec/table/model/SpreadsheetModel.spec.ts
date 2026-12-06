@@ -2,7 +2,7 @@ import { expect } from "chai"
 
 import { SpreadsheetModel } from "src/table/model/SpreadsheetModel"
 import { type TableEvent } from "src/table/TableEvent"
-import { INSERT_COL, INSERT_ROW, REMOVE_COL, REMOVE_ROW } from "src/table/TableEvent"
+import { CELL_CHANGED, INSERT_COL, INSERT_ROW, REMOVE_COL, REMOVE_ROW } from "src/table/TableEvent"
 import { describe, it } from "vitest"
 
 describe("spreadsheetmodel", function () {
@@ -174,6 +174,103 @@ describe("spreadsheetmodel", function () {
             expect(m.getCell(0, 0)._error).to.be.undefined
             m.setField(0, 0, "=C1+3")
             expect(m.getCell(0, 0)._error).to.not.be.undefined
+        })
+    })
+
+    describe("errors", function () {
+        it("an incomplete formula is kept as an error with its input", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "=1+")
+
+            expect(m.getCell(0, 0)._error).to.not.be.undefined
+            expect(m.getField(0, 0)).to.equal("=1+")
+        })
+        it("an incomplete formula is signalled as a changed cell", function () {
+            const m = new SpreadsheetModel(2, 2)
+            const changed: Array<[number, number]> = []
+            m.signal.add((e) => {
+                if (e.type === CELL_CHANGED) changed.push([e.col, e.row])
+            })
+
+            m.setField(1, 1, "=1+")
+
+            expect(changed).to.deep.include([1, 1])
+        })
+        it("an error is passed on to the cells depending on it", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "=1+")
+            m.setField(1, 0, "=A1+1")
+
+            expect(m.getCell(1, 0)._error).to.not.be.undefined
+            expect(m.getField(1, 0)).to.equal("=A1+1")
+        })
+        it("fixing a formula with an error recalculates the cells depending on it", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "=1+")
+            m.setField(1, 0, "=A1+1")
+
+            m.setField(0, 0, "=2")
+
+            expect(m.getCell(0, 0)._error).to.be.undefined
+            expect(m.getCell(1, 0)._error).to.be.undefined
+            expect(m.getField(1, 0)).to.equal("3")
+        })
+        it("a reference to an empty cell counts as 0", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(1, 0, "=A1*2")
+
+            expect(m.getCell(1, 0)._error).to.be.undefined
+            expect(m.getField(1, 0)).to.equal("0")
+        })
+        it("a reference to a text cell is an error", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "hello")
+            m.setField(1, 0, "=A1+1")
+
+            expect(m.getCell(1, 0)._error).to.not.be.undefined
+            expect(m.getField(1, 0)).to.equal("=A1+1")
+        })
+        it("a plain number can be referenced without a leading '='", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "5")
+            m.setField(1, 0, "=A1*2")
+
+            expect(m.getCell(1, 0)._error).to.be.undefined
+            expect(m.getField(1, 0)).to.equal("10")
+        })
+        it("a plain number is shown as typed", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "1.50")
+
+            expect(m.getField(0, 0)).to.equal("1.50")
+        })
+        it("a negative plain number can be referenced", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "-3")
+            m.setField(1, 0, "=A1+1")
+
+            expect(m.getField(1, 0)).to.equal("-2")
+        })
+        it("a plain number changes the cells depending on it", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "5")
+            m.setField(1, 0, "=A1*2")
+
+            m.setField(0, 0, "7")
+
+            expect(m.getField(1, 0)).to.equal("14")
+        })
+        it("a text starting with a number is a text reference error", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "2nd")
+            m.setField(1, 0, "=A1+1")
+
+            expect(m.getCell(1, 0)._error).to.not.be.undefined
+        })
+        it("a formula which cannot be evaluated does not throw", function () {
+            const m = new SpreadsheetModel(2, 2)
+            m.setField(0, 0, "=1+")
+            expect(() => m.setField(1, 0, "=A1*2")).to.not.throw()
         })
     })
 })

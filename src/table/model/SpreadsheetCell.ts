@@ -18,7 +18,7 @@
 
 import BigNumber from 'bignumber.js'
 import { ExpressionNode } from '../../util/expressions/ExpressionNode'
-import { assignmentExpression } from '../../util/expressions/expression'
+import { assignmentExpressionOrNumber } from '../../util/expressions/expression'
 import { SpreadsheetModel } from './SpreadsheetModel'
 
 /**
@@ -38,14 +38,19 @@ export class SpreadsheetCell {
     }
     eval(model: SpreadsheetModel) {
         if (this._node !== undefined) {
-            this._calculatedValue = this._node!.eval(undefined, model)
+            try {
+                this._calculatedValue = this._node.eval(undefined, model)
+            } catch (e) {
+                this._calculatedValue = undefined
+                this._error = e instanceof Error ? e.message : `${e}`
+            }
         }
     }
     set value(value: string) {
         // console.log(`SpreadsheetCell.value('${value}')`)
         this._error = undefined
         try {
-            this._node = assignmentExpression(value)
+            this._node = assignmentExpressionOrNumber(value)
         } catch (e) {
             this._node = undefined
             this._error = e instanceof Error ? e.message : `${e}`
@@ -56,13 +61,16 @@ export class SpreadsheetCell {
         if (this._error && this._inputValue !== undefined) {
             return this._inputValue
         }
-        if (this._node) {
+        if (this._node && this.isFormula()) {
             return `${this._calculatedValue}`
         }
         if (this._inputValue !== undefined) {
             return this._inputValue
         }
         return ""
+    }
+    private isFormula(): boolean {
+        return this._inputValue?.trimStart().startsWith("=") === true
     }
     getDependencies() {
         if (this._node !== undefined) {

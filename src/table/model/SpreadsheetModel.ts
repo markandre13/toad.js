@@ -86,16 +86,17 @@ export class SpreadsheetModel extends GridTableModel<SpreadsheetCell> {
             })
             return
         }
-        if (cell._error) {
+        // a formula's error is recalculated, a parse error stays until the input is changed
+        const hadError = cell._error !== undefined
+        if (cell._error && cell._node !== undefined) {
             cell._error = undefined
-            this.sendCellChanged(cell)
         }
         marks.add(cell)
 
         // (evaluate)
         const oldValue = cell._calculatedValue
         cell.eval(this)
-        if (!sameValue(oldValue, cell._calculatedValue)) {
+        if (hadError || cell._error !== undefined || !sameValue(oldValue, cell._calculatedValue)) {
             this.sendCellChanged(cell)
         }
 
