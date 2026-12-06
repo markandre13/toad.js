@@ -37,7 +37,7 @@ tar -czf "$ARCHIVE" -C "$SITE" .
 
 echo "==> installing into $TARGET"
 mkdir -p "$TARGET"
-find "$TARGET" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find "$TARGET" ! -name '.git*' -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 tar -xzf "$ARCHIVE" -C "$TARGET"
 
 echo "==> done: $(find "$TARGET" -type f | wc -l | tr -d ' ') files in $TARGET"
