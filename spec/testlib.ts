@@ -183,9 +183,9 @@ export function click(node: Element) {
             clientY
         })
     )
-    // if (node instanceof HTMLElement) {
-    //     node.focus()
-    // }
+    if (node instanceof HTMLElement) {
+        node.focus()
+    }
     old?.dispatchEvent(
         new FocusEvent("blur", {
             bubbles: true,

@@ -570,7 +570,9 @@ describe("table", function () {
             // expect(table.rowHeads.style.top).to.equal("19px")
             testTableLayout()
         })
-        // race condition
+        // known issue: the column header after the inserted column is 1px off, InsertColumnAnimation
+        // has column specific offsets (see the +2 on colHeads.style.left and totalSize) which the row
+        // animation does not have
         it("insert column into table which already has row and column headers (UNSTABLE)", async function () {
             AnimationBase.animationFrameCount = 1
             Animator.halt = false
@@ -579,14 +581,11 @@ describe("table", function () {
                 columnHeaders: true,
             })
             await sleep(20)
+            const animated = new Promise<void>((resolve) => {
+                getTable().animationDone = resolve
+            })
             model.insertColumn(1, flatMapColumns([new Measure(2, 48)]))
-            // let animation = InsertColumnAnimation.current!
-            // animation.prepare()
-            await sleep(20)
-            // animation.arrangeNewColumnsInStaging()
-
-            // const table = getTable()
-            // expect(table.colHeads.style.left).to.equal("21px")
+            await animated
 
             testTableLayout()
         })

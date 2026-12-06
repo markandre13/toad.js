@@ -248,17 +248,22 @@ export class Table extends View {
     override connectedCallback(): void {
         this.logger.debug(`Table::connectedCallback()`)
 
-        // when defined as HTML, isVisible() for the parents does not work as they are
-        // HTMLElements waiting to be upgraded to our custom elements.
-        setTimeout(() => {
-            if (isVisible(this)) {
-                this.logger.debug(`Table::connectedCallback() => is visible => prepareCells()`)
-                this.prepareCells()
-            } else {
-                this.logger.debug(`Table::connectedCallback() => is not visible => track in Table.allTables`)
-                Table.allTables.add(this)
-            }
-        }, 0)
+        if (isVisible(this)) {
+            this.logger.debug(`Table::connectedCallback() => is visible => prepareCells()`)
+            this.prepareCells()
+        } else {
+            // when defined as HTML, isVisible() for the parents does not work as they are
+            // HTMLElements waiting to be upgraded to our custom elements.
+            setTimeout(() => {
+                if (isVisible(this)) {
+                    this.logger.debug(`Table::connectedCallback() => is visible => prepareCells()`)
+                    this.prepareCells()
+                } else {
+                    this.logger.debug(`Table::connectedCallback() => is not visible => track in Table.allTables`)
+                    Table.allTables.add(this)
+                }
+            }, 0)
+        }
 
         super.connectedCallback()
         if (this.selection === undefined) {
@@ -716,7 +721,7 @@ export class Table extends View {
 
     modelChanged(event: TableEvent) {
         this.logger.debug(`Table::modelChanged(${event})`)
-        if (!this.visible && this.body.children.length === 0) {
+        if (!isVisible(this) && this.body.children.length === 0) {
             return
         }
         switch (event.type) {

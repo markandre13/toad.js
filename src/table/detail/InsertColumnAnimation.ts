@@ -99,7 +99,7 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
 
         for (let col = this.event.index; col < this.event.index + this.event.size; ++col) {
             for (let row = 0; row < this.rowCount; ++row) {
-                const cell = span()
+                const cell = this.table.createCell()
                 this.table.showCell(new TablePos(col, row), cell)
                 this.measure.appendChild(cell)
             }
