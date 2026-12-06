@@ -57,6 +57,37 @@ export abstract class TableAnimation extends TableFriend implements Animation {
     disposeStaging() {
         this.table.removeStaging(this.bodyStaging, this.headStaging)
     }
+
+    // the row heads from 'row' on are renumbered when rows were inserted or removed
+    renumberRowHeads(row: number) {
+        if (this.rowHeads === undefined || !this.adapter.isRowHeadEnumerated()) {
+            return
+        }
+        const heads = this.heads(this.rowHeads)
+        for (; row < heads.length; ++row) {
+            const content = this.adapter.getRowHead(row)
+            if (content !== undefined) {
+                heads[row].replaceChildren(content)
+            }
+        }
+    }
+    // the column heads from 'col' on are renumbered when columns were inserted or removed
+    renumberColHeads(col: number) {
+        if (this.colHeads === undefined || !this.adapter.isColumnHeadEnumerated()) {
+            return
+        }
+        const heads = this.heads(this.colHeads)
+        for (; col < heads.length; ++col) {
+            const content = this.adapter.getColumnHead(col)
+            if (content !== undefined) {
+                heads[col].replaceChildren(content)
+            }
+        }
+    }
+    // the head cells of a head container, without the filler which closes the container
+    protected heads(container: HTMLDivElement): Element[] {
+        return Array.from(container.children).filter((head) => !head.classList.contains("fill"))
+    }
     scrollStaging(): void {
         // FIXME: assign to scrollTop,scrollLeft? or at least include the body position in the calculation
         // this.staging.style.top = `${-this.body.scrollTop}px`

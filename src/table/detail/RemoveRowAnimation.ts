@@ -129,6 +129,7 @@ export class RemoveRowAnimation extends TableAnimation {
             this.rowHeads.removeChild(this.splitHead)
             this.headStaging.replaceChildren()
             this.moveSplitHeadToHead()
+            this.renumberRowHeads(this.event.index)
         }
 
         if (this.table.animationDone) {

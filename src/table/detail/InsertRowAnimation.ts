@@ -105,6 +105,21 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 this.measure.appendChild(cell)
             }
         }
+
+        // measure the renumbered row heads following the inserted rows, they are the last children
+        const following = this.followingRowHeadCount()
+        for (let i = 0; i < following; ++i) {
+            const cell = span(this.adapter.getRowHead(this.event.index + this.event.size + i)!)
+            cell.className = "head row-head"
+            this.measure.appendChild(cell)
+        }
+    }
+
+    private followingRowHeadCount(): number {
+        if (!this.adapter.isRowHeadEnumerated()) {
+            return 0
+        }
+        return Math.max(0, this.adapter.rowCount - this.event.index - this.event.size)
     }
 
     // FIXME: while this works, it reads like a terrible pile of garbage
@@ -168,6 +183,11 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 rowHeadWidth = Math.max(rowHeadWidth, bounds.width)
             }
         }
+        const following = Array.from(this.measure.children).slice(this.measure.children.length - this.followingRowHeadCount())
+        for (const cell of following) {
+            rowHeadWidth = Math.max(rowHeadWidth, cell.getBoundingClientRect().width)
+            cell.remove()
+        }
         rowHeadWidth = Math.ceil(rowHeadWidth)
 
         let colHeadHeight = 0
@@ -201,6 +221,9 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             }
             this.rowHeads.style.bottom = `0px`
             this.rowHeads.style.width = `${rowHeadWidth}px`
+            for (const head of this.heads(this.rowHeads) as HTMLSpanElement[]) {
+                head.style.width = `${rowHeadWidth - this.table.adjustOf(head).width}px`
+            }
             this.body.style.left = `${rowHeadWidth - overlap}px`
             this.bodyStaging.style.left = `${rowHeadWidth - overlap}px`
         }
@@ -357,15 +380,7 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             }
         }
 
-        if (this.adapter.isRowHeadEnumerated()) {
-            for (let row = this.event.index + this.event.size; row < this.rowHeads.children.length; ++row) {
-                const cell = this.rowHeads.children[row] as HTMLSpanElement
-                const content = this.adapter.getRowHead(row)
-                if (content !== undefined) {
-                    cell.replaceChildren(content)
-                }
-            }
-        }
+        this.renumberRowHeads(this.event.index + this.event.size)
     }
 
     joinBody() {
