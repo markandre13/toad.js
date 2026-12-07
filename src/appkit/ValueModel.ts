@@ -176,6 +176,11 @@ export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModel
         return isSpecialValue(this._value) ? undefined as V : this._value
     }
 
+    get valueOrSpecial(): V | SpecialValue{
+        produceValue(this.signal)
+        return this._value
+    }
+
     isUnknown(): boolean {
         produceValue(this.signal)
         return this._value === VALUE_UNKNOWN
