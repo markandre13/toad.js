@@ -6,6 +6,7 @@ import { Model } from "../appkit/Model"
 import { ModelView, type ModelViewProps } from "./ModelView"
 import styleBaseCss from "../style/tx-form.css?inline"
 import styleNarrowCss from "../style/tx-form-narrow.css?inline"
+import type { HTMLLabelElementProps } from "toad.jsx/html"
 
 const styleBase = new CSSStyleSheet()
 styleBase.replaceSync(styleBaseCss)
@@ -30,7 +31,7 @@ export class Form extends View {
     }
 }
 
-export function FormLabel<T>({ model, ...rest }: ModelViewProps<Model<T>> & JSX.HTMLLabelElementProps) {
+export function FormLabel<T>({ model, ...rest }: ModelViewProps<Model<T>> & HTMLLabelElementProps) {
     return <label class="tx-formlabel" {...rest}>{() => model?.label}</label>
 }
 
