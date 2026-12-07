@@ -108,5 +108,5 @@
         overflow: auto;
     }
     :host(:not(.tx-vertical)) > .content {
-        margin: 5px;
+        margin: 8px;
     }
