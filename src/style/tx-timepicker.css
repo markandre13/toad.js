@@ -88,6 +88,8 @@
     position: fixed;
     display: none;
     overflow: hidden;
+    /* the wheels handle the drag themselves, the browser must not pan or zoom the page */
+    touch-action: none;
     margin: 0;
     padding: 0;
     background-color: var(--tx-gray-50);
