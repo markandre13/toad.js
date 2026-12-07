@@ -37,7 +37,8 @@ export class Select<V> extends OptionBase<V> {
         super.updateView()
         this.displayElement.tabIndex = this.model?.enabled ? 0 : -1
         if (this.model !== undefined) {
-            this.displayElement.replaceChildren(this.model.html ?? "")
+            // a text node keeps the text baseline when there is no html (VALUE_UNKNOWN)
+            this.displayElement.replaceChildren(this.model.html ?? "\u200b")
         }
         this.focusToItem()
     }
