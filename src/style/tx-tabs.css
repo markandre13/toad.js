@@ -107,3 +107,6 @@
         min-height: 0;
         overflow: auto;
     }
+    :host(:not(.tx-vertical)) > .content {
+        margin: 5px;
+    }
