@@ -11,20 +11,18 @@ export class SysLogger implements LogDestination {
         return this._singleton
     }
     log(time: Temporal.ZonedDateTime, level: LogLevel, facility: string, message?: any, ...optionalParams: any[]): void {
-        const x = (new Error().stack?.split('\n')[3].split('/'))!
-        facility = x[x.length - 1]
         switch (level) {
             case LogLevel.ERROR:
-                console.error(`${time.toJSON()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
+                console.error(`${time.toPlainDateTime()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
                 break
             case LogLevel.WARN:
-                console.warn(`${time.toJSON()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
+                console.warn(`${time.toPlainDateTime()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
                 break
             case LogLevel.INFO:
-                console.info(`${time.toJSON()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
+                console.info(`${time.toPlainDateTime()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
                 break
             case LogLevel.DEBUG:
-                console.debug(`${time.toJSON()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
+                console.debug(`${time.toPlainDateTime()} ${LogLevel[level]} [${facility}] ${message}`, ...optionalParams)
                 break
         }
     }
