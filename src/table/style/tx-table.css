@@ -190,3 +190,25 @@ span.row-head {
 .body > span.edit, .splitBody > span.edit, .body > span.edit:hover, .splitBody > span.edit:hover {
     caret-color: currentcolor;
 }
+
+.grip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    touch-action: none;
+    background: linear-gradient(135deg, transparent 0 55%, var(--tx-gray-500) 55% 62%, transparent 62% 72%, var(--tx-gray-500) 72% 79%, transparent 79%);
+}
+
+.grip.both {
+    cursor: nwse-resize;
+}
+
+.grip.horizontal {
+    cursor: ew-resize;
+}
+
+.grip.vertical {
+    cursor: ns-resize;
+}

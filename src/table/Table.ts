@@ -108,6 +108,8 @@ interface TableProps extends HTMLElementProps {
  *
  * @category View
  */
+type GripAxis = "both" | "horizontal" | "vertical"
+
 export class Table extends View {
     static maskColor = `var(--table-background)`
     static splitColor = `var(--table-background)`
@@ -148,6 +150,7 @@ export class Table extends View {
      */
     private layoutPending = false
     private resizeObserver = new ResizeObserver(() => {
+        this.updateResizeGrip()
         if (this.layoutPending && this.isRendered()) {
             this.layoutPending = false
             this.prepareCells()
@@ -192,6 +195,10 @@ export class Table extends View {
     protected splitHead?: HTMLDivElement
     protected splitBody?: HTMLDivElement
 
+    // resize grip, shown when the host's CSS resize property is set (see gripAxis())
+    protected resizeGrip: HTMLSpanElement
+    protected gripStart?: { x: number, y: number, width: number, height: number, axis: GripAxis }
+
     protected cellsToReset: HTMLSpanElement[] = []
 
     private animator = new Animator()
@@ -212,6 +219,9 @@ export class Table extends View {
         this.handleDown = this.handleDown.bind(this)
         this.handleMove = this.handleMove.bind(this)
         this.handleUp = this.handleUp.bind(this)
+        this.gripDown = this.gripDown.bind(this)
+        this.gripMove = this.gripMove.bind(this)
+        this.gripUp = this.gripUp.bind(this)
         this.setHeadingFillerSizeToScrollbarSize = this.setHeadingFillerSizeToScrollbarSize.bind(this)
         this.selectionChanged = this.selectionChanged.bind(this)
         this.modelChanged = this.modelChanged.bind(this)
@@ -221,6 +231,12 @@ export class Table extends View {
         this.body.className = "body"
         this.measure = div()
         this.measure.classList.add("measure")
+
+        this.resizeGrip = span()
+        this.resizeGrip.className = "grip"
+        this.resizeGrip.onpointerdown = this.gripDown
+        this.resizeGrip.onpointermove = this.gripMove
+        this.resizeGrip.onpointerup = this.gripUp
 
         this.onkeydown = this.hostKeyDown
         this.addEventListener("dblclick", this.doubleClick)
@@ -249,6 +265,7 @@ export class Table extends View {
         this.shadowRoot!.adoptedStyleSheets = [txTable, txScrollbar]
         this.shadowRoot!.appendChild(this.root)
         this.shadowRoot!.appendChild(this.measure)
+        this.shadowRoot!.appendChild(this.resizeGrip)
 
         // the View constructor calls setModel() before the table is built, see setModel()
         if (init?.model !== undefined) {
@@ -1296,6 +1313,56 @@ export class Table extends View {
         handle.onpointermove = this.handleMove
         handle.onpointerup = this.handleUp
         return handle
+    }
+
+    //
+    // Table Resize (grip)
+    //
+
+    // the axes the host may be resized along, as set by the CSS resize property
+    protected gripAxis(): GripAxis | undefined {
+        const resize = getComputedStyle(this).resize
+        return resize === "both" || resize === "horizontal" || resize === "vertical" ? resize : undefined
+    }
+
+    protected updateResizeGrip() {
+        const axis = this.gripAxis()
+        this.resizeGrip.style.display = axis === undefined ? "none" : ""
+        this.resizeGrip.className = axis === undefined ? "grip" : `grip ${axis}`
+    }
+
+    protected gripDown(ev: PointerEvent) {
+        const axis = this.gripAxis()
+        if (axis === undefined) {
+            return
+        }
+        ev.preventDefault()
+        const style = getComputedStyle(this)
+        this.gripStart = {
+            x: ev.clientX,
+            y: ev.clientY,
+            width: parseFloat(style.width),
+            height: parseFloat(style.height),
+            axis,
+        }
+        this.resizeGrip.setPointerCapture(ev.pointerId)
+    }
+
+    protected gripMove(ev: PointerEvent) {
+        const start = this.gripStart
+        if (start === undefined) {
+            return
+        }
+        if (start.axis !== "vertical") {
+            this.style.width = `${Math.max(0, start.width + ev.clientX - start.x)}px`
+        }
+        if (start.axis !== "horizontal") {
+            this.style.height = `${Math.max(0, start.height + ev.clientY - start.y)}px`
+        }
+    }
+
+    protected gripUp(_ev: PointerEvent) {
+        this.gripStart = undefined
     }
 
     //
