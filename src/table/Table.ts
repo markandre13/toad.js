@@ -109,8 +109,8 @@ interface TableProps extends HTMLElementProps {
  * @category View
  */
 export class Table extends View {
-    static maskColor = `#1e1e1e`
-    static splitColor = `#1e1e1e`
+    static maskColor = `var(--table-background)`
+    static splitColor = `var(--table-background)`
 
     // we can not calculate the layout when the table is not visible, hence we track the
     // visibility
@@ -855,9 +855,8 @@ export class Table extends View {
             this.logger.debug(`Table::prepareCells(): no adapter => abort`)
             return
         }
-        if (this.adapter.config.seamless) {
-            this.root.classList.add("seamless")
-        }
+        this.root.classList.toggle("seamless", this.adapter.config.seamless)
+        this.measure.classList.toggle("seamless", this.adapter.config.seamless)
         // the sizes of an element which is not rendered are not known, e.g. browsers return no
         // padding for it. resizeObserver calls prepareCells() once the table is rendered.
         if (!this.isRendered()) {
@@ -917,26 +916,27 @@ export class Table extends View {
     }
 
     /**
-     * the padding and a 1px border of a cell, as set by the stylesheet, which is
-     * subtracted from a measured size to get the size to store in a cell's style.
-     * the probes are not inside the root, so seamless tables are measured like the others
-     * and the seamless code compensates for the missing border.
+     * the padding and border of a cell, as set by the stylesheet, which is subtracted from
+     * a measured size to get the size to store in a cell's style. seamless cells have no border.
+     * the probes are not inside the root, hence they get the seamless class themselves.
      */
     measureCellAdjust() {
-        const body = this.measureAdjust("")
+        const seamless = this.adapter?.config.seamless === true
+        const body = this.measureAdjust("", seamless)
         this.WIDTH_ADJUST = body.width
         this.HEIGHT_ADJUST = body.height
-        this.colHeadAdjust = this.measureAdjust("col-head")
-        this.rowHeadAdjust = this.measureAdjust("row-head")
+        this.colHeadAdjust = this.measureAdjust("col-head", seamless)
+        this.rowHeadAdjust = this.measureAdjust("row-head", seamless)
     }
 
-    protected measureAdjust(className: string): CellAdjust {
+    protected measureAdjust(className: string, seamless: boolean): CellAdjust {
         const cell = span()
         if (className !== "") {
             cell.className = className
         }
         const container = div(cell)
         container.classList.add("measure")
+        container.classList.toggle("seamless", seamless)
         this.shadowRoot!.appendChild(container)
         const style = getComputedStyle(cell)
         const adjust = {
@@ -1158,13 +1158,13 @@ export class Table extends View {
         if (this.colHeads === undefined) {
             return
         }
-        const seam = this.adapter!.config.seamless ? 0 : 1
+        const overlap = this.adapter!.config.seamless ? 0 : 1
         let x = 0
         for (let col = 0; col < this.adapter!.colCount; ++col) {
             const child = this.measure.children[0] as HTMLSpanElement
             this.setCellSize(child, x, 0, colWidths[col], colHeadHeight)
             this.colHeads.appendChild(child)
-            x += colWidths[col] - 1 - 1 + seam
+            x += colWidths[col] - overlap
         }
 
         let filler = span()
@@ -1181,7 +1181,7 @@ export class Table extends View {
         this.colResizeHandles!.style.height = `${colHeadHeight}px`
         x = -this.HANDLE_SKEW
         for (let col = 0; col < this.adapter!.colCount; ++col) {
-            x += colWidths[col] - 1
+            x += colWidths[col] - overlap
             const handle = this.createHandle(col, x, 0, this.HANDLE_SIZE, colHeadHeight)
             this.colResizeHandles!.appendChild(handle)
         }
@@ -1202,13 +1202,13 @@ export class Table extends View {
         if (this.rowHeads === undefined) {
             return
         }
-        const seam = this.adapter!.config.seamless ? 0 : 1
+        const overlap = this.adapter!.config.seamless ? 0 : 1
         let y = 0
         for (let row = 0; row < this.adapter!.rowCount; ++row) {
             const child = this.measure.children[0] as HTMLSpanElement
             this.setCellSize(child, 0, y, rowHeadWidth, rowHeights[row])
             this.rowHeads.appendChild(child)
-            y += rowHeights[row] - 1 - 1 + seam
+            y += rowHeights[row] - overlap
         }
 
         let filler = span()
@@ -1225,7 +1225,7 @@ export class Table extends View {
         this.rowResizeHandles!.style.width = `${rowHeadWidth}px`
         y = -this.HANDLE_SKEW
         for (let row = 0; row < this.adapter!.rowCount; ++row) {
-            y += rowHeights[row] - 1
+            y += rowHeights[row] - overlap
             const rowHandle = this.createHandle(row, 0, y, rowHeadWidth, this.HANDLE_SIZE)
             this.rowResizeHandles!.appendChild(rowHandle)
         }
@@ -1243,31 +1243,18 @@ export class Table extends View {
 
     private placeBody(rowHeadWidth: number, colHeadHeight: number) {
         this.logger.debug(`Table::placeBody(...)`)
+        const overlap = this.adapter?.config.seamless ? 0 : 1
         if (this.colHeads !== undefined) {
-            if (this.adapter?.config.seamless) {
-                this.colHeads.style.height = `${colHeadHeight - 2}px`
-                this.colHeads.style.left = `${rowHeadWidth - (this.rowHeads == null ? 0 : 2)}px`
-            } else {
-                this.colHeads.style.height = `${colHeadHeight}px`
-                this.colHeads.style.left = `${rowHeadWidth - (this.rowHeads == null ? 0 : 1)}px`
-            }
+            this.colHeads.style.height = `${colHeadHeight}px`
+            this.colHeads.style.left = `${rowHeadWidth - (this.rowHeads == null ? 0 : overlap)}px`
         }
         if (this.rowHeads !== undefined) {
-            if (this.adapter?.config.seamless) {
-                this.rowHeads.style.width = `${rowHeadWidth - 2}px`
-                this.rowHeads.style.top = `${colHeadHeight - (this.colHeads == null ? 0 : 2)}px`
-            } else {
-                this.rowHeads.style.width = `${rowHeadWidth}px`
-                this.rowHeads.style.top = `${colHeadHeight - (this.colHeads == null ? 0 : 1)}px`
-            }
+            this.rowHeads.style.width = `${rowHeadWidth}px`
+            this.rowHeads.style.top = `${colHeadHeight - (this.colHeads == null ? 0 : overlap)}px`
         }
 
-        --rowHeadWidth
-        --colHeadHeight
-        if (this.adapter?.config.seamless) {
-            --rowHeadWidth
-            --colHeadHeight
-        }
+        rowHeadWidth -= overlap
+        colHeadHeight -= overlap
         if (rowHeadWidth < 0) {
             rowHeadWidth = 0
         }
@@ -1282,7 +1269,7 @@ export class Table extends View {
 
     placeBodyCells(colWidths: number[], rowHeights: number[], _colHeadHeight: number, _rowHeadWidth: number) {
         this.logger.debug(`Table::placeBodyCells(...)`)
-        const seam = this.adapter!.config.seamless ? 0 : 1
+        const overlap = this.adapter!.config.seamless ? 0 : 1
 
         let y = 0
         for (let row = 0; row < this.adapter!.rowCount; ++row) {
@@ -1291,9 +1278,9 @@ export class Table extends View {
                 const child = this.measure.children[0] as HTMLSpanElement
                 this.setCellSize(child, x, y, colWidths[col], rowHeights[row])
                 this.body.appendChild(child)
-                x += colWidths[col] - 2 + seam
+                x += colWidths[col] - overlap
             }
-            y += rowHeights[row] - 2 + seam
+            y += rowHeights[row] - overlap
         }
     }
 

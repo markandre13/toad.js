@@ -23,7 +23,7 @@ export class AnimationBase {
         this._animationFrame = this._animationFrame.bind(this)
     }
 
-    static animationFrameCount = 120
+    static animationFrameCount = 120 * 5
 
     start() {
         this.prepare()

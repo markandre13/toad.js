@@ -84,10 +84,45 @@ describe("table geometry", function () {
             root.removeProperty("--tx-table-col-head-padding")
         }
     })
-    // seamless tables do not have the border, but the adjustments still include it,
-    // the seamless code compensates for that
+    it("--tx-table-seamless-cell-padding changes the padding of the body cells of seamless tables only", async function () {
+        const root = document.documentElement.style
+        root.setProperty("--tx-table-cell-padding", "5px 5px")
+        root.setProperty("--tx-table-seamless-cell-padding", "0 3px")
+        try {
+            TableAdapter.register(SeamlessAdapter, SpreadsheetModel, SpreadsheetCell)
+            replaceChildren(document.body, <Table model={new SpreadsheetModel(2, 2)} />)
+            await sleep()
+            const table = document.querySelector("tx-table") as Table
+            const seamlessCell = new TableFriend(table).body.children[0] as HTMLElement
+            expect(px(getComputedStyle(seamlessCell).paddingTop), "seamless padding top").to.equal(0)
+            expect(px(getComputedStyle(seamlessCell).paddingLeft), "seamless padding left").to.equal(3)
+
+            TableAdapter.unbind()
+            TableAdapter.register(SpreadsheetAdapter, SpreadsheetModel, SpreadsheetCell)
+            replaceChildren(document.body, <Table model={new SpreadsheetModel(2, 2)} />)
+            await sleep()
+            const other = new TableFriend(document.querySelector("tx-table") as Table).body.children[0] as HTMLElement
+            expect(px(getComputedStyle(other).paddingTop), "padding top").to.equal(5)
+        } finally {
+            root.removeProperty("--tx-table-cell-padding")
+            root.removeProperty("--tx-table-seamless-cell-padding")
+        }
+    })
+    it("seamless body cells are as tall as the distance to the next row, without overlap or border", async function () {
+        TableAdapter.register(SeamlessAdapter, SpreadsheetModel, SpreadsheetCell)
+        replaceChildren(document.body, <Table model={new SpreadsheetModel(2, 2)} />)
+        await sleep()
+        const body = new TableFriend(document.querySelector("tx-table") as Table).body
+        const first = body.children[0].getBoundingClientRect()
+        const second = body.children[2].getBoundingClientRect()
+        expect(second.top - first.top, "distance between row 0 and row 1").to.equal(first.height)
+        expect(body.children[1].getBoundingClientRect().left - first.left, "distance between column 0 and column 1").to.equal(
+            first.width
+        )
+    })
+    // seamless tables have no border between the cells, hence the adjustments only include the padding
     for (const seamless of [false, true]) {
-        it(`WIDTH_ADJUST and HEIGHT_ADJUST match the padding and a 1px border of a cell (seamless=${seamless})`, async function () {
+        it(`WIDTH_ADJUST and HEIGHT_ADJUST match the padding and, unless seamless, a 1px border of a cell (seamless=${seamless})`, async function () {
             if (seamless) {
                 TableAdapter.register(SeamlessAdapter, SpreadsheetModel, SpreadsheetCell)
             } else {
@@ -100,8 +135,9 @@ describe("table geometry", function () {
             const cell = new TableFriend(table).body.children[0] as HTMLElement
             expect(cell, "body cell").to.not.equal(undefined)
             const style = getComputedStyle(cell)
-            const width = px(style.paddingLeft) + px(style.paddingRight) + 2
-            const height = px(style.paddingTop) + px(style.paddingBottom) + 2
+            const border = seamless ? 0 : 2
+            const width = px(style.paddingLeft) + px(style.paddingRight) + border
+            const height = px(style.paddingTop) + px(style.paddingBottom) + border
             expect(table.WIDTH_ADJUST).to.equal(width)
             expect(table.HEIGHT_ADJUST).to.equal(height)
         })

@@ -29,15 +29,31 @@ these don't seem to be in use anymore
 }
 */
 
+.toolbar {
+    margin: var(--tx-component-margin);
+}
+
 .toolbar button {
     background: var(--tx-gray-75);
     color: var(--tx-gray-800);
     border: 1px var(--tx-gray-400);
     border-style: solid solid solid none;
-    padding: 5;
+    padding: 0;
     margin: 0;
     vertical-align: middle;
-    height: 22px;
+    height: var(--tx-component-height);
+    width: var(--tx-component-height);
+}
+
+/* buttons without a left border: the padding balances the right border to center the content */
+.toolbar button:not(.left) {
+    padding-left: 1px;
+}
+
+/* as a block the icon is centered by margin: auto and not placed on the text baseline */
+.toolbar button svg {
+    display: block;
+    margin: 0 auto;
 }
 
 .toolbar button:active:hover {

@@ -435,6 +435,7 @@ export function insertColInfoCore(col: number, table: TableFriend, body: HTMLDiv
 export function useLegacyCellPadding() {
     const root = document.documentElement.style
     root.setProperty("--tx-table-cell-padding", "0 2px")
+    root.setProperty("--tx-table-seamless-cell-padding", "0 2px")
     root.setProperty("--tx-table-row-head-padding", "0 2px")
     root.setProperty("--tx-table-col-head-padding", "0 2px")
 }
@@ -451,8 +452,8 @@ export function cellAdjust(table: TableFriend) {
 export function testTableLayout() {
     const table = getTable()
 
-    // seamless cells have no border, see Table.measureCellAdjust()
-    const borderInAdjust = table.adapter.config.seamless ? 2 : 0
+    // the adjustments include the border of a cell, which seamless cells do not have, see Table.measureCellAdjust()
+    const borderInAdjust = 0
     const colHeadAdjust = table.table.colHeadAdjust
     const rowHeadAdjust = table.table.rowHeadAdjust
     const overlap = table.adapter.config.seamless ? 0 : 1
@@ -559,6 +560,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
     const adapter = table.adapter
     const body = table.body
     const adjust = cellAdjust(table)
+    const overlap = adapter.config.seamless ? 0 : 1
     // console.log(`  body has length ${body.children.length}`)
 
     const expectCol: { x: number; w: number }[] = []
@@ -572,10 +574,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
         const w = px2int(cell.style.width)
         expectCol.push({ x, w })
         // console.log(`expectCol[${col}] = {x: ${x}, w: ${w}}`)
-        x += w + adjust.width - 1
-        if (table.adapter.config.seamless) {
-            --x
-        }
+        x += w + adjust.width - overlap
     }
 
     const expectRow: { y: number; h: number }[] = []
@@ -585,10 +584,7 @@ export function validateRender(model: TestModel, print: boolean = false) {
         const h = px2int(cell.style.height)
         expectRow.push({ y, h })
         // console.log(`expectRow[${row}] = {x: ${y}, w: ${h}}`)
-        y += h + adjust.height - 1
-        if (table.adapter.config.seamless) {
-            --y
-        }
+        y += h + adjust.height - overlap
     }
 
     if (print) {

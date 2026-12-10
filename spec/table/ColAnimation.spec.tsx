@@ -1119,7 +1119,7 @@ describe("table", function () {
                     ], { seamless: true })
                     const table = getTable()
                     await sleep()
-                    const spacing = table.table.WIDTH_ADJUST - 2
+                    const spacing = table.table.WIDTH_ADJUST
 
                     expect(table.body.children).to.have.lengthOf(8)
 
@@ -1151,8 +1151,8 @@ describe("table", function () {
                     expect(bodyColInfo(1)).to.equal(`#4:${32 + 48 + 72 + 3 * spacing},0,64,18`)
 
                     // ...and are hidden by a mask
-                    expect(maskX(), "maskX before animation").to.equal(32 + 48 + 72 + 3 * spacing + 1) // FIXME?
-                    expect(maskW(), "maskW before animation").to.equal(48 + 72 + 2 * spacing + 1) // FIXME?
+                    expect(maskX(), "maskX before animation").to.equal(32 + 48 + 72 + 3 * spacing)
+                    expect(maskW(), "maskW before animation").to.equal(48 + 72 + 2 * spacing)
 
                     // WHEN we split the table for the animation
                     animation.splitVertical()
@@ -1162,7 +1162,7 @@ describe("table", function () {
                     expect(stagingColInfo(1)).to.equal(`#3:${32 + 48 + 2 * spacing},0,72,18`)
                     expect(splitColInfo(0)).to.equal(`#4:0,0,64,18`)
                     expect(splitBodyX()).to.equal(32 + 48 + 72 + 3 * spacing)
-                    expect(splitBodyW()).to.equal(64 + spacing - 1) // FIXME?
+                    expect(splitBodyW()).to.equal(64 + spacing)
 
                     // WHEN we animate
                     animation.animationFrame(1)

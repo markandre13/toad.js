@@ -1130,8 +1130,14 @@ describe("table", function () {
             await sleep()
             const table = getTable().table
             const bounds = table.getBoundingClientRect()
-            expect(bounds.width).to.equal(window.innerWidth)
-            expect(bounds.height).to.equal(window.innerHeight)
+            // the table has the height of a component (see tx-table.css) and fills the width of its containing block
+            const style = getComputedStyle(table)
+            const componentHeight = parseFloat(style.getPropertyValue("--tx-component-height"))
+            const borderWidth = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
+            const borderHeight = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+            const marginWidth = parseFloat(style.marginLeft) + parseFloat(style.marginRight)
+            expect(bounds.width).to.equal(document.documentElement.clientWidth - marginWidth)
+            expect(bounds.height).to.equal(componentHeight * 6 + borderHeight)
         })
     })
 

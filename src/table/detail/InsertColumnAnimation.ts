@@ -148,9 +148,6 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
             const cell = this.colHeads.children[0] as HTMLSpanElement
             const bounds = cell.getBoundingClientRect()
             colHeadHeight = bounds.height
-            if (this.adapter.config.seamless) {
-                colHeadHeight += 2
-            }
         }
 
         // rowHeight[] := height of each row to be inserted
@@ -226,9 +223,6 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
         // TBD
 
         this.totalSize += overlap
-        if (this.adapter.config.seamless) {
-            this.totalSize -= 2 * this.event.size
-        }
 
         // place column headers
         let x = left
@@ -238,9 +232,6 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
                 this.setCellSize(cell, x, 0, colWidth[col], colHeadHeight) // FIXME: fixed row head width
                 this.headStaging.appendChild(cell)
                 x += colWidth[col] - overlap
-                if (this.adapter.config.seamless) {
-                    x -= 2
-                }
             }
         }
 
@@ -280,17 +271,11 @@ export class InsertColumnAnimation extends InsertAnimation<InsertColEvent> {
                 this.setCellSize(cell, x, y, columnWidth, rowHeight[row])
                 this.bodyStaging.appendChild(cell)
                 y += rowHeight[row] - overlap
-                if (this.adapter.config.seamless) {
-                    y -= 2
-                }
             }
-            x += columnWidth - overlap - 2
-            if (!this.adapter.config.seamless) {
-                x += 2
-            }
-            totalWidth += columnWidth - 2
+            x += columnWidth - overlap
+            totalWidth += columnWidth - 2 * overlap
         }
-        this.totalSize = totalWidth + 2
+        this.totalSize = totalWidth + 2 * overlap
 
         this.mask = this.makeColumnMask(left, this.totalSize)
         this.bodyStaging.appendChild(this.mask)

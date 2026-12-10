@@ -18,6 +18,8 @@
 
     /* Table: padding of the cells. set it on a table (or one of its ancestors) to change the layout */
     --tx-table-cell-padding: 3px 6px;
+    /* Table: padding of the body cells of a seamless table (TableAdapterConfig.seamless), see --tx-table-cell-padding */
+    --tx-table-seamless-cell-padding: 0 3px;
     /* Table: padding of the row heads and column heads, see --tx-table-cell-padding */
     --tx-table-row-head-padding: 3px 7px;
     --tx-table-col-head-padding: 0px 6px;

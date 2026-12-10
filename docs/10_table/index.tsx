@@ -93,7 +93,7 @@ export default () => (
 
         <h4>Editable Array of Records</h4>
         <TableTool />
-        <Table style={{ width: "100%", height: "200px" }} model={dynamicSystem} />
+        <Table model={dynamicSystem} />
 
         <h4>Spreadsheet</h4>
         <p>
@@ -101,11 +101,12 @@ export default () => (
             and a SUM function for ranges which can be used like this: SUM(A1:B2, 10, C3*2).
         </p>
         <TableTool />
-        <Table style={{ width: "100%", height: "200px" }} model={spreadsheet} />
+        <Table model={spreadsheet} />
 
         <h4>Tree</h4>
         <TableTool />
-        <Table style={{ width: "320px", height: "200px" }} model={tree} />
+        <Table model={tree} />
+
         {code}
     </>
 )

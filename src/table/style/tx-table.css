@@ -1,14 +1,15 @@
 :host {
+    --table-background: var(--tx-gray-100);
     position: relative;
-    display: inline-block;
+    display: block;
     border: 1px solid var(--tx-gray-300);
     border-radius: 3px;
     /* outline-offset: -2px; */
     outline: none;
     font-family: var(--tx-font-family);
     font-size: var(--tx-font-size);
-    background: #1e1e1e;
-
+    background: var(--table-background);
+    
     /* not sure about these */
     /*
     width: 100%;
@@ -20,6 +21,11 @@
     height: -webkit-fill-available;
     height: fill-available;
     */
+
+    box-shadow: none;
+    box-sizing: content-box;
+    height: calc(var(--tx-component-height) * 6);
+    margin: var(--tx-component-margin);
 
     min-height: 50px;
     min-width: 50px;
@@ -87,9 +93,16 @@ span.row-head {
 .seamless > .rows > span,
 .seamless > .cols > .splitBody > span,
 .seamless > .rows > .splitBody > span,
-.seamless > .measure > span,
-.seamless > .staging > span {
+.seamless > .staging > span,
+.measure.seamless > span {
     border: none 0px;
+}
+
+.seamless > .body > span,
+.seamless > .body > .splitBody > span,
+.seamless > .staging > span,
+.measure.seamless > span:not(.head) {
+    padding: var(--tx-table-seamless-cell-padding);
 }
 
 .body > span:hover {

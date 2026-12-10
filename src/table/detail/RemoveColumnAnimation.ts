@@ -27,6 +27,7 @@ export class RemoveColumnAnimation extends TableAnimation {
     done = false
     colCount: number
     rowCount: number
+    overlap!: number
     animationWidth!: number
     leftSplitBody!: number
     leftMask!: number
@@ -53,7 +54,7 @@ export class RemoveColumnAnimation extends TableAnimation {
             const bounds = cell.getBoundingClientRect()
             this.initialWidth = left + bounds.width
         }
-        // this.overlap = this.adapter.config.seamless ? 0 : 1
+        this.overlap = this.adapter.config.seamless ? 0 : 1
         // this.removeAll = this.event.index >= this.adapter.rowCount
         RemoveColumnAnimation.current = this
     }
@@ -65,14 +66,10 @@ export class RemoveColumnAnimation extends TableAnimation {
     }
     firstFrame(): void {}
     animationFrame(n: number): void {
-        let a = 0
-        if (this.adapter.config.seamless) {
-            a = 1
-        }
-        this.splitBody.style.left = `${this.leftSplitBody - n * this.animationWidth + a}px`
+        this.splitBody.style.left = `${this.leftSplitBody - n * this.animationWidth}px`
         this.mask.style.left = `${this.leftMask - n * this.animationWidth}px`
         if (this.colHeads !== undefined) {
-            this.splitHead.style.left = `${this.leftSplitBody - n * this.animationWidth + a}px`
+            this.splitHead.style.left = `${this.leftSplitBody - n * this.animationWidth}px`
             this.headMask.style.left = `${this.leftMask - n * this.animationWidth}px`
         }
     }
@@ -96,7 +93,7 @@ export class RemoveColumnAnimation extends TableAnimation {
 
         let rightOfStaging =
             px2float(lastCellOfStaging.style.left) + px2float(lastCellOfStaging.style.width) + this.table.WIDTH_ADJUST
-        rightOfStaging -= 1
+        rightOfStaging -= this.overlap
         let w = rightOfStaging - px2float(firstCellOfStaging.style.left)
 
         this.animationWidth = w
@@ -128,7 +125,7 @@ export class RemoveColumnAnimation extends TableAnimation {
 
         // set the things split vertical hadn't enough information to do
         const left = px2float(this.splitBody.style.left)
-        this.splitBody.style.width = `${this.initialWidth - left - 1}px` // FIXME: this might be overlap
+        this.splitBody.style.width = `${this.initialWidth - left - this.overlap}px`
         this.leftSplitBody = left
         this.leftMask = px2float(this.mask.style.left)
 

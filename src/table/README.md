@@ -162,16 +162,17 @@ Focusing a cell sets the selection to the cell's position, found by
 
 ## Geometry constants
 
-* `WIDTH_ADJUST` and `HEIGHT_ADJUST`: the horizontal and vertical padding and
-  a 1px border of a body cell. `colHeadAdjust` and `rowHeadAdjust` (`{width,
-  height}`) do the same for column heads and row heads. They are measured from
-  the stylesheet in `prepareCells()` (`measureCellAdjust()`), so they follow the
-  CSS. `setCellSize()` picks the adjustment from the cell's class (`col-head`,
-  `row-head`, or neither for body cells) and stores `width - adjust.width` in the
-  style.
-* `overlap` is 1 pixel between neighbouring cells, or 0 when seamless.
-  Seamless cells have no border, but the adjustments still include it, and the
-  seamless code compensates for that.
+* `WIDTH_ADJUST` and `HEIGHT_ADJUST`: the horizontal and vertical padding and,
+  unless the table is seamless, a 1px border of a body cell. `colHeadAdjust` and
+  `rowHeadAdjust` (`{width, height}`) do the same for column heads and row heads.
+  They are measured from the stylesheet in `prepareCells()`
+  (`measureCellAdjust()`), so they follow the CSS. The measuring elements get
+  the `seamless` class of the table, so they are measured like the cells are
+  displayed. `setCellSize()` picks the adjustment from the cell's class
+  (`col-head`, `row-head`, or neither for body cells) and stores
+  `width - adjust.width` in the style.
+* `overlap` is 1 pixel between neighbouring cells, or 0 when seamless. A cell
+  occupies its measured size, and the next cell starts `size - overlap` further.
 
 Most layout bugs come from mixing the measured size (which includes the
 border and padding) with the size stored in the style. The row and column
@@ -179,10 +180,10 @@ code do not use the same offsets everywhere, see "Known issues".
 
 ### Customizing the cell padding
 
-The padding is set by three custom properties, defined in `style/tx.css`
-(default `4px` each):
+The padding is set by four custom properties, defined in `style/tx.css`:
 
 * `--tx-table-cell-padding`: body cells
+* `--tx-table-seamless-cell-padding`: body cells of a seamless table (`TableAdapterConfig.seamless`)
 * `--tx-table-col-head-padding`: column heads
 * `--tx-table-row-head-padding`: row heads
 

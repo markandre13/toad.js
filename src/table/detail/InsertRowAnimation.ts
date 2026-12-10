@@ -163,9 +163,6 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             const cell = this.rowHeads.children[0] as HTMLSpanElement
             const bounds = cell.getBoundingClientRect()
             rowHeadWidth = Math.max(rowHeadWidth, bounds.width)
-            if (this.adapter.config.seamless) {
-                rowHeadWidth += 2
-            }
         }
 
         // rowHeight[] := height of each row to be inserted
@@ -227,6 +224,9 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             this.body.style.left = `${rowHeadWidth - overlap}px`
             this.bodyStaging.style.left = `${rowHeadWidth - overlap}px`
         }
+        if (this.colHeads !== undefined) {
+            this.colHeads.style.left = `${this.rowHeads ? rowHeadWidth - overlap : 0}px`
+        }
 
         for (let row = 0; row < this.event.size; ++row) {
             for (let col = 0; col < this.adapter.colCount; ++col) {
@@ -259,9 +259,6 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 cell.style.width = `${colWidth[col] - this.table.WIDTH_ADJUST}px`
 
                 x += colWidth[col] - overlap
-                if (this.adapter.config.seamless) {
-                    x -= 2
-                }
                 // console.log(`cell[${idx}] to ${colWidth[col] - this.table.WIDTH_ADJUST}`)
                 ++col
                 ++idx
@@ -273,9 +270,6 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
         }
 
         this.totalSize += overlap
-        if (this.adapter.config.seamless) {
-            this.totalSize -= 2 * this.event.size
-        }
 
         // place row headers
         let y = top
@@ -286,9 +280,6 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 this.headStaging.appendChild(cell)
 
                 y += rowHeight[row] - overlap
-                if (this.adapter.config.seamless) {
-                    y -= 2
-                }
             }
         }
 
@@ -313,7 +304,6 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
             this.bodyStaging.style.top = `${colHeadHeight - overlap}px`
             this.headStaging.style.top = `${colHeadHeight - overlap}px`
             this.rowHeads.style.top = `${colHeadHeight - overlap}px`
-            this.colHeads.style.left = `${rowHeadWidth - overlap}px`
             this.colHeads.style.right = `0px`
             this.colHeads.style.height = `${colHeadHeight}px`
         }
@@ -328,14 +318,8 @@ export class InsertRowAnimation extends InsertAnimation<InsertRowEvent> {
                 this.setCellSize(cell, x, y, colWidth[col], rowHeight[row])
                 this.bodyStaging.appendChild(cell)
                 x += colWidth[col] - overlap
-                if (this.adapter.config.seamless) {
-                    x -= 2
-                }
             }
             y += rowHeight[row] - overlap
-            if (this.adapter.config.seamless) {
-                y -= 2
-            }
         }
 
         // create mask
