@@ -1,4 +1,4 @@
-import{Q as e,Z as t,bt as n,ct as r,lt as i,xt as a,yt as o}from"./index-Ng2c_aCj.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`
+import{Q as e,Z as t,bt as n,ct as r,lt as i,xt as a,yt as o}from"./index-D2RTi8rf.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> Button<span class="token punctuation">,</span> ButtonVariant <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/Button"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> Action <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/Action"</span>

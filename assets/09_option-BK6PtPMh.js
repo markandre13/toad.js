@@ -1,4 +1,4 @@
-import{bt as e,ct as t,g as n,gt as r,h as i,m as a,ot as o,xt as s,yt as c}from"./index-Ng2c_aCj.js";var l=document.createElement(`pre`);l.className=`language-tsx`,l.innerHTML=`
+import{bt as e,ct as t,g as n,gt as r,h as i,m as a,ot as o,xt as s,yt as c}from"./index-D2RTi8rf.js";var l=document.createElement(`pre`);l.className=`language-tsx`,l.innerHTML=`
 <span class="token keyword">import</span> <span class="token punctuation">{</span> EnumModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/EnumModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> ComboBox <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/ComboBox"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>

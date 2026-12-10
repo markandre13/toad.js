@@ -1,4 +1,4 @@
-import{$ as e,at as t,bt as n,ct as r,it as i,rt as a,xt as o,yt as s}from"./index-Ng2c_aCj.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
+import{$ as e,at as t,bt as n,ct as r,it as i,rt as a,xt as o,yt as s}from"./index-D2RTi8rf.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
 <span class="token keyword">import</span> <span class="token punctuation">{</span> EmailModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/EmailModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> NumberModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/NumberModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>

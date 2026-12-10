@@ -1,4 +1,4 @@
-import{_ as e,b as t,bt as n,v as r,xt as i,y as a,yt as o}from"./index-Ng2c_aCj.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`
+import{_ as e,b as t,bt as n,v as r,xt as i,y as a,yt as o}from"./index-D2RTi8rf.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`
 
 <span class="token keyword">import</span> <span class="token punctuation">{</span> BooleanModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/BooleanModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> Checkbox <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/Checkbox"</span>
