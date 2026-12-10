@@ -11,6 +11,7 @@
 }
 
 :host(.tx-checkbox) > input {
+    display: block; /* inline would sit on the text baseline, 1px below the top of the host */
     box-sizing: border-box;
     width: 14px;
     height: 14px;
