@@ -1814,7 +1814,7 @@ export class Table extends View {
                 const y = px2float(c.style.top)
                 c.style.top = `${y - top}px`
             }
-            this.splitBody.style.backgroundColor = "#f80" // #1e1e1e
+            this.splitBody.style.backgroundColor = "#1e1e1e"
             this.splitBody.style.top = `${top}px`
             this.splitBody.style.height = `${b.height - top}px`
         } else if (this.body.children.length > 0) {
