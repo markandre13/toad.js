@@ -74,10 +74,12 @@ export class TextField extends ModelView<TextFieldModel> {
         }
         if (e.deltaY > 0 && "decrement" in this.model) {
             e.preventDefault()
+            this.focus()
             this.model.decrement()
         }
         if (e.deltaY < 0 && "increment" in this.model) {
             e.preventDefault()
+            this.focus()
             this.model.increment()
         }
     }
