@@ -188,6 +188,7 @@ export class Table extends View {
     protected deltaSplitBody?: number
     protected deltaColumn?: number
     protected deltaSplitHead?: number
+    protected splitBodyOrigin = 0 // row resize: top of splitBody before it is moved by the handle
     protected splitHead?: HTMLDivElement
     protected splitBody?: HTMLDivElement
 
@@ -1234,7 +1235,7 @@ export class Table extends View {
         filler.classList.add("head", "row-head")
         filler.classList.add("fill")
         filler.style.left = `0`
-        filler.style.top = `${y}0px`
+        filler.style.top = `${y}px`
         filler.style.width = `${rowHeadWidth}px`
         filler.style.height = `256px`
         this.rowResizeHandles!.appendChild(filler)
@@ -1335,6 +1336,7 @@ export class Table extends View {
             const cell = this.rowHeads!.children[this.handleIndex - 1] as HTMLSpanElement
             this.deltaColumn = ev.clientY - px2float(cell.style.height)
             this.splitHorizontal(this.handleIndex!)
+            this.splitBodyOrigin = px2float(this.splitBody!.style.top) || 0
         }
     }
 
@@ -1369,7 +1371,7 @@ export class Table extends View {
             }
             this.handle!.style.top = `${clientY - this.deltaHandle!}px`
             this.splitHead!.style.top = `${clientY - this.deltaSplitHead!}px`
-            this.splitBody!.style.top = `${clientY - this.deltaSplitBody!}px`
+            this.splitBody!.style.top = `${this.splitBodyOrigin + clientY - this.deltaSplitBody!}px`
             const h = this.handleIndex!
                 // adjust row head height
                 ; (this.rowHeads!.children[h - 1] as HTMLSpanElement).style.height = `${clientY - this.deltaColumn!}px`
@@ -1805,12 +1807,11 @@ export class Table extends View {
 
         if (this.splitBody.children.length > 0) {
             // console.log("[0]")
-            idx = this.splitBody.children.length - 1
-            const last = this.splitBody.children[idx] as HTMLElement
-            const top = px2int(last.style.top)
+            const first = this.splitBody.children[0] as HTMLElement
+            const top = px2float(first.style.top)
             for (let i = 0; i < this.splitBody.children.length; ++i) {
                 const c = this.splitBody.children[i] as HTMLElement
-                const y = px2int(c.style.top)
+                const y = px2float(c.style.top)
                 c.style.top = `${y - top}px`
             }
             this.splitBody.style.backgroundColor = "#f80" // #1e1e1e
@@ -1878,7 +1879,7 @@ export class Table extends View {
             for (let col = 0; col < colCount; ++col) {
                 const cell = this.splitBody!.children[0] as HTMLSpanElement
                 const top = px2float(cell.style.top)
-                cell.style.top = `${top + delta}px`
+                cell.style.top = `${top + this.splitBodyOrigin + delta}px`
                 // console.log(`[${col},${row}] adjusted top of ${cell.innerText}`)
                 this.body.appendChild(cell)
             }
