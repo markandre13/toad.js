@@ -417,9 +417,10 @@ describe("view", function() {
             
             it("shortcut is shown aligned to the right border", async function() {
                 renderMenu()
-                user.move(findMenuButton("edit"))
+                let edit = findMenuButton("edit")
+                user.move(edit)
                 user.down()
-                await sleep()
+                await untilPopupIsPlaced(edit)
 
                 let undo = findMenuButton("undo")
                 let shortcut = undo.shadowRoot!.querySelector(".shortcut") as HTMLElement
@@ -740,6 +741,14 @@ describe("view", function() {
             return button.popup.style.display != "none"
         }
         
+        // the popup is placed by a timer after it is shown, it becomes visible (opacity 1) when placed
+        async function untilPopupIsPlaced(button: MenuButton) {
+            for (let i = 0; i < 100 && button.popup?.popup.style.opacity !== "1"; ++i) {
+                await sleep(10)
+            }
+            expect(button.popup?.popup.style.opacity).to.equal("1")
+        }
+
         function buttonIsActive(button: MenuButton): boolean {
             return button.classList.contains("active")
         }
