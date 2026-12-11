@@ -21,10 +21,16 @@ import { Signal } from "../reactive/Signal"
 import { ValueModel, VALUE_LOADING, VALUE_UNKNOWN, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 /**
- * Converter is updated whenever one of it's dependant models changes.
+ * Presents the value of a source model in another form, e.g. as text.
+ *
+ * Special values of the source (VALUE_UNKNOWN and VALUE_LOADING) are passed through in both directions:
+ * the converter is unknown or loading when the source is, and setting it to a special value sets the
+ * source to that value. Subclasses only convert the values in between.
+ *
+ * Converter is updated whenever the source changes.
  */
-export abstract class Converter<T> extends ValueModel<T, void, ValueModelOptions<T>> {
-    constructor(options?: ValueModelOptions<T>) {
+export abstract class Converter<T, S = any> extends ValueModel<T, void, ValueModelOptions<T>> {
+    constructor(protected source: ValueModel<S, any, any>, options?: ValueModelOptions<T>) {
         super(undefined as unknown as T, options)
         queueMicrotask(() => {
             evaluateAndDiscoverDependencies(this.signal as Signal<void>, () => this.output())
@@ -34,34 +40,34 @@ export abstract class Converter<T> extends ValueModel<T, void, ValueModelOptions
         const value = this.evaluate()
         return isSpecialValue(value) ? undefined as unknown as T : value
     }
-    /**
-     * the converter is unknown or loading when either it has been set to a special value
-     * or output() returns one
-     */
+    override set value(value: T | SpecialValue) {
+        this.source.value = isSpecialValue(value) ? value : this.revert(value)
+    }
     override isUnknown(): boolean {
         return this.evaluate() === VALUE_UNKNOWN
     }
     override isLoading(): boolean {
         return this.evaluate() === VALUE_LOADING
     }
+
+    /**
+     * the converted value of the source or the special value of the source
+     */
+    protected output(): T | SpecialValue {
+        const value = this.source.valueOrSpecial
+        return isSpecialValue(value) ? value : this.convert(value)
+    }
     protected evaluate(): T | SpecialValue {
         produceValue(this.signal)
-        if (this.hasSpecialValue()) {
-            return this._value as SpecialValue
-        }
         return evaluateAndDiscoverDependencies(this.signal as Signal<void>, () => this.output())
     }
-    override set value(value: T | SpecialValue) {
-        if (isSpecialValue(value)) {
-            this.setSpecialValue(value)
-            return
-        }
-        this._value = value
-        this.input(value)
-    }
+
     /**
-     * returns the converted value or VALUE_UNKNOWN or VALUE_LOADING when the source has such a value
+     * converts a value of the source into the value of the converter
      */
-    abstract output(): T | SpecialValue
-    abstract input(value: T): void
+    abstract convert(value: S): T
+    /**
+     * converts a value of the converter into a value for the source
+     */
+    abstract revert(value: T): S
 }
