@@ -434,6 +434,19 @@ describe("view", function() {
                 user.up()
             })
 
+            it("removing the menubar while a popup is open releases the keyboard", async function() {
+                renderMenu()
+                let edit = findMenuButton("edit")
+                user.move(edit)
+                user.down()
+                user.up()
+                expect(buttonHasPopup(edit)).to.equal(true)
+                expect(MenuButton.keyActive).to.equal(edit)
+
+                replaceChildren(document.body, <div />)
+                expect(MenuButton.keyActive).to.be.undefined
+            })
+
             it("element order", function() {
                 replaceChildren(document.body, <div>
                     <div id="first">

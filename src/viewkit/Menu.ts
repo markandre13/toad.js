@@ -116,6 +116,10 @@ export class Menu extends MenuButtonContainer {
         super.disconnectedCallback()
         window.removeEventListener("blur", this.onWindowBlur)
         menus.delete(this)
+        // a popup that is still open when the menu is removed never deactivates, so release the keyboard here
+        if (MenuButton.keyActive && !MenuButton.keyActive.isConnected) {
+            MenuButton.dropKeyboard()
+        }
         if (menus.size === 0) {
             document.removeEventListener("keydown", onShortcut, { capture: true })
         }
