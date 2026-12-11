@@ -61,6 +61,29 @@ export class FormHelp<T> extends ModelView<Model<T>> {
     }
 }
 
+/**
+ * the label, the field and the help of a form item
+ *
+ * @param label set to false when the field shows its own label, e.g. a button
+ */
+export function formItem(model: Model<any>, field: JSX.Element, options?: { label?: boolean }) {
+    if (options?.label === false) {
+        return (
+            <>
+                <FormField>{field}</FormField>
+                <FormHelp model={model} />
+            </>
+        )
+    }
+    return (
+        <>
+            <FormLabel model={model} />
+            <FormField>{field}</FormField>
+            <FormHelp model={model} />
+        </>
+    )
+}
+
 View.define("tx-form", Form)
 
 // View.define("tx-formlabel", FormLabel)
