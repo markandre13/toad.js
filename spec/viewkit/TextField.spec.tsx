@@ -2,6 +2,8 @@ import { expect } from "chai"
 import { txBase, txDark, txStatic } from "@toad/util/loadStyle"
 
 import { TextModel } from "@toad/appkit/TextModel"
+import { Converter } from "@toad/appkit/Converter"
+import { VALUE_LOADING, VALUE_UNKNOWN, type SpecialValue } from "@toad/appkit/ValueModel"
 import { TextField } from "@toad/viewkit/TextField"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { LengthModel } from "@toad/appkit/units/LengthModel"
@@ -97,6 +99,34 @@ describe("view", function () {
 
                     let view = document.body.children[0]
                     expect(view.getAttribute("value")).to.equal("alpha")
+                })
+            })
+            describe("converter with special output", function () {
+                class Special extends Converter<string> {
+                    constructor(private special: SpecialValue) {
+                        super()
+                    }
+                    output(): string | SpecialValue {
+                        return this.special
+                    }
+                    input() {}
+                }
+                it("shows an empty field and does not throw", function () {
+                    replaceChildren(document.body, <TextField model={new Special(VALUE_UNKNOWN)} />)
+                    const view = document.body.children[0] as TextField
+                    expect(view.input.value).to.equal("")
+                })
+                it("marks an unknown output as unknown", function () {
+                    replaceChildren(document.body, <TextField model={new Special(VALUE_UNKNOWN)} />)
+                    const view = document.body.children[0] as TextField
+                    expect(view.input.classList.contains("tx-unknown")).to.be.true
+                    expect(view.input.hasAttribute("disabled")).to.be.false
+                })
+                it("marks a loading output as loading and disabled", function () {
+                    replaceChildren(document.body, <TextField model={new Special(VALUE_LOADING)} />)
+                    const view = document.body.children[0] as TextField
+                    expect(view.input.classList.contains("tx-loading")).to.be.true
+                    expect(view.input.hasAttribute("disabled")).to.be.true
                 })
             })
             describe("placeholder", function () {

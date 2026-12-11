@@ -220,8 +220,8 @@ export class ValueModel<V, E = void, O extends ValueModelOptions<V> = ValueModel
      * marks element as showing a special value (tx-unknown or tx-loading) or removes the marks
      */
     applySpecialStyle(element: HTMLElement) {
-        element.classList.toggle("tx-unknown", this._value === VALUE_UNKNOWN)
-        element.classList.toggle("tx-loading", this._value === VALUE_LOADING)
+        element.classList.toggle("tx-unknown", this.isUnknown())
+        element.classList.toggle("tx-loading", this.isLoading())
     }
 
     //

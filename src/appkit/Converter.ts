@@ -18,7 +18,7 @@
 
 import { evaluateAndDiscoverDependencies, produceValue } from "../reactive/Computed"
 import { Signal } from "../reactive/Signal"
-import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, VALUE_LOADING, VALUE_UNKNOWN, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 /**
  * Converter is updated whenever one of it's dependant models changes.
@@ -31,9 +31,23 @@ export abstract class Converter<T> extends ValueModel<T, void, ValueModelOptions
         })
     }
     override get value(): T {
+        const value = this.evaluate()
+        return isSpecialValue(value) ? undefined as unknown as T : value
+    }
+    /**
+     * the converter is unknown or loading when either it has been set to a special value
+     * or output() returns one
+     */
+    override isUnknown(): boolean {
+        return this.evaluate() === VALUE_UNKNOWN
+    }
+    override isLoading(): boolean {
+        return this.evaluate() === VALUE_LOADING
+    }
+    protected evaluate(): T | SpecialValue {
         produceValue(this.signal)
         if (this.hasSpecialValue()) {
-            return undefined as unknown as T
+            return this._value as SpecialValue
         }
         return evaluateAndDiscoverDependencies(this.signal as Signal<void>, () => this.output())
     }
@@ -45,6 +59,9 @@ export abstract class Converter<T> extends ValueModel<T, void, ValueModelOptions
         this._value = value
         this.input(value)
     }
-    abstract output(): T
+    /**
+     * returns the converted value or VALUE_UNKNOWN or VALUE_LOADING when the source has such a value
+     */
+    abstract output(): T | SpecialValue
     abstract input(value: T): void
 }
