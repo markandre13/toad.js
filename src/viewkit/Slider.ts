@@ -64,6 +64,9 @@ export class Slider extends View {
         rail.classList.add("tx-rail")
         track.classList.add("tx-track")
 
+        container.onwheel = (ev: WheelEvent) => {
+            this.wheel(ev)
+        }
         container.onpointerdown = (ev: PointerEvent) => {
             if ((ev.target as Element).closest(".tx-thumb")) {
                 return
@@ -230,9 +233,29 @@ export class Slider extends View {
     }
 
     /**
+     * like TextField: the wheel increments or decrements the knob nearest to the pointer
+     */
+    protected wheel(ev: WheelEvent) {
+        const knob = this.knobAt(ev)
+        if (knob === undefined || knob.model.enabled !== true) {
+            return
+        }
+        if (ev.deltaY > 0) {
+            ev.preventDefault()
+            knob.slider.focus()
+            knob.model.decrement()
+        }
+        if (ev.deltaY < 0) {
+            ev.preventDefault()
+            knob.slider.focus()
+            knob.model.increment()
+        }
+    }
+
+    /**
      * the value of 'model' at the pointer position, limited to the range of the model
      */
-    protected valueAt(ev: PointerEvent, model: NumericModel<any>): number {
+    protected valueAt(ev: MouseEvent, model: NumericModel<any>): number {
         const b = this.getBoundingClientRect()
         const min = model.min!
         const max = model.max!
@@ -248,7 +271,7 @@ export class Slider extends View {
     /**
      * the knob whose value is closest to the pointer position, knobs with an unknown value are the last choice
      */
-    protected knobAt(ev: PointerEvent): Knob | undefined {
+    protected knobAt(ev: MouseEvent): Knob | undefined {
         let nearest: Knob | undefined = this.knob[0]
         let nearestDistance = Infinity
         for (const knob of this.knob) {

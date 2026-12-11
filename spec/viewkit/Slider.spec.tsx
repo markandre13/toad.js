@@ -95,6 +95,53 @@ describe("slider pointer", function () {
     })
 })
 
+describe("slider scroll wheel", function () {
+    function wheel(target: Element, deltaY: number, clientX: number, clientY: number) {
+        target.dispatchEvent(new WheelEvent("wheel", { deltaY, clientX, clientY, bubbles: true, cancelable: true, composed: true }))
+    }
+    function rail(slider: HTMLElement): HTMLElement {
+        return slider.shadowRoot!.querySelector(".tx-space") as HTMLElement
+    }
+
+    it("wheel down decrements and wheel up increments the value", function () {
+        const model = new NumberModel(50, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+        wheel(rail(slider), 1, b.x + b.width / 2, b.y + b.height / 2)
+        expect(model.value).to.equal(49)
+        wheel(rail(slider), -1, b.x + b.width / 2, b.y + b.height / 2)
+        wheel(rail(slider), -1, b.x + b.width / 2, b.y + b.height / 2)
+        expect(model.value).to.equal(51)
+    })
+    it("the wheel does nothing for a disabled model", function () {
+        const model = new NumberModel(50, { min: 0, max: 100, step: 1, enabled: false })
+        replaceChildren(document.body, <div style={{ width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+        wheel(rail(slider), -1, b.x + b.width / 2, b.y + b.height / 2)
+        expect(model.value).to.equal(50)
+    })
+    it("the wheel does nothing for an unknown value", function () {
+        const model = new NumberModel(VALUE_UNKNOWN as any, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ width: "400px" }}><Slider model={model} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+        wheel(rail(slider), -1, b.x + b.width / 2, b.y + b.height / 2)
+        expect(model.isUnknown()).to.be.true
+    })
+    it("with a range the wheel changes the knob nearest to the pointer", function () {
+        const low = new NumberModel(20, { min: 0, max: 100, step: 1 })
+        const high = new NumberModel(70, { min: 0, max: 100, step: 1 })
+        replaceChildren(document.body, <div style={{ width: "400px" }}><Slider model={[low, high]} /></div>)
+        const slider = document.body.querySelector("tx-slider") as HTMLElement
+        const b = slider.getBoundingClientRect()
+        wheel(rail(slider), -1, b.x + b.width * 0.7, b.y + b.height / 2)
+        expect(high.value).to.equal(71)
+        expect(low.value).to.equal(20)
+    })
+})
+
 describe("slider special values", function () {
     it("keeps the knob in place while the value is VALUE_UNKNOWN", function () {
         const model = new NumberModel(20, { min: 0, max: 100, step: 1 })
