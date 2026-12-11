@@ -17,18 +17,38 @@
  */
 
 import { produceValue } from "../reactive/Computed"
+import { ALL } from "./Model"
 import { ValueModel, isSpecialValue, VALUE, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 export type StringFunction = () => string
 
+export interface TextModelOptions extends ValueModelOptions<string> {
+    /**
+     * text a view shows while the value is empty
+     */
+    placeholder?: string
+}
+
 /**
  * @category Application Model
  */
-export class TextModel extends ValueModel<string, void, ValueModelOptions<string>> {
+export class TextModel extends ValueModel<string, void, TextModelOptions> {
     private _promise?: StringFunction
 
-    constructor(value: string | SpecialValue = "", options?: ValueModelOptions<string>) {
+    constructor(value: string | SpecialValue = "", options?: TextModelOptions) {
         super(value, options)
+    }
+
+    set placeholder(placeholder: string | undefined) {
+        if (this.options?.placeholder === placeholder) return
+        if (this.options === undefined) {
+            this.options = {}
+        }
+        this.options.placeholder = placeholder
+        this.signal.emit({ type: ALL })
+    }
+    get placeholder(): string | undefined {
+        return this.options?.placeholder
     }
 
     /**

@@ -157,5 +157,37 @@ describe("TextModel", function () {
                 expect(model.promise()).to.equal("world")
             })
         })
+        describe("placeholder", () => {
+            it("is undefined by default", () => {
+                const model = new TextModel()
+                expect(model.placeholder).to.be.undefined
+            })
+            it("initializable via constructor", () => {
+                const model = new TextModel("", { placeholder: "enter a name" })
+                expect(model.placeholder).to.equal("enter a name")
+            })
+            it("does not change the value", () => {
+                const model = new TextModel("", { placeholder: "enter a name" })
+                expect(model.value).to.equal("")
+            })
+            it("setting it emits one event", () => {
+                const model = new TextModel()
+                const events = collectEvents(model)
+                model.placeholder = "enter a name"
+                expect(model.placeholder).to.equal("enter a name")
+                expect(events).to.have.length(1)
+            })
+            it("setting the same placeholder emits no event", () => {
+                const model = new TextModel("", { placeholder: "enter a name" })
+                const events = collectEvents(model)
+                model.placeholder = "enter a name"
+                expect(events).to.have.length(0)
+            })
+            it("can be removed by setting it to undefined", () => {
+                const model = new TextModel("", { placeholder: "enter a name" })
+                model.placeholder = undefined
+                expect(model.placeholder).to.be.undefined
+            })
+        })
     })
 })

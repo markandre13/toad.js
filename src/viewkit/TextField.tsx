@@ -133,6 +133,7 @@ export class TextField extends ModelView<TextFieldModel> {
             this.setAttribute("disabled", "disabled")
         }
         this.model.applyStyle(this.input)
+        this.input.placeholder = (this.model instanceof TextModel ? this.model.placeholder : undefined) ?? ""
 
         // in case there is an error, keep the value so that the user can edit it
         if (this.model.error !== undefined) {

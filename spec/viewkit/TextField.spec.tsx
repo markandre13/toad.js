@@ -99,6 +99,37 @@ describe("view", function () {
                     expect(view.getAttribute("value")).to.equal("alpha")
                 })
             })
+            describe("placeholder", function () {
+                it("is shown in the input when the model has one", function () {
+                    const model = new TextModel("", { placeholder: "enter a name" })
+
+                    replaceChildren(document.body, <TextField model={model} />)
+
+                    const input = (document.body.children[0] as TextField).input
+                    expect(input.placeholder).to.equal("enter a name")
+                })
+                it("follows changes of the model", function () {
+                    const model = new TextModel("")
+
+                    replaceChildren(document.body, <TextField model={model} />)
+                    const input = (document.body.children[0] as TextField).input
+                    expect(input.placeholder).to.equal("")
+
+                    model.placeholder = "enter a name"
+                    expect(input.placeholder).to.equal("enter a name")
+
+                    model.placeholder = undefined
+                    expect(input.placeholder).to.equal("")
+                })
+                it("is empty for models without a placeholder", function () {
+                    const model = new NumberModel(0.5)
+
+                    replaceChildren(document.body, <TextField model={model} />)
+
+                    const input = (document.body.children[0] as TextField).input
+                    expect(input.placeholder).to.equal("")
+                })
+            })
         })
         describe("UnitModel", function () {
             it("displays value with symbol", function () {
