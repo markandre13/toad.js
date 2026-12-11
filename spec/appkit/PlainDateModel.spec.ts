@@ -1,5 +1,5 @@
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
-import { VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
+import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { getUrlHashValue, setUrlHashValue } from "@toad/util/urlHash"
 import { afterEach, describe, expect, it } from "vitest"
 import { Temporal } from "temporal-polyfill"
@@ -129,6 +129,91 @@ describe("PlainDateModel", () => {
             model.value = Temporal.PlainDate.from("1969-07-20")
             model.value = VALUE_UNKNOWN
             expect(localStorage.getItem(key)).to.equal("1969-07-20")
+        })
+    })
+
+    describe("constructor types", () => {
+        it("accepts a string in ISO format", () => {
+            expect(new PlainDateModel("1969-07-20").value.toString()).to.equal("1969-07-20")
+        })
+        it("accepts a Temporal.PlainDateLike object", () => {
+            expect(new PlainDateModel({ year: 1969, month: 7, day: 20 }).value.toString()).to.equal("1969-07-20")
+        })
+        it("accepts a Temporal.PlainDate", () => {
+            expect(new PlainDateModel(Temporal.PlainDate.from("1969-07-20")).value.toString()).to.equal("1969-07-20")
+        })
+        it("accepts undefined and uses today", () => {
+            expect(new PlainDateModel(undefined).value.toString()).to.equal(Temporal.Now.plainDateISO().toString())
+        })
+        it("accepts VALUE_UNKNOWN and VALUE_LOADING", () => {
+            expect(new PlainDateModel(VALUE_UNKNOWN).isUnknown()).to.be.true
+            expect(new PlainDateModel(VALUE_LOADING).isLoading()).to.be.true
+        })
+        it("accepts a string together with options", () => {
+            const model = new PlainDateModel("1969-07-20", { label: "moon landing" })
+            expect(model.value.toString()).to.equal("1969-07-20")
+            expect(model.label).to.equal("moon landing")
+        })
+        it("accepts VALUE_UNKNOWN together with options", () => {
+            const model = new PlainDateModel(VALUE_UNKNOWN, { label: "moon landing" })
+            expect(model.isUnknown()).to.be.true
+            expect(model.label).to.equal("moon landing")
+        })
+        it("throws for a string that is not a date", () => {
+            expect(() => new PlainDateModel("not a date")).to.throw()
+        })
+    })
+
+    describe("special values: methods and getters", () => {
+        it("add(), subtract() and set() do nothing while the value is VALUE_UNKNOWN", () => {
+            const model = new PlainDateModel(VALUE_UNKNOWN)
+            model.add({ days: 4 })
+            model.subtract({ days: 4 })
+            model.set({ day: 1 })
+            expect(model.isUnknown()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("add() does nothing while the value is VALUE_LOADING", () => {
+            const model = new PlainDateModel(VALUE_LOADING)
+            model.add({ days: 4 })
+            expect(model.isLoading()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("the getters return undefined while the value is special", () => {
+            const model = new PlainDateModel(VALUE_UNKNOWN)
+            expect(model.year).to.be.undefined
+            expect(model.month).to.be.undefined
+            expect(model.day).to.be.undefined
+            expect(model.dayOfWeek).to.be.undefined
+            expect(model.daysInMonth).to.be.undefined
+        })
+        it("toLocaleString() returns undefined while the value is special", () => {
+            expect(new PlainDateModel(VALUE_UNKNOWN).toLocaleString("en-US")).to.be.undefined
+        })
+        it("methods work again once the value is a date", () => {
+            const model = new PlainDateModel(VALUE_UNKNOWN)
+            model.value = Temporal.PlainDate.from("1969-07-16")
+            model.add({ days: 4 })
+            expect(model.value.toString()).to.equal("1969-07-20")
+        })
+    })
+
+    describe("special values", () => {
+        it("PlainDateModel(VALUE_UNKNOWN) is unknown", () => {
+            const model = new PlainDateModel(VALUE_UNKNOWN)
+            expect(model.isUnknown()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("PlainDateModel(VALUE_LOADING) is loading", () => {
+            const model = new PlainDateModel(VALUE_LOADING)
+            expect(model.isLoading()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("a special value can be replaced by a date", () => {
+            const model = new PlainDateModel(VALUE_LOADING)
+            model.value = Temporal.PlainDate.from("1969-07-20")
+            expect(model.isLoading()).to.be.false
+            expect(model.value.toString()).to.equal("1969-07-20")
         })
     })
 

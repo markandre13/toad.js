@@ -1,4 +1,4 @@
-import { ValueModel, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 import { Temporal } from "temporal-polyfill"
 
 export type PlainDateModelOptions = ValueModelOptions<Temporal.PlainDate>
@@ -20,27 +20,31 @@ function toPlainDate(value?: Temporal.PlainDate | Temporal.PlainDateLike | strin
  * and mutating it while in FP we expose but never mutate it.
  */
 export class PlainDateModel extends ValueModel<Temporal.PlainDate, void, PlainDateModelOptions> {
-    constructor(value?: Temporal.PlainDate | Temporal.PlainDateLike | string, options?: PlainDateModelOptions) {
-        super(toPlainDate(value), options)
+    constructor(value?: Temporal.PlainDate | Temporal.PlainDateLike | string | SpecialValue, options?: PlainDateModelOptions) {
+        super(isSpecialValue(value) ? value : toPlainDate(value), options)
     }
 
+    // while the value is VALUE_UNKNOWN or VALUE_LOADING the methods do nothing and the getters return undefined
     add(item: Temporal.Duration | Temporal.DurationLike | string) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.add(item)
     }
     subtract(item: Temporal.Duration | Temporal.DurationLike | string) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.subtract(item)
     }
     set(dateLike: Parameters<Temporal.PlainDate["with"]>[0], options?: Parameters<Temporal.PlainDate["with"]>[1]) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.with(dateLike, options)
     }
-    get year() { return this.value.year }
-    get month() { return this.value.month }
-    get day() { return this.value.day }
-    get dayOfWeek() { return this.value.dayOfWeek }
-    get daysInMonth() { return this.value.daysInMonth }
+    get year() { return this.value?.year }
+    get month() { return this.value?.month }
+    get day() { return this.value?.day }
+    get dayOfWeek() { return this.value?.dayOfWeek }
+    get daysInMonth() { return this.value?.daysInMonth }
 
     override toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
-        return this.value.toLocaleString(locales, options)
+        return this.value?.toLocaleString(locales, options)
     }
 
     protected override encodeUrl(): string {

@@ -1,9 +1,10 @@
 import { Temporal } from "temporal-polyfill"
-import { ValueModel, type ValueModelOptions } from "./ValueModel"
+import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 export type ZonedDateTimeModelOptions = ValueModelOptions<Temporal.ZonedDateTime>
 
 const isModelOption = (value: any): value is ZonedDateTimeModelOptions =>
+    typeof value === 'object' && (
     'enabled' in value ||
     'color' in value ||
     'label' in value ||
@@ -12,6 +13,7 @@ const isModelOption = (value: any): value is ZonedDateTimeModelOptions =>
     'default' in value ||
     'local' in value ||
     'fragment' in value
+    )
 
 const isZonedDateTimeLike = (value: any): value is Temporal.ZonedDateTimeLike =>
     'era' in value ||
@@ -41,12 +43,14 @@ const isZonedDateTimeLike = (value: any): value is Temporal.ZonedDateTimeLike =>
  * and mutating it while in FP we expose but never mutate it.
  */
 export class ZonedDateTimeModel extends ValueModel<Temporal.ZonedDateTime, void, ZonedDateTimeModelOptions> {
-    constructor(valueOrOptions?: Temporal.ZonedDateTimeLike | ZonedDateTimeModel | ZonedDateTimeModelOptions, options?: ZonedDateTimeModelOptions) {
-        let value: Temporal.ZonedDateTime
+    constructor(valueOrOptions?: Temporal.ZonedDateTimeLike | ZonedDateTimeModel | ZonedDateTimeModelOptions | SpecialValue, options?: ZonedDateTimeModelOptions) {
+        let value: Temporal.ZonedDateTime | SpecialValue
         if (valueOrOptions === undefined) {
             value = Temporal.Now.zonedDateTimeISO()
+        } else if (isSpecialValue(valueOrOptions)) {
+            value = valueOrOptions
         } else if (valueOrOptions instanceof ZonedDateTimeModel) {
-            value = valueOrOptions.value
+            value = valueOrOptions.valueOrSpecial
         } else if (isModelOption(valueOrOptions)) {
             options = valueOrOptions
             value = Temporal.Now.zonedDateTimeISO()
@@ -57,36 +61,44 @@ export class ZonedDateTimeModel extends ValueModel<Temporal.ZonedDateTime, void,
         }
         super(value, options)
     }
+    // while the value is VALUE_UNKNOWN or VALUE_LOADING the methods and setters do nothing,
+    // the getters return undefined and compare() returns NaN
     add(item: Temporal.Duration | Temporal.DurationLike | string) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.add(item)
     }
     subtract(item: Temporal.Duration | Temporal.DurationLike | string) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.subtract(item)
     }
     set(zonedDateTimeLike: Parameters<Temporal.ZonedDateTime["with"]>[0], options?: Parameters<Temporal.ZonedDateTime["with"]>[1]) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.with(zonedDateTimeLike, options)
     }
     compare(rhl: ZonedDateTimeModel): number {
+        if (this.hasSpecialValue() || rhl.hasSpecialValue()) return NaN
         return Temporal.ZonedDateTime.compare(this.value, rhl.value)
     }
-    get year() { return this.value.year }
-    get month() { return this.value.month }
-    get day() { return this.value.day }
-    get dayOfWeek() { return this.value.dayOfWeek }
-    get daysInMonth() { return this.value.daysInMonth }
-    get hour(): number { return this.value.hour }
+    get year() { return this.value?.year }
+    get month() { return this.value?.month }
+    get day() { return this.value?.day }
+    get dayOfWeek() { return this.value?.dayOfWeek }
+    get daysInMonth() { return this.value?.daysInMonth }
+    get hour(): number { return this.value?.hour }
     set hour(hour: number) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.with({ hour })
     }
-    get minute(): number { return this.value.minute }
+    get minute(): number { return this.value?.minute }
     set minute(minute: number) {
+        if (this.hasSpecialValue()) return
         this.value = this.value.with({ minute })
     }
     override toLocaleString(locales?: Intl.LocalesArgument, options?: Intl.DateTimeFormatOptions): string {
-        return this.value.toLocaleString(locales, options)
+        return this.value?.toLocaleString(locales, options)
     }
     toJSON() {
-        return this.value.toInstant().toJSON()
+        return this.value?.toInstant().toJSON()
     }
 
     protected override encodeUrl(): string {

@@ -1,5 +1,5 @@
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
-import { VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
+import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { effect } from "@toad/reactive/Computed"
 import { getUrlHashValue, setUrlHashValue } from "@toad/util/urlHash"
 import { afterEach, describe, expect, it } from "vitest"
@@ -67,6 +67,129 @@ describe("ZonedDateTimeModel", () => {
 
         expect(value.dayOfYear).to.equal(yesterday.dayOfYear)
         expect(value.year).to.equal(yesterday.year)
+    })
+
+    describe("constructor types", () => {
+        it("accepts a string in ISO format with time zone", () => {
+            const model = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]")
+            expect(model.value.toString()).to.equal("1969-07-20T20:17:40-04:00[America/New_York]")
+        })
+        it("accepts a string together with options", () => {
+            const model = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]", { label: "landing" })
+            expect(model.value.year).to.equal(1969)
+            expect(model.label).to.equal("landing")
+        })
+        it("accepts a Temporal.ZonedDateTime", () => {
+            const zdt = Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]")
+            expect(new ZonedDateTimeModel(zdt).value.toString()).to.equal(zdt.toString())
+        })
+        it("accepts a Temporal.ZonedDateTimeLike object", () => {
+            const model = new ZonedDateTimeModel({ year: 1969, month: 7, day: 20, hour: 20, minute: 17, timeZone: "America/New_York" })
+            expect(model.value.hour).to.equal(20)
+        })
+        it("accepts another ZonedDateTimeModel", () => {
+            const other = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]")
+            expect(new ZonedDateTimeModel(other).value.toString()).to.equal(other.value.toString())
+        })
+        it("accepts options only and uses now", () => {
+            const model = new ZonedDateTimeModel({ label: "now" })
+            expect(model.label).to.equal("now")
+            expect(model.value.year).to.equal(Temporal.Now.zonedDateTimeISO().year)
+        })
+        it("accepts undefined and uses now", () => {
+            expect(new ZonedDateTimeModel().value.year).to.equal(Temporal.Now.zonedDateTimeISO().year)
+        })
+        it("accepts VALUE_UNKNOWN and VALUE_LOADING", () => {
+            expect(new ZonedDateTimeModel(VALUE_UNKNOWN).isUnknown()).to.be.true
+            expect(new ZonedDateTimeModel(VALUE_LOADING).isLoading()).to.be.true
+        })
+        it("accepts VALUE_UNKNOWN as the first argument and options as the second", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN, { description: "pending" })
+            expect(model.isUnknown()).to.be.true
+            expect(model.description).to.equal("pending")
+        })
+        it("a copy of a model with a special value has the same special value", () => {
+            expect(new ZonedDateTimeModel(new ZonedDateTimeModel(VALUE_UNKNOWN)).isUnknown()).to.be.true
+            expect(new ZonedDateTimeModel(new ZonedDateTimeModel(VALUE_LOADING)).isLoading()).to.be.true
+        })
+        it("throws for a string that is not a date", () => {
+            expect(() => new ZonedDateTimeModel("not a date")).to.throw()
+        })
+    })
+
+    describe("special values: methods and getters", () => {
+        it("add(), subtract() and set() do nothing while the value is VALUE_UNKNOWN", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            model.add({ hours: 1 })
+            model.subtract({ hours: 1 })
+            model.set({ hour: 1 })
+            expect(model.isUnknown()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("the hour and minute setters do nothing while the value is VALUE_LOADING", () => {
+            const model = new ZonedDateTimeModel(VALUE_LOADING)
+            model.hour = 3
+            model.minute = 4
+            expect(model.isLoading()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("the getters return undefined while the value is special", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            expect(model.year).to.be.undefined
+            expect(model.month).to.be.undefined
+            expect(model.day).to.be.undefined
+            expect(model.dayOfWeek).to.be.undefined
+            expect(model.daysInMonth).to.be.undefined
+            expect(model.hour).to.be.undefined
+            expect(model.minute).to.be.undefined
+        })
+        it("toLocaleString() and toJSON() return undefined while the value is special", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            expect(model.toLocaleString("en-US")).to.be.undefined
+            expect(model.toJSON()).to.be.undefined
+        })
+        it("compare() returns NaN when either model has a special value", () => {
+            const known = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]")
+            const unknown = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            expect(unknown.compare(known)).to.be.NaN
+            expect(known.compare(unknown)).to.be.NaN
+        })
+        it("compare() works for two known values", () => {
+            const a = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]")
+            const b = new ZonedDateTimeModel("1969-07-16T13:32:00[America/New_York]")
+            expect(a.compare(b)).to.be.greaterThan(0)
+            expect(b.compare(a)).to.be.lessThan(0)
+        })
+        it("methods work again once the value is a date", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            model.value = Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]")
+            model.add({ hours: 1 })
+            expect(model.hour).to.equal(21)
+        })
+    })
+
+    describe("special values", () => {
+        it("ZonedDateTimeModel(VALUE_UNKNOWN) is unknown", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            expect(model.isUnknown()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("ZonedDateTimeModel(VALUE_LOADING) is loading", () => {
+            const model = new ZonedDateTimeModel(VALUE_LOADING)
+            expect(model.isLoading()).to.be.true
+            expect(model.value).to.be.undefined
+        })
+        it("ZonedDateTimeModel(VALUE_LOADING, options) keeps the options", () => {
+            const model = new ZonedDateTimeModel(VALUE_LOADING, { label: "time" })
+            expect(model.isLoading()).to.be.true
+            expect(model.label).to.equal("time")
+        })
+        it("a special value can be replaced by a date", () => {
+            const model = new ZonedDateTimeModel(VALUE_UNKNOWN)
+            model.value = Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]")
+            expect(model.isUnknown()).to.be.false
+            expect(model.value.toString()).to.equal("1969-07-20T20:17:40-04:00[America/New_York]")
+        })
     })
 
     describe("methods", () => {
