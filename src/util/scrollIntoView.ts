@@ -16,7 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-let animationFrameCount = 468
+let animationFrameCount = 120
 
 export function setAnimationFrameCount(frames: number) {
     animationFrameCount = frames
