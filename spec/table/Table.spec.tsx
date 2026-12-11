@@ -967,6 +967,23 @@ describe("table", function () {
             expect(activeElement(), "active element should be C0R1 after ArrowDown").to.equal(cell)
             expect(table.selection?.value, "selection should be at (0,1)").to.deep.equal({ col: 0, row: 1 })
         })
+        it("cursor up and down at the table's border are consumed by the table, so the browser does not scroll", async function () {
+            const model = createModel(2, 2)
+            replaceChildren(document.body, <Table model={model} />)
+            await sleep()
+            const table = getTable()
+            table.focus()
+
+            click(getByText("C0R0")!)
+            const up = new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true, composed: true })
+            activeElement()!.dispatchEvent(up)
+            expect(up.defaultPrevented, "ArrowUp in the top row").to.be.true
+
+            click(getByText("C0R1")!)
+            const down = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true, composed: true })
+            activeElement()!.dispatchEvent(down)
+            expect(down.defaultPrevented, "ArrowDown in the bottom row").to.be.true
+        })
 
         function dumpCell(id: string, cell: SpreadsheetCell) {
             console.log(

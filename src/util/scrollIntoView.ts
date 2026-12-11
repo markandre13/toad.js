@@ -22,6 +22,8 @@ export function setAnimationFrameCount(frames: number) {
     animationFrameCount = frames
 }
 
+type Box = { left: number, top: number, right: number, bottom: number }
+
 // FIXME: handle concurrent smoothScroll within the same scrollableParent
 export function scrollIntoView(element: Element | undefined): void {
     if (element === undefined)
@@ -30,64 +32,111 @@ export function scrollIntoView(element: Element | undefined): void {
     const scrollableParent = findScrollableParent(element)
     if (scrollableParent === undefined)
         return
-    const parentRect = scrollableParent.getBoundingClientRect()
-    const clientRect = element.getBoundingClientRect()
-
-    if (scrollableParent !== document.body) {       
-        const {x, y} = calculateScrollGoal(scrollableParent, parentRect, clientRect)
-        // console.log(`  scroll from (${scrollableParent.scrollLeft}, ${scrollableParent.scrollTop}) to (${x}, ${y})`)
-        smoothScroll(scrollableParent, x, y)
-        if (window.getComputedStyle(scrollableParent).position !== 'fixed') {
-            window.scrollBy({
-                left: parentRect.left,
-                top: parentRect.top,
-                behavior: 'smooth'
-            })
+    let rect: Box = element.getBoundingClientRect()
+    let scrollable: Element | undefined = scrollableParent
+    while (scrollable !== undefined && scrollable !== document.body) {
+        const area = visibleArea(scrollable)
+        if (area.right > area.left && area.bottom > area.top) {
+            const {dx, dy} = moveToShow(rect, area)
+            if (dx !== 0 || dy !== 0) {
+                const startX = scrollable.scrollLeft
+                const startY = scrollable.scrollTop
+                const x = clamp(startX - dx, 0, scrollable.scrollWidth - scrollable.clientWidth)
+                const y = clamp(startY - dy, 0, scrollable.scrollHeight - scrollable.clientHeight)
+                smoothScroll(scrollable, x, y)
+                rect = offset(rect, startX - x, startY - y)
+            }
+            const remaining = moveToShow(rect, area)
+            if (remaining.dx === 0 && remaining.dy === 0)
+                return
         }
-    } else {
-        window.scrollBy({
-            left: clientRect.left,
-            top: clientRect.top,
-            behavior: 'smooth'
-        })
+        scrollable = findScrollableParent(parentOf(scrollable) ?? document.body)
+    }
+    if (scrollable === undefined || !isWindowScrollable())
+        return
+    const viewport = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight }
+    const {dx, dy} = moveToShow(rect, viewport)
+    if (dx !== 0 || dy !== 0)
+        window.scrollBy({ left: -dx, top: -dy, behavior: 'smooth' })
+}
+
+function clamp(value: number, min: number, max: number): number {
+    return Math.min(Math.max(value, min), max)
+}
+
+function offset(rect: Box, dx: number, dy: number): Box {
+    return { left: rect.left + dx, right: rect.right + dx, top: rect.top + dy, bottom: rect.bottom + dy }
+}
+
+// the body's overflow propagates to the viewport when the html element does not set one
+function isWindowScrollable(): boolean {
+    const html = window.getComputedStyle(document.documentElement).overflowY
+    const overflow = html === 'visible' ? window.getComputedStyle(document.body).overflowY : html
+    return overflow !== 'hidden' && overflow !== 'clip'
+}
+
+/**
+ * the part of the viewport in which the content of scrollable is visible: the client area of scrollable
+ * intersected with the client areas of all clipping ancestors and the window.
+ */
+function visibleArea(scrollable: Element): Box {
+    let area = clientBox(scrollable)
+    for (let el = parentOf(scrollable); el !== null && el !== document.body; el = parentOf(el)) {
+        const style = window.getComputedStyle(el)
+        if (style.overflowX !== 'visible' || style.overflowY !== 'visible')
+            area = intersect(area, clientBox(el))
+    }
+    return intersect(area, { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight })
+}
+
+function clientBox(el: Element): Box {
+    const r = el.getBoundingClientRect()
+    const left = r.left + el.clientLeft
+    const top = r.top + el.clientTop
+    return { left, top, right: left + el.clientWidth, bottom: top + el.clientHeight }
+}
+
+function intersect(a: Box, b: Box): Box {
+    return {
+        left: Math.max(a.left, b.left),
+        top: Math.max(a.top, b.top),
+        right: Math.min(a.right, b.right),
+        bottom: Math.min(a.bottom, b.bottom)
     }
 }
 
-function calculateScrollGoal(scrollableParent: Element, parentRect: DOMRect, clientRect: DOMRect): {x: number, y: number} {
+/**
+ * the distance the content has to move so that the rect shows as much as possible of rect inside area.
+ * the content moves by dx, dy, so the scroll position changes by -dx, -dy.
+ */
+function moveToShow(rect: Box, area: Box): {dx: number, dy: number} {
+    return {
+        dx: amountToShow(rect.left, rect.right, area.left, area.right),
+        dy: amountToShow(rect.top, rect.bottom, area.top, area.bottom)
+    }
+}
+
+/**
+ * returns how far the content has to move so that [start, end] shows as much as possible of
+ * [regionStart, regionEnd]. returns 0 if it is already fully visible or covers the whole region.
+ */
+export function amountToShow(start: number, end: number, regionStart: number, regionEnd: number): number {
     const GAP = 16
-    const clientLeft   = clientRect.left   + scrollableParent.scrollLeft - parentRect.left - GAP
-    const clientRight  = clientRect.right  + scrollableParent.scrollLeft - parentRect.left + GAP
-    const clientTop    = clientRect.top    + scrollableParent.scrollTop  - parentRect.top  - GAP
-    const clientBottom = clientRect.bottom + scrollableParent.scrollTop  - parentRect.top  + GAP
-    const parentWidth = scrollableParent.clientWidth
-    const parentHeight = scrollableParent.clientHeight
-
-    var x = scrollableParent.scrollLeft
-    var y = scrollableParent.scrollTop
-
-    // @ts-ignore
-    // console.log(`calculateScrollGoal() className=${scrollableParent.className} ${scrollableParent.foo} client=(${clientLeft}, ${clientRight}, ${clientTop}, ${clientBottom}), parent=(${parentWidth}, ${parentHeight}), scroll=(${x}, ${y})`)
-
-    if (clientRight - clientLeft - 2*GAP > parentWidth)
-        x = clientLeft
-    else if (clientRight > scrollableParent.scrollLeft + parentWidth)
-        x = clientRight - parentWidth
-    else if (clientLeft < scrollableParent.scrollLeft)
-        x = clientLeft
-
-    if (clientBottom - clientTop - 2*GAP > parentHeight)
-        y = clientTop
-    else if (clientBottom > scrollableParent.scrollTop + parentHeight)
-        y = clientBottom - parentHeight
-    else if (clientTop < scrollableParent.scrollTop)
-        y = clientTop
-
-    x = Math.max(0, x)
-    y = Math.max(0, y)
-
-    // console.log(`scroll goal = (${x}, ${y})`)
-
-    return { x, y }
+    const size = end - start
+    const regionSize = regionEnd - regionStart
+    if (size <= regionSize) {
+        const gap = Math.min(GAP, (regionSize - size) / 2)
+        if (start < regionStart)
+            return regionStart + gap - start
+        if (end > regionEnd)
+            return regionEnd - gap - end
+        return 0
+    }
+    if (start > regionStart)
+        return regionStart - start
+    if (end < regionEnd)
+        return regionEnd - end
+    return 0
 }
 
 const concurrentScroll = new Map<Element, {x:number, y:number}>()
@@ -191,11 +240,22 @@ function isMicrosoftBrowser(userAgent: string): boolean {
 
 export function findScrollableParent(el: Element): Element | undefined {
     while (el !== document.body && isScrollable(el) === false) {
-        if (el.parentElement === null)
+        const parent = parentOf(el)
+        if (parent === null)
             return undefined
-        el = el.parentElement
+        el = parent
     }
     return el
+}
+
+// continues across slots and shadow roots, where parentElement does not lead to the rendered parent
+function parentOf(el: Element): Element | null {
+    if (el.assignedSlot)
+        return el.assignedSlot
+    if (el.parentElement !== null)
+        return el.parentElement
+    const root = el.getRootNode()
+    return root instanceof ShadowRoot ? root.host : null
 }
 
 export function isScrollable(el: Element): boolean {

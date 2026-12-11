@@ -359,9 +359,11 @@ export class Table extends View {
                     switch (ev.key) {
                         case "ArrowDown":
                             if (row + 1 < this.adapter!.rowCount) ++row
+                            ev.preventDefault()
                             break
                         case "ArrowUp":
                             if (row > 0) --row
+                            ev.preventDefault()
                             break
                     }
                     this.selection.row = row
@@ -371,11 +373,15 @@ export class Table extends View {
                 {
                     let pos = { col: this.selection.col, row: this.selection.row }
                     switch (ev.key) {
+                        // at the table's border the arrow keys do nothing, but the browser must not scroll a
+                        // container instead, so the scrolling is left to scrollIntoView()
                         case "ArrowRight":
                             if (this.editing === undefined && pos.col + 1 < this.adapter!.colCount) {
                                 ++pos.col
                                 ev.preventDefault()
                                 ev.stopPropagation()
+                            } else if (this.editing === undefined) {
+                                ev.preventDefault()
                             }
                             break
                         case "ArrowLeft":
@@ -383,6 +389,8 @@ export class Table extends View {
                                 --pos.col
                                 ev.preventDefault()
                                 ev.stopPropagation()
+                            } else if (this.editing === undefined) {
+                                ev.preventDefault()
                             }
                             break
                         case "ArrowDown":
@@ -390,6 +398,8 @@ export class Table extends View {
                                 ++pos.row
                                 ev.preventDefault()
                                 ev.stopPropagation()
+                            } else {
+                                ev.preventDefault()
                             }
                             break
                         case "ArrowUp":
@@ -397,6 +407,8 @@ export class Table extends View {
                                 --pos.row
                                 ev.preventDefault()
                                 ev.stopPropagation()
+                            } else {
+                                ev.preventDefault()
                             }
                             break
                         // case "Tab":
@@ -459,6 +471,8 @@ export class Table extends View {
                             ++pos.row
                             ev.preventDefault()
                             ev.stopPropagation()
+                        } else {
+                            ev.preventDefault()
                         }
                         break
                     case "ArrowUp":
@@ -466,6 +480,8 @@ export class Table extends View {
                             --pos.row
                             ev.preventDefault()
                             ev.stopPropagation()
+                        } else {
+                            ev.preventDefault()
                         }
                         break
                     case "Enter":
@@ -584,7 +600,7 @@ export class Table extends View {
         cell.classList.add("edit")
         this.adapter!.editCell(this.editing, cell)
         cell.setAttribute("contenteditable", "")
-        cell.focus()
+        cell.focus({ preventScroll: true })
         // cell.onkeydown = this.cellKeyDown
     }
 
@@ -633,7 +649,7 @@ export class Table extends View {
             this.focus()
             return
         }
-        cell.focus()
+        cell.focus({ preventScroll: true })
     }
 
     getModel(): TableModel | undefined {
@@ -738,7 +754,7 @@ export class Table extends View {
                     ] as HTMLSpanElement
                     // TODO: don't focus on cell in case controll inside the cell was clicked
                     if (!hasFocus(cell)) {
-                        cell.focus()
+                        cell.focus({ preventScroll: true })
                     }
                     scrollIntoView(cell)
                     if (this.adapter?.config.editMode === EditMode.EDIT_ON_FOCUS) {
@@ -753,7 +769,7 @@ export class Table extends View {
                     const cell = this.body.children[
                         this.selection!.col + this.selection!.row * this.adapter!.colCount
                     ] as HTMLSpanElement
-                    cell.focus()
+                    cell.focus({ preventScroll: true })
                     scrollIntoView(cell)
                 }
                 break
@@ -764,7 +780,8 @@ export class Table extends View {
                     const cell = this.body.children[
                         this.selection!.col + this.selection!.row * this.adapter!.colCount
                     ] as HTMLSpanElement
-                    cell.focus()
+                    cell.focus({ preventScroll: true })
+                    scrollIntoView(cell)
 
                     const colCount = this.model.colCount
                     if (colCount > 1) {
