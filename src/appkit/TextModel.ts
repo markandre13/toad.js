@@ -27,6 +27,10 @@ export interface TextModelOptions extends ValueModelOptions<string> {
      * text a view shows while the value is empty
      */
     placeholder?: string
+    /**
+     * a view hides the text, e.g. for passwords
+     */
+    password?: boolean
 }
 
 /**
@@ -49,6 +53,18 @@ export class TextModel extends ValueModel<string, void, TextModelOptions> {
     }
     get placeholder(): string | undefined {
         return this.options?.placeholder
+    }
+
+    set password(password: boolean | undefined) {
+        if (this.options?.password === password) return
+        if (this.options === undefined) {
+            this.options = {}
+        }
+        this.options.password = password
+        this.signal.emit({ type: ALL })
+    }
+    get password(): boolean | undefined {
+        return this.options?.password
     }
 
     /**

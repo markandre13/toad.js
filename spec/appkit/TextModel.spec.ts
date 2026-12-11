@@ -157,6 +157,30 @@ describe("TextModel", function () {
                 expect(model.promise()).to.equal("world")
             })
         })
+        describe("password", () => {
+            it("is undefined by default", () => {
+                expect(new TextModel().password).to.be.undefined
+            })
+            it("initializable via constructor", () => {
+                expect(new TextModel("secret", { password: true }).password).to.be.true
+            })
+            it("does not change the value", () => {
+                expect(new TextModel("secret", { password: true }).value).to.equal("secret")
+            })
+            it("setting it emits one event", () => {
+                const model = new TextModel()
+                const events = collectEvents(model)
+                model.password = true
+                expect(model.password).to.be.true
+                expect(events).to.have.length(1)
+            })
+            it("setting the same value emits no event", () => {
+                const model = new TextModel("", { password: true })
+                const events = collectEvents(model)
+                model.password = true
+                expect(events).to.have.length(0)
+            })
+        })
         describe("placeholder", () => {
             it("is undefined by default", () => {
                 const model = new TextModel()

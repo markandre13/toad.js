@@ -128,6 +128,35 @@ describe("view", function () {
                     expect(view.input.hasAttribute("disabled")).to.be.true
                 })
             })
+            describe("password", function () {
+                it("shows the input as a password with autocomplete current-password", function () {
+                    const model = new TextModel("secret", { password: true })
+                    replaceChildren(document.body, <TextField model={model} />)
+                    const input = (document.body.children[0] as TextField).input
+                    expect(input.type).to.equal("password")
+                    expect(input.autocomplete).to.equal("current-password")
+                })
+                it("is a plain text input by default", function () {
+                    replaceChildren(document.body, <TextField model={new TextModel("alpha")} />)
+                    const input = (document.body.children[0] as TextField).input
+                    expect(input.type).to.equal("text")
+                    expect(input.hasAttribute("autocomplete")).to.be.false
+                })
+                it("follows changes of the model", function () {
+                    const model = new TextModel("secret")
+                    replaceChildren(document.body, <TextField model={model} />)
+                    const input = (document.body.children[0] as TextField).input
+
+                    model.password = true
+                    expect(input.type).to.equal("password")
+                    expect(input.autocomplete).to.equal("current-password")
+
+                    model.password = undefined
+                    expect(input.type).to.equal("text")
+                    expect(input.hasAttribute("autocomplete")).to.be.false
+                    expect(input.value).to.equal("secret")
+                })
+            })
             describe("placeholder", function () {
                 it("is shown in the input when the model has one", function () {
                     const model = new TextModel("", { placeholder: "enter a name" })

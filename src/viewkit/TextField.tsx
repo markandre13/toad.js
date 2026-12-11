@@ -134,6 +134,13 @@ export class TextField extends ModelView<TextFieldModel> {
         }
         this.model.applyStyle(this.input)
         this.input.placeholder = (this.model instanceof TextModel ? this.model.placeholder : undefined) ?? ""
+        if (this.model instanceof TextModel && this.model.password) {
+            this.input.type = "password"
+            this.input.autocomplete = "current-password"
+        } else {
+            this.input.type = "text"
+            this.input.removeAttribute("autocomplete")
+        }
 
         // in case there is an error, keep the value so that the user can edit it
         if (this.model.error !== undefined) {
