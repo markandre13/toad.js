@@ -2,18 +2,18 @@
         position: relative;
         box-sizing: content-box;
         display: inline-block;
+        margin: var(--tx-component-margin);
     }
 
     :host(:not([orientation="vertical"])) {
-        height: 4px;
-        width: 100%;
-        padding-top: 8px;
-        padding-bottom: 8px;
+        height: var(--tx-component-height);
+        width: var(--tx-component-width);
+        vertical-align: middle;
     }
 
     :host([orientation="vertical"]) {
         width: 4px;
-        height: 100%;
+        height: var(--tx-component-width);
         padding-left: 8px;
         padding-right: 8px;
     }

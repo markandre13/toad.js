@@ -4,13 +4,19 @@ import { TextModel } from "@toad/appkit/TextModel"
 import { LengthModel } from "@toad/appkit/units/LengthModel"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
+import { txBase, txDark, txStatic } from "@toad/util/loadStyle"
 import { expect } from "chai"
 import { xit } from "../spec"
 import { replaceChildren } from "toad.jsx"
-import { describe, it } from "vitest"
+import { beforeEach, describe, it } from "vitest"
 import { userEvent } from "vitest/browser"
 
 describe("view", function () {
+    beforeEach(function () {
+        document.body.replaceChildren()
+        document.head.replaceChildren(txBase, txStatic, txDark)
+    })
+
     describe("slider", function () {
         describe("NumberModel", function () {
             xit("updates the html element when the model changes", async function () {

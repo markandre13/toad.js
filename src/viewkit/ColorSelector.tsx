@@ -101,10 +101,10 @@ export class ColorSelector extends ModelView<RGBAModel> {
             {canvas}
             {this.hsCaret}
             <div class="tx-sliders">
-                <Slider orientation="vertical" minColor="#000" maxColor="#fff" id="sv" model={this.v} />
-                <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} />
-                <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} />
-                <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#fff" id="sv" model={this.v} style={{ height: "100%" }} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#f00" id="sr" model={this.r} style={{ height: "100%" }} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#0f0" id="sg" model={this.g} style={{ height: "100%" }} />
+                <Slider orientation="vertical" minColor="#000" maxColor="#00f" id="sb" model={this.b} style={{ height: "100%" }} />
             </div>
             <div class="tx-fields">
                 <FormLabel id="lh" htmlFor="th" model={this.h} />

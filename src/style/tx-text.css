@@ -4,6 +4,7 @@
     box-sizing: content-box;
     width: var(--tx-component-width);
     margin: var(--tx-component-margin);
+    vertical-align: middle;
 }
 
 .tx-text {
