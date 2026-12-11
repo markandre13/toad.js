@@ -1,8 +1,12 @@
 import { code } from "./index.source"
 import { EmailModel } from "@toad/appkit/EmailModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
+import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { TextModel } from "@toad/appkit/TextModel"
+import { VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
+import { DatePicker } from "@toad/viewkit/DatePicker"
 import { Form } from "@toad/viewkit/Form"
+import { FormDatePicker } from "@toad/viewkit/FormDatePicker"
 import { FormText } from "@toad/viewkit/FormText"
 
 //
@@ -10,28 +14,19 @@ import { FormText } from "@toad/viewkit/FormText"
 //
 
 const nameModel = new TextModel("", {
-    label: "The Name of Your Avatar",
-    description: `An avatar is a computer-enhanced doppelganger; a
-computer-generated image that takes your place in a three-dimensional online
-encounter.`,
+    label: "Account Name",
+    description: `The name by which other users will see you.`,
 })
 
 const mailModel = new EmailModel("", {
     label: "Email address",
-    description: `Contains a locally interpreted string followed by the
-at-sign character ("@", ASCII value 64) followed by an Internet domain. The
-locally interpreted string is either a quoted-string or a dot-atom.  If the
-string can be represented as a dot-atom (that is, it contains no characters
-other than atext characters or "." surrounded by atext characters), then the
-dot-atom form SHOULD be used and the quoted-string form SHOULD NOT be used.
-Comments and folding white space SHOULD NOT be used around the "@" in the addr-spec.`,
+    placeholder: "you@provider.com",
+    description: `To identify you set and reset your password.`,
 })
 
-const birthModel = new NumberModel(1970, {
-    min: 1900,
-    max: 2025,
+const birthModel = new PlainDateModel(undefined, {
     label: "Year of Birth",
-    description: `Unlikely and invalid entries should result in an error message.`,
+    description: `Just for legal reasons.`,
 })
 
 //
@@ -51,15 +46,7 @@ export default () => (
         <Form>
             <FormText model={nameModel} />
             <FormText model={mailModel} />
-            <FormText model={birthModel} />
-        </Form>
-
-        <h5>Narrow</h5>
-
-        <Form variant="narrow">
-            <FormText model={nameModel} />
-            <FormText model={mailModel} />
-            <FormText model={birthModel} />
+            <FormDatePicker model={birthModel} />
         </Form>
 
         {code}

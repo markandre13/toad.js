@@ -15,7 +15,6 @@ import { code } from "./index.source"
 import { Checkbox } from "@toad/viewkit/Checkbox"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { ComboBox } from "@toad/viewkit/ComboBox"
-import { Calendar } from "@toad/viewkit/Calendar"
 import { DatePicker } from "@toad/viewkit/DatePicker"
 import { Display } from "@toad/viewkit/Display"
 import { RadioButton } from "@toad/viewkit/RadioButton"
@@ -25,7 +24,6 @@ import { Switch } from "@toad/viewkit/Switch"
 import { TextArea } from "@toad/viewkit/TextArea"
 import { TextField } from "@toad/viewkit/TextField"
 import { TimePicker } from "@toad/viewkit/TimePicker"
-import { Temporal } from "temporal-polyfill"
 
 //
 // Application Layer
@@ -81,35 +79,26 @@ const optionTextKnown = new TextModel("")
 const optionTextUnknown = new TextModel("")
 const optionTextLoading = new TextModel("")
 
-class PercentConverter extends Converter<string> {
-    constructor(private source: NumberModel) {
-        super()
+class PercentConverter extends Converter<string, number> {
+    convert(value: number): string {
+        return `${value} %`
     }
-    output(): string {
-        return `${this.source.value} %`
-    }
-    input(value: string) {
-        this.source.value = parseFloat(value)
+    revert(value: string): number {
+        return parseFloat(value)
     }
 }
 
 const converterKnown = new PercentConverter(numberKnown)
-const converterUnknown = new PercentConverter(numberKnown)
-converterUnknown.value = VALUE_UNKNOWN
-const converterLoading = new PercentConverter(numberKnown)
-converterLoading.value = VALUE_LOADING
+const converterUnknown = new PercentConverter(numberUnknown)
+const converterLoading = new PercentConverter(numberLoading)
 
-const zonedKnown = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
-const zonedUnknown = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
-zonedUnknown.value = VALUE_UNKNOWN
-const zonedLoading = new ZonedDateTimeModel(Temporal.ZonedDateTime.from("1969-07-20T20:17:40[America/New_York]"))
-zonedLoading.value = VALUE_LOADING
+const zonedKnown = new ZonedDateTimeModel("1969-07-20T20:17:40[America/New_York]")
+const zonedUnknown = new ZonedDateTimeModel(VALUE_UNKNOWN)
+const zonedLoading = new ZonedDateTimeModel(VALUE_LOADING)
 
 const plainKnown = new PlainDateModel("1969-07-20")
-const plainUnknown = new PlainDateModel("1969-07-20")
-plainUnknown.value = VALUE_UNKNOWN
-const plainLoading = new PlainDateModel("1969-07-20")
-plainLoading.value = VALUE_LOADING
+const plainUnknown = new PlainDateModel(VALUE_UNKNOWN)
+const plainLoading = new PlainDateModel(VALUE_LOADING)
 
 //
 // View Layer
@@ -158,6 +147,24 @@ export default () => (
                     <td><Display model={numberKnown} /></td>
                     <td><Display model={numberUnknown} /></td>
                     <td><Display model={numberLoading} /></td>
+                </tr>
+            </table>
+        </div>
+
+                <h5>Converter</h5>
+        <div class="section">
+            <table>
+                <tr>
+                    <th></th>
+                    <th>value is known</th>
+                    <th>value is unknown</th>
+                    <th>value is loading</th>
+                </tr>
+                <tr>
+                    <th>&lt;TextField&gt;</th>
+                    <td><TextField model={converterKnown} /></td>
+                    <td><TextField model={converterUnknown} /></td>
+                    <td><TextField model={converterLoading} /></td>
                 </tr>
             </table>
         </div>
@@ -402,24 +409,6 @@ export default () => (
             </table>
         </div>
 
-        <h5>Converter</h5>
-        <div class="section">
-            <table>
-                <tr>
-                    <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
-                </tr>
-                <tr>
-                    <th>&lt;TextField&gt;</th>
-                    <td><TextField model={converterKnown} /></td>
-                    <td><TextField model={converterUnknown} /></td>
-                    <td><TextField model={converterLoading} /></td>
-                </tr>
-            </table>
-        </div>
-
         <h5>ZonedDateTimeModel</h5>
         <div class="section">
             <table>
@@ -428,12 +417,6 @@ export default () => (
                     <th>value is known</th>
                     <th>value is unknown</th>
                     <th>value is loading</th>
-                </tr>
-                <tr>
-                    <th>&lt;Calendar&gt;</th>
-                    <td><Calendar model={zonedKnown} /></td>
-                    <td><Calendar model={zonedUnknown} /></td>
-                    <td><Calendar model={zonedLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;DatePicker&gt;</th>
@@ -458,12 +441,6 @@ export default () => (
                     <th>value is known</th>
                     <th>value is unknown</th>
                     <th>value is loading</th>
-                </tr>
-                <tr>
-                    <th>&lt;Calendar&gt;</th>
-                    <td><Calendar model={plainKnown} /></td>
-                    <td><Calendar model={plainUnknown} /></td>
-                    <td><Calendar model={plainLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;DatePicker&gt;</th>
