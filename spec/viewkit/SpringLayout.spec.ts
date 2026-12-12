@@ -1,15 +1,25 @@
-import { type SpringLayoutElementApi, SpringLayout } from "src/viewkit/SpringLayout"
-import { describe, expect, it } from "vitest"
+import { SpringLayout } from "src/viewkit/SpringLayout"
+import { afterEach, describe, expect, it } from "vitest"
+
+const parents: HTMLElement[] = []
+
+afterEach(() => {
+    for (const parent of parents) {
+        parent.remove()
+    }
+    parents.length = 0
+})
 
 describe("SpringLayout", () => {
     describe("attach child to parent", () => {
-        it("attach top to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).top()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "100px",
@@ -18,13 +28,14 @@ describe("SpringLayout", () => {
                 "height": "200px",
             })
         })
-        it("attach left to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach left to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).left()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -33,13 +44,14 @@ describe("SpringLayout", () => {
                 "height": "200px",
             })
         })
-        it("attach right to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach right to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).right()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": `${1920 - 320}px`,
@@ -48,13 +60,14 @@ describe("SpringLayout", () => {
                 "height": "200px",
             })
         })
-        it("attach bottom to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach bottom to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).bottom()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "100px",
@@ -63,13 +76,14 @@ describe("SpringLayout", () => {
                 "height": "200px",
             })
         })
-        it("attach top, left, right, bottom to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top, left, right, bottom to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).top().left().right().bottom()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -78,13 +92,14 @@ describe("SpringLayout", () => {
                 "height": "1080px",
             })
         })
-        it("attach top, left, right to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top, left, right to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).top().left().right()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -93,13 +108,14 @@ describe("SpringLayout", () => {
                 "height": "200px",
             })
         })
-        it("attach top, left to parent", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top, left to parent", async () => {
+            const parent = makeParent(1920, 1080)
             const child = makeElement(parent, 100, 100, 320, 200)
             SpringLayout.create()
                 .element(child).top().left()
                 .build()
-            expect(child.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -110,15 +126,16 @@ describe("SpringLayout", () => {
         })
     })
     describe("attach child to child", () => {
-        it("attach left to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach left to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0).top().left()
                 .element(child1).left(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -126,7 +143,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "50px",
@@ -135,15 +152,16 @@ describe("SpringLayout", () => {
                 "height": "100px",
             })
         })
-        it("attach top to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0).top().left()
                 .element(child1).top(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -151,7 +169,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "70px",
@@ -160,15 +178,16 @@ describe("SpringLayout", () => {
                 "height": "100px",
             })
         })
-        it("attach right to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach right to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0).top().right()
                 .element(child1).right(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "1870px",
@@ -176,7 +195,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "1780px",
@@ -185,15 +204,16 @@ describe("SpringLayout", () => {
                 "height": "100px",
             })
         })
-        it("attach bottom to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach bottom to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0).bottom().right()
                 .element(child1).bottom(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "1870px",
@@ -201,7 +221,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "70px",
@@ -210,15 +230,16 @@ describe("SpringLayout", () => {
                 "height": "100px",
             })
         })
-        it("attach left, right to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach left, right to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0)
                 .element(child1).left(child0).right(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "30px",
@@ -226,7 +247,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "30px",
@@ -235,15 +256,16 @@ describe("SpringLayout", () => {
                 "height": "100px",
             })
         })
-        it("attach top, bottom to child", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach top, bottom to child", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 30, 40, 50, 60)
             const child1 = makeElement(parent, 70, 80, 90, 100)
             SpringLayout.create()
                 .element(child0)
                 .element(child1).top(child0).bottom(child0)
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "30px",
@@ -251,7 +273,7 @@ describe("SpringLayout", () => {
                 "width": "50px",
                 "height": "60px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "70px",
@@ -260,8 +282,8 @@ describe("SpringLayout", () => {
                 "height": "60px",
             })
         })
-        it("attach to parent and two children", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+        it("attach to parent and two children", async () => {
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 31, 41, 51, 11)
             const child1 = makeElement(parent, 32, 43, 52, 12)
             const child2 = makeElement(parent, 33, 43, 53, 13)
@@ -271,7 +293,8 @@ describe("SpringLayout", () => {
                 .element(child1).top(child0).right().bottom(child2)
                 .element(child2).bottom().left().right()
                 .build()
-            expect(child0.style).to.deep.equal({
+            await frames()
+            expect(styleOf(child0)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -279,7 +302,7 @@ describe("SpringLayout", () => {
                 "width": "1920px",
                 "height": "11px",
             })
-            expect(child1.style).to.deep.equal({
+            expect(styleOf(child1)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": `${1920 - 52}px`,
@@ -287,7 +310,7 @@ describe("SpringLayout", () => {
                 "width": "52px",
                 "height": `${1080 - 11 - 13}px`,
             })
-            expect(child2.style).to.deep.equal({
+            expect(styleOf(child2)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -298,8 +321,8 @@ describe("SpringLayout", () => {
         })
     })
     describe("cross axis dependencies", () => {
-        it("horizontal position of an element depends on the width of an element positioned vertically below another", () => {
-            const parent = makeElement(null, 0, 0, 1920, 1080)
+        it("horizontal position of an element depends on the width of an element positioned vertically below another", async () => {
+            const parent = makeParent(1920, 1080)
             const menu = makeElement(parent, 0, 0, 1920, 26)
             const controls = makeElement(parent, 0, 26, 1920, 32)
             const hint = makeElement(parent, 0, 1056, 1920, 24)
@@ -316,7 +339,8 @@ describe("SpringLayout", () => {
                 .element(editor).top(hruler).left(vruler).right().bottom(hint)
                 .element(hint).bottom().left().right()
                 .build()
-            expect(hruler.style).to.deep.equal({
+            await frames()
+            expect(styleOf(hruler)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "68px",
@@ -324,7 +348,7 @@ describe("SpringLayout", () => {
                 "width": "1852px",
                 "height": "20px",
             })
-            expect(vruler.style).to.deep.equal({
+            expect(styleOf(vruler)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "48px",
@@ -332,7 +356,7 @@ describe("SpringLayout", () => {
                 "width": "20px",
                 "height": "978px",
             })
-            expect(toolbar.style).to.deep.equal({
+            expect(styleOf(toolbar)).to.deep.equal({
                 "boxSizing": "border-box",
                 "position": "absolute",
                 "left": "0px",
@@ -346,9 +370,47 @@ describe("SpringLayout", () => {
             expect(editor.style.height).to.equal("978px")
         })
     })
+    describe("content sized elements", () => {
+        it("keeps the inline size of an element which is not attached on both sides", async () => {
+            const parent = makeParent(1920, 1080)
+            const toolbar = makeElement(parent, 0, 0, 48, 100)
+            SpringLayout.create()
+                .element(toolbar).top().left()
+                .build()
+            await frames()
+            expect(toolbar.getBoundingClientRect().width).to.equal(48)
+            expect(toolbar.style.width).to.equal("48px")
+        })
+        it("height follows the wrapping of its content when the width of the parent changes", async () => {
+            const parent = makeParent(575, 300)
+            const panel = document.createElement("div")
+            panel.style.lineHeight = "32px"
+            for (let i = 0; i < 7; i++) {
+                const item = document.createElement("span")
+                item.style.display = "inline-block"
+                item.style.width = "100px"
+                item.textContent = "item"
+                panel.appendChild(item)
+            }
+            parent.appendChild(panel)
+            const below = makeElement(parent, 0, 0, 100, 50)
+            SpringLayout.create()
+                .element(panel).top().left().right()
+                .element(below).top(panel).left()
+                .build()
+            await frames()
+            expect(panel.getBoundingClientRect().height).to.equal(64)
+            expect(below.getBoundingClientRect().top).to.equal(64)
+
+            parent.style.width = "808px"
+            await frames()
+            expect(panel.getBoundingClientRect().height).to.equal(32)
+            expect(below.getBoundingClientRect().top).to.equal(32)
+        })
+    })
     describe("error handling", () => {
         it("left and right recursion", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 31, 41, 51, 11)
             const child1 = makeElement(parent, 32, 43, 52, 12)
             expect(() => {
@@ -359,7 +421,7 @@ describe("SpringLayout", () => {
             }).toThrow("FormLayout: circular dependency between left and right")
         })
         it("top and bottom recursion", () => {
-            const parent = makeElement(null, 10, 20, 1920, 1080)
+            const parent = makeParent(1920, 1080)
             const child0 = makeElement(parent, 31, 41, 51, 11)
             const child1 = makeElement(parent, 32, 43, 52, 12)
             expect(() => {
@@ -372,10 +434,45 @@ describe("SpringLayout", () => {
     })
 })
 
-function makeElement(parent: SpringLayoutElementApi | null, x: number, y: number, w: number, h: number): SpringLayoutElementApi {
+function makeParent(w: number, h: number): HTMLElement {
+    const parent = document.createElement("div")
+    parent.style.position = "absolute"
+    parent.style.left = "0px"
+    parent.style.top = "0px"
+    parent.style.width = `${w}px`
+    parent.style.height = `${h}px`
+    document.body.appendChild(parent)
+    parents.push(parent)
+    return parent
+}
+
+function makeElement(parent: HTMLElement, x: number, y: number, w: number, h: number): HTMLElement {
+    const element = document.createElement("div")
+    element.style.position = "absolute"
+    element.style.left = `${x}px`
+    element.style.top = `${y}px`
+    element.style.width = `${w}px`
+    element.style.height = `${h}px`
+    parent.appendChild(element)
+    return element
+}
+
+function styleOf(element: HTMLElement) {
+    const style = element.style
     return {
-        parentElement: parent,
-        getBoundingClientRect: () => ({ left: x, top: y, width: w, height: h }),
-        style: { position: "", boxSizing: "", left: "", top: "", width: "", height: "" }
+        position: style.position,
+        boxSizing: style.boxSizing,
+        left: style.left,
+        top: style.top,
+        width: style.width,
+        height: style.height,
+    }
+}
+
+// SpringLayout arranges on the next animation frame, and a parent resize is
+// observed by a ResizeObserver which schedules another frame
+async function frames(count = 3) {
+    for (let i = 0; i < count; i++) {
+        await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)))
     }
 }

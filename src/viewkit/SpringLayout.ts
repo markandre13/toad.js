@@ -35,6 +35,8 @@ const HAS_B = 2
 const HAS_L = 4
 const HAS_R = 8
 const HAS_ALL = 15
+const H = HAS_L | HAS_R
+const V = HAS_T | HAS_B
 const TOP = 0
 const BOTTOM = 1
 const LEFT = 2
@@ -49,6 +51,11 @@ class FormNode {
     coord: number[] = [0, 0, 0, 0]
     w: number = 0
     h: number = 0
+    wroteW?: string // size last written by SpringLayout, so it can be restored before measuring
+    wroteH?: string
+    initW?: string  // size before SpringLayout first wrote it
+    initH?: string
+    initBoxSizing?: string
     done = 0    // flags for attached sides
     nflag = 0   // flags for sides with undefined attachment
 }
@@ -190,6 +197,13 @@ export class SpringLayout {
     }
     arrange() {
         this._invalidated = false
+        for (let pass = 0; pass < 4; ++pass) {
+            if (this.#arrangeOnce()) {
+                return
+            }
+        }
+    }
+    #arrangeOnce(): boolean {
         debug && console.log("==========================================================================")
 
         // initialize data structures
@@ -197,16 +211,29 @@ export class SpringLayout {
         for (const ptr of this.#def.values()) {
             ptr.done = 0
             ptr.nflag = 0
-            ptr.shape = ptr.element.getBoundingClientRect()
-            ptr.coord[TOP] = ptr.shape.top
-            ptr.coord[BOTTOM] = ptr.shape.top + ptr.shape.height
-            ptr.coord[LEFT] = ptr.shape.left
-            ptr.coord[RIGHT] = ptr.shape.left + ptr.shape.width
             for (let i = 0; i < 4; i++) {
                 if (ptr.how[i] === How.NONE) {
                     ptr.nflag |= (1 << i)
                 }
             }
+            // a size with an unattached side is determined by the content, so measure it without the size we set last time
+            const style = ptr.element.style
+            const clearW = (ptr.nflag & H) !== 0 && style.width === ptr.wroteW
+            const clearH = (ptr.nflag & V) !== 0 && style.height === ptr.wroteH
+            if (clearW) {
+                style.width = ptr.initW!
+            }
+            if (clearH) {
+                style.height = ptr.initH!
+            }
+            if (clearW || clearH) {
+                style.boxSizing = ptr.initBoxSizing!
+            }
+            ptr.shape = ptr.element.getBoundingClientRect()
+            ptr.coord[TOP] = ptr.shape.top
+            ptr.coord[BOTTOM] = ptr.shape.top + ptr.shape.height
+            ptr.coord[LEFT] = ptr.shape.left
+            ptr.coord[RIGHT] = ptr.shape.left + ptr.shape.width
             if ((ptr.nflag & 3) == 3 || (ptr.nflag & 12) == 12) {
                 //     if (!ptr -> it(window) -> flagShell && !ptr -> it(window) -> flagPopup) {
                 // console.log('has undefined attachment')
@@ -322,8 +349,6 @@ export class SpringLayout {
                 // not wait for the other axis, so elements can depend on each
                 // other across axes without deadlocking.
                 //------------------------------------------------------------
-                const H = HAS_L | HAS_R
-                const V = HAS_T | HAS_B
                 if (((ptr.done | ptr.nflag) & H) === H && (ptr.done & H) !== H) {
                     if (ptr.nflag & HAS_L) {
                         ptr.coord[LEFT] = ptr.coord[RIGHT] - ptr.shape.width
@@ -368,12 +393,17 @@ export class SpringLayout {
 
                     // debug && console.log(`<${ptr.element.nodeName.toLowerCase()} class="${ptr.element.className}" /> -> ${x}, ${y}, ${w}, ${h}`)
                     // ptr.element.style.
+                    if (ptr.wroteW === undefined) {
+                        ptr.initW = ptr.element.style.width
+                        ptr.initH = ptr.element.style.height
+                        ptr.initBoxSizing = ptr.element.style.boxSizing
+                    }
                     ptr.element.style.position = 'absolute'
                     ptr.element.style.boxSizing = 'border-box'
                     ptr.element.style.left = `${x}px`
                     ptr.element.style.top = `${y}px`
-                    ptr.element.style.width = `${w}px`
-                    ptr.element.style.height = `${h}px`
+                    ptr.element.style.width = ptr.wroteW = `${w}px`
+                    ptr.element.style.height = ptr.wroteH = `${h}px`
 
                     ptr.done = HAS_ALL
                     ++done
@@ -382,9 +412,19 @@ export class SpringLayout {
 
             if (done >= nChildren) {
                 debug && console.log("done")
-                return
+                break
             }
         }
+
+        // placing an element can change the natural size of another element (e.g. wrapping content),
+        // so report whether the measured sizes still match the placed ones
+        for (const ptr of this.#def.values()) {
+            const rect = ptr.element.getBoundingClientRect()
+            if (rect.width !== ptr.shape.width || rect.height !== ptr.shape.height) {
+                return false
+            }
+        }
+        return true
     }
 }
 
