@@ -1,12 +1,12 @@
-import{$ as e,J as t,Y as n,at as r,bt as i,pt as a,xt as o,yt as s}from"./index-Ccv6g7CV.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
-<span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>
+import{Ct as e,Q as t,St as n,Z as r,ht as i,nt as a,st as o,xt as s}from"./index-baWg-wES.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
 <span class="token keyword">import</span> <span class="token punctuation">{</span> HtmlModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/HtmlModel"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>
+<span class="token keyword">import</span> <span class="token punctuation">{</span> TextArea <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextArea"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextField <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextField"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextTool <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextTool"</span>
-<span class="token keyword">import</span> <span class="token punctuation">{</span> TextArea <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextArea"</span>
 
 <span class="token comment">//</span>
-<span class="token comment">// Application Layer</span>
+<span class="token comment">// APPLICATION LAYER</span>
 <span class="token comment">//</span>
 
 <span class="token keyword">const</span> hello <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">TextModel</span><span class="token punctuation">(</span><span class="token string">"hello"</span><span class="token punctuation">)</span>
@@ -17,7 +17,7 @@ markup<span class="token punctuation">.</span>signal<span class="token punctuati
 <span class="token punctuation">}</span><span class="token punctuation">)</span>
 
 <span class="token comment">//</span>
-<span class="token comment">// View Layer</span>
+<span class="token comment">// VIEW LAYER</span>
 <span class="token comment">//</span>
 
 <span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span>
@@ -44,4 +44,4 @@ markup<span class="token punctuation">.</span>signal<span class="token punctuati
             <span class="token punctuation">}</span><span class="token punctuation">}</span></span>
         <span class="token punctuation">/></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
 <span class="token punctuation">)</span>
-`;var l=new a(`hello`),u=new r(`Salt &amp; Pepper`);u.signal.add(()=>{document.getElementById(`rawhtml`).innerText=u.value});var d=()=>o(s,{children:[i(`h4`,{children:`TextModel & HtmlModel`}),i(`h5`,{children:`<Text>`}),i(e,{model:l}),i(e,{model:l}),i(`h5`,{children:`<TextTool> & <TextArea>`}),i(n,{}),i(t,{model:u,style:{width:`100%`}}),i(`h5`,{children:`Raw HTML`}),i(`pre`,{id:`rawhtml`,style:{margin:`0px`,padding:`10px`,borderWidth:`1px`,borderStyle:`solid`,borderColor:`var(--tx-gray-600)`}}),c]});export{d as default};
+`;var l=new i(`hello`),u=new o(`Salt &amp; Pepper`);u.signal.add(()=>{document.getElementById(`rawhtml`).innerText=u.value});var d=()=>e(s,{children:[n(`h4`,{children:`TextModel & HtmlModel`}),n(`h5`,{children:`<Text>`}),n(a,{model:l}),n(a,{model:l}),n(`h5`,{children:`<TextTool> & <TextArea>`}),n(t,{}),n(r,{model:u,style:{width:`100%`}}),n(`h5`,{children:`Raw HTML`}),n(`pre`,{id:`rawhtml`,style:{margin:`0px`,padding:`10px`,borderWidth:`1px`,borderStyle:`solid`,borderColor:`var(--tx-gray-600)`}}),c]});export{d as default};

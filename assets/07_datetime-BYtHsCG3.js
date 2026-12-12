@@ -1,9 +1,17 @@
-import{C as e,bt as t,ct as n,it as r,lt as i,xt as a,yt as o}from"./index-Ccv6g7CV.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`<span class="token keyword">import</span> <span class="token punctuation">{</span> ZonedDateTimeModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/ZonedDateTimeModel"</span>
+import{Ct as e,St as t,T as n,dt as r,ot as i,ut as a,xt as o}from"./index-baWg-wES.js";var s=document.createElement(`pre`);s.className=`language-tsx`,s.innerHTML=`<span class="token keyword">import</span> <span class="token punctuation">{</span> ZonedDateTimeModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/ZonedDateTimeModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> Calendar <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/Calendar"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> DatePicker <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/DatePicker"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TimePicker <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TimePicker"</span>
 
+<span class="token comment">//</span>
+<span class="token comment">// APPLICATION LAYER</span>
+<span class="token comment">//</span>
+
 <span class="token keyword">const</span> datetime <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ZonedDateTimeModel</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+<span class="token comment">//</span>
+<span class="token comment">// VIEW LAYER</span>
+<span class="token comment">//</span>
 
 <span class="token keyword">export</span> <span class="token keyword">default</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span>
     <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span></span><span class="token punctuation">></span></span><span class="token plain-text">
@@ -30,4 +38,4 @@ import{C as e,bt as t,ct as n,it as r,lt as i,xt as a,yt as o}from"./index-Ccv6g
             </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span><span class="token class-name">TimePicker</span></span> <span class="token attr-name">model</span><span class="token script language-javascript"><span class="token script-punctuation punctuation">=</span><span class="token punctuation">{</span>datetime<span class="token punctuation">}</span></span> <span class="token punctuation">/></span></span><span class="token plain-text">
         </span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>div</span><span class="token punctuation">></span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span></span><span class="token punctuation">></span></span>
 <span class="token punctuation">)</span>
-`;var c=new i,l=()=>a(o,{children:[t(`h3`,{children:`Date and Time`}),t(`h4`,{children:`Calendar`}),t(`div`,{children:t(n,{model:c})}),t(`h4`,{children:`DatePicker`}),t(`div`,{children:t(r,{model:c})}),t(`h4`,{children:`TimePicker`}),t(`div`,{children:t(e,{model:c})}),t(`h4`,{children:`Date and Time`}),a(`div`,{children:[t(r,{model:c}),t(e,{model:c})]}),s]});export{l as default};
+`;var c=new r,l=()=>e(o,{children:[t(`h3`,{children:`Date and Time`}),t(`h4`,{children:`Calendar`}),t(`div`,{children:t(a,{model:c})}),t(`h4`,{children:`DatePicker`}),t(`div`,{children:t(i,{model:c})}),t(`h4`,{children:`TimePicker`}),t(`div`,{children:t(n,{model:c})}),t(`h4`,{children:`Date and Time`}),e(`div`,{children:[t(i,{model:c}),t(n,{model:c})]}),s]});export{l as default};
