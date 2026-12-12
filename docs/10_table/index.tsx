@@ -1,18 +1,18 @@
-import { dynamicSystem } from "./starsystem"
-import { code } from "./index.source"
-import { SpreadsheetModel } from "@toad/table/model/SpreadsheetModel"
 import { SpreadsheetAdapter } from "@toad/table/adapter/SpreadsheetAdapter"
-import { SpreadsheetCell } from "@toad/table/model/SpreadsheetCell"
 import { TableAdapter } from "@toad/table/adapter/TableAdapter"
-import { type TreeNode } from "@toad/table/model/TreeNode"
 import { TreeAdapter } from "@toad/table/adapter/TreeAdapter"
+import { SpreadsheetCell } from "@toad/table/model/SpreadsheetCell"
+import { SpreadsheetModel } from "@toad/table/model/SpreadsheetModel"
+import { type TreeNode } from "@toad/table/model/TreeNode"
 import { TreeNodeModel } from "@toad/table/model/TreeNodeModel"
+import { Table } from "@toad/table/Table"
 import { TablePos } from "@toad/table/TablePos"
 import { TableTool } from "@toad/table/TableTool"
-import { Table } from "@toad/table/Table"
+import { code } from "./index.source"
+import { dynamicSystem } from "./starsystem"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 // Spreadsheet
@@ -37,39 +37,26 @@ TableAdapter.register(SpreadsheetAdapter, SpreadsheetModel, SpreadsheetCell)
 
 // Tree
 
+const names = [
+    "Alfa Whew-Man",
+    "Rio Bravo de Janeiro",
+    "Charlize Theron Thereafter",
+    "Deltawings",
+    "Foxtrot & Cha-cha-cha",
+    "Erich Gamma",
+    "Golf of Mexico"
+]
+
 class MyNode implements TreeNode {
     label: string
     next?: MyNode
     down?: MyNode
     static counter = 0
     constructor() {
-        this.label = `#${MyNode.counter++}`
+        this.label = names[MyNode.counter++]
     }
 }
 
-// class MyTreeAdapter extends TreeAdapter<MyNode> {
-//     override showCell(pos: TablePos, cell: HTMLSpanElement) {
-//         // return this.model && this.treeCell(row, this.model.rows[row].node.label)
-//     }
-// }
-
-class MyTreeAdapter extends TreeAdapter<MyNode> {
-    constructor(model: TreeNodeModel<MyNode>) {
-        super(model)
-        this.config.seamless = true
-    }
-    override showCell(pos: TablePos, cell: HTMLSpanElement) {
-        if (this.model === undefined) {
-            console.log("no model")
-            return
-        }
-        const rowinfo = this.model.rows[pos.row]
-        const label = rowinfo.node.label
-        super.treeCell(pos, cell, label)
-    }
-}
-
-TreeAdapter.register(MyTreeAdapter, TreeNodeModel, MyNode)
 let tree = new TreeNodeModel(MyNode)
 tree.addSiblingAfter(0)
 tree.addChildAfter(0)
@@ -80,8 +67,21 @@ tree.addChildAfter(4)
 tree.addSiblingAfter(0)
 
 //
-// View Layer
+// VIEW LAYER
 //
+
+class MyTreeAdapter extends TreeAdapter<MyNode> {
+    override showCell(pos: TablePos, cell: HTMLSpanElement) {
+        if (this.model === undefined) {
+            return
+        }
+        const rowinfo = this.model.rows[pos.row]
+        const label = rowinfo.node.label
+        super.treeCell(pos, cell, label)
+    }
+}
+TreeAdapter.register(MyTreeAdapter, TreeNodeModel, MyNode)
+
 
 export default () => (
     <>
@@ -93,7 +93,7 @@ export default () => (
 
         <h4>Editable Array of Records</h4>
         <TableTool />
-        <Table style={{resize: "vertical"}} model={dynamicSystem} />
+        <Table style={{ resize: "vertical" }} model={dynamicSystem} />
 
         <h4>Spreadsheet</h4>
         <p>
@@ -101,11 +101,11 @@ export default () => (
             and a SUM function for ranges which can be used like this: SUM(A1:B2, 10, C3*2).
         </p>
         <TableTool />
-        <Table style={{resize: "vertical"}} model={spreadsheet} />
+        <Table style={{ resize: "vertical" }} model={spreadsheet} />
 
         <h4>Tree</h4>
         <TableTool />
-        <Table style={{resize: "vertical"}} model={tree} />
+        <Table style={{ resize: "vertical" }} model={tree} />
 
         {code}
     </>

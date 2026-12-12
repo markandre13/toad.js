@@ -1,13 +1,13 @@
 
-import { TextModel } from "@toad/appkit/TextModel"
-import { code } from "./index.source"
 import { HtmlModel } from "@toad/appkit/HtmlModel"
+import { TextModel } from "@toad/appkit/TextModel"
+import { TextArea } from "@toad/viewkit/TextArea"
 import { TextField } from "@toad/viewkit/TextField"
 import { TextTool } from "@toad/viewkit/TextTool"
-import { TextArea } from "@toad/viewkit/TextArea"
+import { code } from "./index.source"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 const hello = new TextModel("hello")
@@ -18,7 +18,7 @@ markup.signal.add(() => {
 })
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (

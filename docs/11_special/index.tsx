@@ -1,8 +1,6 @@
 import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { Converter } from "@toad/appkit/Converter"
-import { EmailModel } from "@toad/appkit/EmailModel"
 import { EnumModel } from "@toad/appkit/EnumModel"
-import { HtmlModel } from "@toad/appkit/HtmlModel"
 import { IntegerModel } from "@toad/appkit/IntegerModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { OptionModel } from "@toad/appkit/OptionModel"
@@ -11,7 +9,6 @@ import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { TextModel } from "@toad/appkit/TextModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
-import { code } from "./index.source"
 import { Checkbox } from "@toad/viewkit/Checkbox"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
 import { ComboBox } from "@toad/viewkit/ComboBox"
@@ -24,9 +21,10 @@ import { Switch } from "@toad/viewkit/Switch"
 import { TextArea } from "@toad/viewkit/TextArea"
 import { TextField } from "@toad/viewkit/TextField"
 import { TimePicker } from "@toad/viewkit/TimePicker"
+import { code } from "./index.source"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 const numberKnown = new NumberModel(42, { min: 0, max: 99 })
@@ -40,14 +38,6 @@ const integerLoading = new IntegerModel(VALUE_LOADING, { min: 0, max: 99 })
 const textKnown = new TextModel("hello")
 const textUnknown = new TextModel(VALUE_UNKNOWN)
 const textLoading = new TextModel(VALUE_LOADING)
-
-const emailKnown = new EmailModel("jane@example.com")
-const emailUnknown = new EmailModel(VALUE_UNKNOWN)
-const emailLoading = new EmailModel(VALUE_LOADING)
-
-const htmlKnown = new HtmlModel("Salt &amp; Pepper")
-const htmlUnknown = new HtmlModel(VALUE_UNKNOWN)
-const htmlLoading = new HtmlModel(VALUE_LOADING)
 
 const booleanKnown = new BooleanModel(true)
 const booleanUnknown = new BooleanModel(VALUE_UNKNOWN)
@@ -101,34 +91,52 @@ const plainUnknown = new PlainDateModel(VALUE_UNKNOWN)
 const plainLoading = new PlainDateModel(VALUE_LOADING)
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (
     <>
         <style>{`
-            th {
-                background-color: var(--tx-gray-300);
-            }
+            th { background-color: var(--tx-gray-300); }
+            th.heading { background-color: var(--tx-gray-100); font-size: 1.4em; text-align: left; padding-top: 8px;}
         `}</style>
 
         <h3>Special Values</h3>
 
         <div class="section">
-            A model can hold the special values <em>VALUE_UNKNOWN</em> (the value is not known, the user may provide
-            one) and <em>VALUE_LOADING</em> (the value is known, but not available yet). The views show them with a
-            checker or stripe pattern and do not show a value. Use <em>isUnknown()</em> and <em>isLoading()</em> to
-            check for them. Reading <em>value</em> returns <em>undefined</em> in that case.
+            Models of type ValueModel can hold two special values:
+            <ul>
+                <li>
+                    <b>VALUE_UNKNOWN</b> no value has been set and the view will render a checker pattern.
+                </li>
+                <li>
+                    <p>
+                        <b>VALUE_LOADING</b> toad.js does not offer a &lt;Suspense&gt; tag as this is considered
+                        to be function of the application layer. instead models can be set to VALUE_LOADING, which
+                        will cause the view to disable itself and render moving red/white diagonal stripes.
+                    </p>
+                    <p>
+                        once the values have been loaded, they can be copied into the values and get rendered
+                        an editable.
+                    </p>
+                    <p>
+                        If you want a behaviour similar to &lt;Suspense&gt;, you may use &lt;If&gt;.
+                    </p>
+                </li>
+            </ul>
         </div>
 
-        <h5>NumberModel</h5>
         <div class="section">
             <table>
                 <tr>
+                    <th class="heading" colspan={4}>NumberModel</th>
+                </tr>
+
+                <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;TextField&gt;</th>
@@ -148,17 +156,16 @@ export default () => (
                     <td><Display model={numberUnknown} /></td>
                     <td><Display model={numberLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-                <h5>Converter</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>Converter</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;TextField&gt;</th>
@@ -166,17 +173,16 @@ export default () => (
                     <td><TextField model={converterUnknown} /></td>
                     <td><TextField model={converterLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>IntegerModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>IntegerModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;TextField&gt;</th>
@@ -196,17 +202,16 @@ export default () => (
                     <td><Display model={integerUnknown} /></td>
                     <td><Display model={integerLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>TextModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>TextModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;TextField&gt;</th>
@@ -226,71 +231,16 @@ export default () => (
                     <td><Display model={textUnknown} /></td>
                     <td><Display model={textLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>EmailModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>BooleanModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
-                </tr>
-                <tr>
-                    <th>&lt;TextField&gt;</th>
-                    <td><TextField model={emailKnown} /></td>
-                    <td><TextField model={emailUnknown} /></td>
-                    <td><TextField model={emailLoading} /></td>
-                </tr>
-                <tr>
-                    <th>&lt;Display&gt;</th>
-                    <td><Display model={emailKnown} /></td>
-                    <td><Display model={emailUnknown} /></td>
-                    <td><Display model={emailLoading} /></td>
-                </tr>
-            </table>
-        </div>
-
-        <h5>HtmlModel</h5>
-        <div class="section">
-            <table>
-                <tr>
-                    <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
-                </tr>
-                <tr>
-                    <th>&lt;TextField&gt;</th>
-                    <td><TextField model={htmlKnown} /></td>
-                    <td><TextField model={htmlUnknown} /></td>
-                    <td><TextField model={htmlLoading} /></td>
-                </tr>
-                <tr>
-                    <th>&lt;TextArea&gt;</th>
-                    <td><div style={{ width: "200px" }}><TextArea model={htmlKnown} /></div></td>
-                    <td><div style={{ width: "200px" }}><TextArea model={htmlUnknown} /></div></td>
-                    <td><div style={{ width: "200px" }}><TextArea model={htmlLoading} /></div></td>
-                </tr>
-                <tr>
-                    <th>&lt;Display&gt;</th>
-                    <td><Display model={htmlKnown} /></td>
-                    <td><Display model={htmlUnknown} /></td>
-                    <td><Display model={htmlLoading} /></td>
-                </tr>
-            </table>
-        </div>
-
-        <h5>BooleanModel</h5>
-        <div class="section">
-            <table>
-                <tr>
-                    <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;Checkbox&gt;</th>
@@ -304,17 +254,14 @@ export default () => (
                     <td><Switch model={booleanUnknown} /></td>
                     <td><Switch model={booleanLoading} /></td>
                 </tr>
-            </table>
-        </div>
-
-        <h5>RGBAModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>RGBAModel</th>
+                </tr>
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;ColorSelector&gt;</th>
@@ -322,17 +269,16 @@ export default () => (
                     <td><ColorSelector model={colorUnknown} /></td>
                     <td><ColorSelector model={colorLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>OptionModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>OptionModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;RadioButton&gt;</th>
@@ -364,17 +310,16 @@ export default () => (
                     <td><ComboBox model={optionUnknown} text={optionTextUnknown} /></td>
                     <td><ComboBox model={optionLoading} text={optionTextLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>EnumModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>EnumModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;RadioButton&gt;</th>
@@ -406,17 +351,16 @@ export default () => (
                     <td><ComboBox model={enumUnknown} text={comboTextUnknown} /></td>
                     <td><ComboBox model={enumLoading} text={comboTextLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>ZonedDateTimeModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>ZonedDateTimeModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;DatePicker&gt;</th>
@@ -430,17 +374,16 @@ export default () => (
                     <td><TimePicker model={zonedUnknown} /></td>
                     <td><TimePicker model={zonedLoading} /></td>
                 </tr>
-            </table>
-        </div>
 
-        <h5>PlainDateModel</h5>
-        <div class="section">
-            <table>
+                <tr>
+                    <th class="heading" colspan={4}>PlainDateModel</th>
+                </tr>
+
                 <tr>
                     <th></th>
-                    <th>value is known</th>
-                    <th>value is unknown</th>
-                    <th>value is loading</th>
+                    <th>known value</th>
+                    <th>VALUE_UNKNOWN</th>
+                    <th>VALUE_LOADING</th>
                 </tr>
                 <tr>
                     <th>&lt;DatePicker&gt;</th>
@@ -453,3 +396,4 @@ export default () => (
         {code}
     </>
 )
+

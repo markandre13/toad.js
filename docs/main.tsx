@@ -47,7 +47,7 @@ window.onload = () => {
             <Tab value={TAB.SPECIAL} label="Special" content={() => import("./11_special")} />
             <Tab value={TAB.TAB} label="Tab" content={() => import("./12_tab")} />
             <Tab value={TAB.MENU} label="Menu" content={() => import("./13_menu")} />
-            <Tab value={TAB.DESIGN} label="Design" content={() => import("./14_design")} />
+            {/* <Tab value={TAB.DESIGN} label="Design" content={() => import("./14_design")} /> */}
         </Tabs>
     </>)
 }

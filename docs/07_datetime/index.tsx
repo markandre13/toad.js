@@ -4,7 +4,15 @@ import { DatePicker } from "@toad/viewkit/DatePicker"
 import { TimePicker } from "@toad/viewkit/TimePicker"
 import { code } from "./index.source"
 
+//
+// APPLICATION LAYER
+//
+
 const datetime = new ZonedDateTimeModel()
+
+//
+// VIEW LAYER
+//
 
 export default () => (
     <>

@@ -1,9 +1,9 @@
 import { EnumModel } from "@toad/appkit/EnumModel"
 import { TextModel } from "@toad/appkit/TextModel"
-import { Select } from "@toad/viewkit/Select"
-import { ComboBox } from "@toad/viewkit/ComboBox"
 import { Button, ButtonVariant } from "@toad/viewkit/Button"
+import { ComboBox } from "@toad/viewkit/ComboBox"
 import { Search } from "@toad/viewkit/Search"
+import { Select } from "@toad/viewkit/Select"
 import { TextField } from "@toad/viewkit/TextField"
 
 const text = new TextModel("hello world.")

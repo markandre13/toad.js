@@ -1,11 +1,10 @@
-
-import { TextModel } from "@toad/appkit/TextModel"
-import { code } from "./index.source"
-import { Button, ButtonVariant } from "@toad/viewkit/Button"
 import { Action } from "@toad/appkit/Action"
+import { TextModel } from "@toad/appkit/TextModel"
+import { Button, ButtonVariant } from "@toad/viewkit/Button"
+import { code } from "./index.source"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 function dummy() { }
@@ -23,7 +22,7 @@ const hitMeMore = new Action(() => {
 }, { enabled: false })
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (

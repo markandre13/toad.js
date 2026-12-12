@@ -1,25 +1,20 @@
-
-
 import { BooleanModel } from "@toad/appkit/BooleanModel"
-import { code } from "./index.source"
 import { Checkbox } from "@toad/viewkit/Checkbox"
-import { Switch } from "@toad/viewkit/Switch"
 import { If } from "@toad/viewkit/If"
+import { Switch } from "@toad/viewkit/Switch"
+import { code } from "./index.source"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 const off = new BooleanModel(false)
 const on = new BooleanModel(true)
-// FIXME: disable via options
-const offDisabled = new BooleanModel(false)
-offDisabled.enabled = false
-const onDisabled = new BooleanModel(true)
-onDisabled.enabled = false
+const offDisabled = new BooleanModel(false, { enabled: false })
+const onDisabled = new BooleanModel(true, { enabled: false })
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (

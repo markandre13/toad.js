@@ -1,14 +1,13 @@
-
 import { EnumModel } from "@toad/appkit/EnumModel"
-import { code } from "./index.source"
-import { ComboBox } from "@toad/viewkit/ComboBox"
 import { TextModel } from "@toad/appkit/TextModel"
+import { ComboBox } from "@toad/viewkit/ComboBox"
 import { RadioButton } from "@toad/viewkit/RadioButton"
-import { Select } from "@toad/viewkit/Select"
 import { Search } from "@toad/viewkit/Search"
+import { Select } from "@toad/viewkit/Select"
+import { code } from "./index.source"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 enum Color {
@@ -22,14 +21,16 @@ enum Color {
 
 const flavourEnabled = new EnumModel<Color>(Color.GRAPE, Color)
 
-const flavourDisabled = new EnumModel<Color>(Color.TANGERINE, Color)
-flavourDisabled.enabled = false
+const flavourDisabled = new EnumModel<Color>(Color.TANGERINE, Color, { enabled: false })
 
 const customFlavour = new TextModel("")
-const customFlavourDisabled = new TextModel("")
+const customFlavourDisabled = new TextModel("", { enabled: false })
+
+const search = new TextModel()
+const searchDisabled = new TextModel("", {enabled: false})
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (
@@ -52,7 +53,6 @@ export default () => (
                     <td></td>
                     <th colspan={3}>enabled</th>
                     <th colspan={3}>disabled</th>
-                    <th>when to use</th>
                 </tr>
                 <tr>
                     <th rowspan={2}>RadioButton</th>
@@ -74,7 +74,6 @@ export default () => (
                     <td>
                         <RadioButton model={flavourDisabled} value={Color.TANGERINE} />
                     </td>
-                    <td rowspan={2}>enough space to display all options</td>
                 </tr>
                 <tr>
                     <td>
@@ -104,7 +103,6 @@ export default () => (
                     <td colspan={3}>
                         <Select model={flavourDisabled} />
                     </td>
-                    <td>limited screen space, move through options with scroll wheel</td>
                 </tr>
                 <tr>
                     <th>ComboBox</th>
@@ -114,20 +112,15 @@ export default () => (
                     <td colspan={3}>
                         <ComboBox model={flavourDisabled} text={customFlavourDisabled} />
                     </td>
-                    <td>combination of select and text</td>
                 </tr>
                 <tr>
                     <th>Search</th>
                     <td colspan={3}>
-                        <Search />
+                        <Search model={search}/>
                     </td>
-                    <td colspan={3}></td>
-                    <td>(not yet, not fully implemented)</td>
-                </tr>
-                <tr>
-                    <th>SearchWithin</th>
-                    <td colspan={6}></td>
-                    <td>(not yet, not implemented)</td>
+                    <td colspan={3}>
+                        <Search model={searchDisabled}/>
+                    </td>
                 </tr>
             </table>
         </div>

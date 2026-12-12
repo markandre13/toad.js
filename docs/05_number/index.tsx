@@ -1,18 +1,18 @@
+import { BigNumberModel } from "@toad/appkit/BigNumberModel"
 import { IntegerModel } from "@toad/appkit/IntegerModel"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { RGBAModel } from "@toad/appkit/RGBAModel"
+import { SMPTEConverter } from "@toad/appkit/smpte"
 import { ColorSelector } from "@toad/viewkit/ColorSelector"
+import { Form } from "@toad/viewkit/Form"
+import { FormSlider } from "@toad/viewkit/FormSlider"
+import { FormText } from "@toad/viewkit/FormText"
 import { Slider } from "@toad/viewkit/Slider"
 import { TextField } from "@toad/viewkit/TextField"
 import { code } from "./index.source"
-import { Form, FormHelp, FormLabel } from "@toad/viewkit/Form"
-import { FormText } from "@toad/viewkit/FormText"
-import { BigNumberModel } from "@toad/appkit/BigNumberModel"
-import { SMPTEConverter } from "@toad/appkit/smpte"
-import { FormSlider } from "@toad/viewkit/FormSlider"
 
 //
-// Application Layer
+// APPLICATION LAYER
 //
 
 let floatModel = new NumberModel(42, { min: 0, max: 99, step: 1 })
@@ -36,7 +36,7 @@ const fps = new IntegerModel(24, { min: 1, step: 1, label: "fps" })
 const smpte = new SMPTEConverter(frame, fps, { label: "SMPTE" })
 
 //
-// View Layer
+// VIEW LAYER
 //
 
 export default () => (
