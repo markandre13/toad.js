@@ -145,6 +145,7 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
 
         if (this.activeLabel !== undefined && this.activePanel !== undefined) {
             this.activeLabel.classList.remove("active")
+            this.activePanel.saveScroll(this.content)
             this.activePanel.style.display = "none"
             this.activePanel.close()
             if (this.activePanel.visibilityChange) {
@@ -163,6 +164,7 @@ export class Tabs<V = void> extends ModelView<OptionModelBase<V>> {
         } else {
             this.activePanel.style.display = ""
         }
+        this.activePanel.restoreScroll(this.content)
 
         if (this.activePanel.visibilityChange) {
             this.activePanel.visibilityChange("visible")
@@ -252,6 +254,17 @@ export class Tab<V> extends View {
         }
     }
     close() { }
+
+    private scrollState?: { top: number, left: number }
+
+    saveScroll(scrollable: HTMLElement) {
+        this.scrollState = { top: scrollable.scrollTop, left: scrollable.scrollLeft }
+    }
+
+    restoreScroll(scrollable: HTMLElement) {
+        scrollable.scrollTop = this.scrollState?.top ?? 0
+        scrollable.scrollLeft = this.scrollState?.left ?? 0
+    }
 }
 View.define("tx-tab", Tab)
 

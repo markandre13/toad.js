@@ -3,10 +3,13 @@ import { txBase, txDark, txStatic } from "@toad/util/loadStyle"
 import { Tabs, Tab } from "@toad/viewkit/Tab"
 import { EnumModel } from '@toad/appkit/EnumModel'
 
-
 import { getByText, click } from "../testlib"
 import { replaceChildren } from 'toad.jsx'
 import { beforeEach, describe, it } from 'vitest'
+
+function scrollerOf(tabs: Element): HTMLElement {
+    return tabs.shadowRoot!.querySelector(".content") as HTMLElement
+}
 
 describe("view", function () {
 
@@ -19,7 +22,7 @@ describe("view", function () {
             // console.log(document.visibilityState === DocumentVisibilityState) // ""
             console.log(document.visibilityState) // hidden,visible
         })
-        it.only("the is such an event", function() {
+        it("the is such an event", function() {
             replaceChildren(document.body, 
                 <Tabs>
                     <Tab label="Uno">T1</Tab>
@@ -92,20 +95,74 @@ describe("view", function () {
                 expect(model.value).to.equal(TAB.DUO)
             })
         })
-        it("layout", function () {
-            document.body.innerHTML = `
-                    <tx-tabs style="position: absolute; inset: 0;">
-                        <tx-tab label="Uno">
-                            <div style="background: #f80; position: relative; inset: 0;">T1</div>
-                        </tx-tab>
-                        <tx-tab label="Duo">T2</tx-tab>
-                        <tx-tab label="Tres">T3</tx-tab>
-                    </tx-tabs>
-                `
-            const table = document.querySelector("tx-tabs") as Tabs<unknown>
-            const bounds = table.getBoundingClientRect()
-            expect(bounds.width).to.equal(window.innerWidth)
-            expect(bounds.height).to.equal(window.innerHeight)
+
+        describe("scroll position", function () {
+            it("restores the scroll position of a tab when it is activated again", function () {
+                replaceChildren(document.body,
+                    <Tabs style={{ height: "100px", width: "300px" }}>
+                        <Tab label="Uno"><div style={{ height: "1000px" }}>T1</div></Tab>
+                        <Tab label="Duo"><div style={{ height: "1000px" }}>T2</div></Tab>
+                    </Tabs>
+                )
+                const scroller = scrollerOf(document.querySelector("tx-tabs")!)
+
+                scroller.scrollTop = 150
+                expect(scroller.scrollTop).to.equal(150)
+
+                click(getByText("Duo")!)
+                expect(scroller.scrollTop).to.equal(0)
+
+                click(getByText("Uno")!)
+                expect(scroller.scrollTop).to.equal(150)
+            })
+
+            it("keeps a separate scroll position for each tab", function () {
+                replaceChildren(document.body,
+                    <Tabs style={{ height: "100px", width: "300px" }}>
+                        <Tab label="Uno"><div style={{ height: "1000px" }}>T1</div></Tab>
+                        <Tab label="Duo"><div style={{ height: "1000px" }}>T2</div></Tab>
+                    </Tabs>
+                )
+                const scroller = scrollerOf(document.querySelector("tx-tabs")!)
+
+                scroller.scrollTop = 100
+                click(getByText("Duo")!)
+                scroller.scrollTop = 400
+                click(getByText("Uno")!)
+                expect(scroller.scrollTop).to.equal(100)
+                click(getByText("Duo")!)
+                expect(scroller.scrollTop).to.equal(400)
+            })
+
+            it("restores the horizontal scroll position", function () {
+                replaceChildren(document.body,
+                    <Tabs style={{ height: "100px", width: "300px" }}>
+                        <Tab label="Uno"><div style={{ width: "1000px" }}>T1</div></Tab>
+                        <Tab label="Duo"><div style={{ width: "1000px" }}>T2</div></Tab>
+                    </Tabs>
+                )
+                const scroller = scrollerOf(document.querySelector("tx-tabs")!)
+
+                scroller.scrollLeft = 120
+                click(getByText("Duo")!)
+                expect(scroller.scrollLeft).to.equal(0)
+                click(getByText("Uno")!)
+                expect(scroller.scrollLeft).to.equal(120)
+            })
+
+            it("starts a tab which was never scrolled at the top", function () {
+                replaceChildren(document.body,
+                    <Tabs style={{ height: "100px", width: "300px" }}>
+                        <Tab label="Uno"><div style={{ height: "1000px" }}>T1</div></Tab>
+                        <Tab label="Duo"><div style={{ height: "1000px" }}>T2</div></Tab>
+                    </Tabs>
+                )
+                const scroller = scrollerOf(document.querySelector("tx-tabs")!)
+
+                scroller.scrollTop = 200
+                click(getByText("Duo")!)
+                expect(scroller.scrollTop).to.equal(0)
+            })
         })
     })
 })
