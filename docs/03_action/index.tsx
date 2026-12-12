@@ -27,8 +27,6 @@ const hitMeMore = new Action(() => {
 
 export default () => (
     <>
-        <h3>Action</h3>
-
         <div class="section">
             <p>
                 Actions are models without <em>values</em> (aside from properties like <em>enabled</em>,<em>label</em>,

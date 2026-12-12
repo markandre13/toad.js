@@ -35,8 +35,6 @@ const searchDisabled = new TextModel("", {enabled: false})
 
 export default () => (
     <>
-        <h3>Option</h3>
-
         <div class="section">A list of values out of which one (and only one) can be selected.</div>
 
         <h5>&lt;RadioButton&gt;, &lt;Select&gt; &amp; &lt;ComboBox&gt;</h5>

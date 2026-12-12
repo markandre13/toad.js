@@ -8,7 +8,7 @@ toad.js is a lightweight, cross-platform, mvc toolkit for applications
 
 ![apps written with toad.js](docs/static/toad-2026-12-04.png)
 
-* **mvc** means[^1] toad.js provides ready-to-use collections of
+* **mvc** means<sup>1)</sup> toad.js provides ready-to-use collections of
   * [models](https://github.com/markandre13/toad.js/tree/master/src/appkit">models) to define your application's behaviour and
   * [view](https://github.com/markandre13/toad.js/tree/master/src/viewkit) components to let your users interact with the models.
   * no *controllers*. those were a technical detail of the Smalltalk system.
@@ -18,28 +18,19 @@ toad.js is a lightweight, cross-platform, mvc toolkit for applications
 * **lightweight** means toad.js has almost no external dependencies
   and offers fine-grained reactivity based on typescript's native JSX support
 
-### History
+signals in toad.js do not have values as in the [tc39 signal proposal](https://github.com/tc39/proposal-signals).
+toad.js' signals just emit messages to their attached observers. but those messages may carry additional information,
+e.g. which rows were added/removed in a table model so that the table view can render an appropiate animation.
 
-tl;dr: i know what i'm doing
-
-my first experience prgramming with ui frameworks were in the late 80s/early 90ties
-with dbase iv, digital research gem, borland owl and microsoft mfc.
-
-in 1995 i had a job writing a user interface with osf/motif and noticed that
-ugly ui frameworks result in ugly uis.
-
-so i began writing toad in c++ for ms windows, considered javascript for a moment
-in 1996, switched to x11, did a version on top of the x11 successor fresco, wrote
-my diploma thesis on gui framework architectures, wrote a user interface management
-system for an embedded firewall, continued toad on macos and then moved to
-typescript. later i did some experiments on top of react and solid, finally got my hands
-dirty on smalltalk and this is were we are now.
+a toad.js model then combines signal and value, and various other information
+for the view like a label, description, enabled/disabled status, etc.
 
 enjoy.
 
-### Further Reading
+<hr/>
 
-[^1] no, really. that's mvc and toad.js implements it:
+<sup>1)</sup> not convinced? it's all laid out here:
+
 * Reenskaug, Trygve *[MVC, XEROX PARC 1978-79](https://wayback.archive-it.org/10370/20180425071111/http://folk.uio.no/trygver/themes/mvc/mvc-index.html)*
 * Evans, E. (2004) *“Layered Architecture“* in <i>Domain Driven Design</i>. Boston, US: Edison Wesley, pp. 68–71. 
 * Fowler, M. (2004) *[Presentation Model](https://martinfowler.com/eaaDev/PresentationModel.html)*

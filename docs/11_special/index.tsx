@@ -101,8 +101,6 @@ export default () => (
             th.heading { background-color: var(--tx-gray-100); font-size: 1.4em; text-align: left; padding-top: 8px;}
         `}</style>
 
-        <h3>Special Values</h3>
-
         <div class="section">
             Models of type ValueModel can hold two special values:
             <ul>
@@ -146,9 +144,9 @@ export default () => (
                 </tr>
                 <tr>
                     <th>&lt;Slider&gt;</th>
-                    <td><div style={{ width: "200px" }}><Slider model={numberKnown} /></div></td>
-                    <td><div style={{ width: "200px" }}><Slider model={numberUnknown} /></div></td>
-                    <td><div style={{ width: "200px" }}><Slider model={numberLoading} /></div></td>
+                    <td><Slider model={numberKnown} /></td>
+                    <td><Slider model={numberUnknown} /></td>
+                    <td><Slider model={numberLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;Display&gt;</th>
@@ -192,9 +190,9 @@ export default () => (
                 </tr>
                 <tr>
                     <th>&lt;Slider&gt;</th>
-                    <td><div style={{ width: "200px" }}><Slider model={integerKnown} /></div></td>
-                    <td><div style={{ width: "200px" }}><Slider model={integerUnknown} /></div></td>
-                    <td><div style={{ width: "200px" }}><Slider model={integerLoading} /></div></td>
+                    <td><Slider model={integerKnown} /></td>
+                    <td><Slider model={integerUnknown} /></td>
+                    <td><Slider model={integerLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;Display&gt;</th>
@@ -221,9 +219,9 @@ export default () => (
                 </tr>
                 <tr>
                     <th>&lt;TextArea&gt;</th>
-                    <td><div style={{ width: "200px" }}><TextArea model={textKnown} /></div></td>
-                    <td><div style={{ width: "200px" }}><TextArea model={textUnknown} /></div></td>
-                    <td><div style={{ width: "200px" }}><TextArea model={textLoading} /></div></td>
+                    <td><TextArea model={textKnown} /></td>
+                    <td><TextArea model={textUnknown} /></td>
+                    <td><TextArea model={textLoading} /></td>
                 </tr>
                 <tr>
                     <th>&lt;Display&gt;</th>

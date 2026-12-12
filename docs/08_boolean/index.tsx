@@ -19,8 +19,6 @@ const onDisabled = new BooleanModel(true, { enabled: false })
 
 export default () => (
     <>
-        <h3>Boolean</h3>
-
         <div class="section">
             A Boolean can either be <em>true</em> or <em>false</em>.
         </div>

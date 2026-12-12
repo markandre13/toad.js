@@ -34,7 +34,6 @@ const factorModel = new FactorModel(42, { label: "Factor", description: symbols(
 
 export default () => (
     <>
-        <h3>Unit</h3>
         <div class="section">
             <p>
                 Each unit model shows its value together with its symbol, e.g. <code>42 m</code>.<br />

@@ -16,8 +16,6 @@ const datetime = new ZonedDateTimeModel()
 
 export default () => (
     <>
-        <h3>Date and Time</h3>
-
         <h4>Calendar</h4>
         <div>
             <Calendar model={datetime} />

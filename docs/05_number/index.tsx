@@ -41,8 +41,6 @@ const smpte = new SMPTEConverter(frame, fps, { label: "SMPTE" })
 
 export default () => (
     <>
-        <h3>Number</h3>
-
         <div class="section">
             Note that number models also accept string values with expressions, e.g. <code>6 * 7</code>
             {" "}which are then evaluated.

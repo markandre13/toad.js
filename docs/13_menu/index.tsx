@@ -43,7 +43,6 @@ Manual = function Manual() {
 
 export default () => (
     <>
-        <h3>Menu</h3>
         <Menu
             layout={[{
                 name: "file", label: "File",

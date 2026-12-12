@@ -85,8 +85,6 @@ TreeAdapter.register(MyTreeAdapter, TreeNodeModel, MyNode)
 
 export default () => (
     <>
-        <h3>Table</h3>
-
         <div class="section">
             <p>While tables are a work in progress, the following should illustrate the intended versatility:</p>
         </div>
