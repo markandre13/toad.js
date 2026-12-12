@@ -1,4 +1,4 @@
-import{Ct as e,Q as t,St as n,Z as r,ht as i,nt as a,st as o,xt as s}from"./index-baWg-wES.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
+import{Ct as e,Q as t,St as n,Z as r,ht as i,nt as a,st as o,xt as s}from"./index-CwJCfXat.js";var c=document.createElement(`pre`);c.className=`language-tsx`,c.innerHTML=`
 <span class="token keyword">import</span> <span class="token punctuation">{</span> HtmlModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/HtmlModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextModel <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/appkit/TextModel"</span>
 <span class="token keyword">import</span> <span class="token punctuation">{</span> TextArea <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"@toad/viewkit/TextArea"</span>
