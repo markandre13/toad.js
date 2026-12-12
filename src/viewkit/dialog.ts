@@ -1,4 +1,4 @@
-import { Fragment, replaceChildren, scope } from "toad.jsx"
+import { type JSX, replaceChildren, scope } from "toad.jsx"
 
 const modalDialogStack: { dialog: HTMLDialogElement; dispose: () => void }[] = []
 
@@ -17,7 +17,7 @@ function firstTabbable(root: Element | ShadowRoot): HTMLElement | undefined {
     return undefined
 }
 
-export function openModalDialog(createContent: () => Element | Fragment) {
+export function openModalDialog(createContent: () => JSX.Element) {
     const dialog = document.createElement("dialog")
     dialog.tabIndex = -1 // for Safari, not Chrome
     dialog.addEventListener("close", (_event) => {
