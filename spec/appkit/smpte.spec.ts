@@ -1,5 +1,5 @@
 import { expect } from "chai"
-import { number2smpte, smpte2number, SMPTEConverter } from "@toad/appkit/smpte"
+import { number2smpte, smpte2number, SMPTEConverter } from "@toad/appkit/SMPTEConverter"
 import { NumberModel } from "@toad/appkit/NumberModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { describe, it } from "vitest"
