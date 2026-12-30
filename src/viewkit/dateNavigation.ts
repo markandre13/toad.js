@@ -1,4 +1,3 @@
-import { Temporal } from "temporal-polyfill"
 import { type PlainDateModel } from "../appkit/PlainDateModel"
 import { type ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 

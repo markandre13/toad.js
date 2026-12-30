@@ -2,7 +2,6 @@ import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { VALUE_LOADING, VALUE_UNKNOWN } from "@toad/appkit/ValueModel"
 import { getUrlHashValue, setUrlHashValue } from "@toad/util/urlHash"
 import { afterEach, describe, expect, it } from "vitest"
-import { Temporal } from "temporal-polyfill"
 
 let keySequence = 0
 

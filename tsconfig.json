@@ -1,14 +1,12 @@
 {
     "compilerOptions": {
-        "ignoreDeprecations": "6.0",
-        "target": "es2021",
+        "target": "es2025",
         "module": "es2020",
         "moduleResolution": "bundler",
         "noEmit": true,
         "declaration": false,
         "sourceMap": false,
         "traceResolution": false,
-        "esModuleInterop": true,
         "incremental": true,
         "outDir": "dist",
         "paths": {

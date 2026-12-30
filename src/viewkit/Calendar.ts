@@ -1,4 +1,3 @@
-import { Temporal } from "temporal-polyfill"
 import { PlainDateModel } from "../appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "../appkit/ZonedDateTimeModel"
 import { button, div, span, table, tbody, td, text, th, thead, tr } from "../util/lsx"

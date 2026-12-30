@@ -4,7 +4,6 @@ import { screenAngle, screenY, TimePicker } from "@toad/viewkit/TimePicker"
 import { expect } from "chai"
 import { afterEach, describe, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Temporal } from "temporal-polyfill"
 
 const WHEEL_STEP_DEGREES = 15
 

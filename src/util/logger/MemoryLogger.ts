@@ -1,4 +1,3 @@
-import type { Temporal } from "temporal-polyfill"
 import type { LogDestination } from "./LogDestination"
 import type { LogEntry } from "./LogEntry"
 import type { LogLevel } from "./LogLevel"

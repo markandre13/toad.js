@@ -24,7 +24,6 @@ import { RGBAModel } from "@toad/appkit/RGBAModel"
 import { BooleanModel } from "@toad/appkit/BooleanModel"
 import { PlainDateModel } from "@toad/appkit/PlainDateModel"
 import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
-import { Temporal } from "temporal-polyfill"
 import { beforeEach, describe, it } from "vitest"
 
 /**

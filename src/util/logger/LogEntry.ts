@@ -1,4 +1,3 @@
-import type { Temporal } from "temporal-polyfill"
 import type { LogLevel } from "./LogLevel"
 
 export interface LogEntry {

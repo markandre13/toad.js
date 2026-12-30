@@ -1,4 +1,3 @@
-import { Temporal } from "temporal-polyfill"
 import { ValueModel, isSpecialValue, type SpecialValue, type ValueModelOptions } from "./ValueModel"
 
 export type ZonedDateTimeModelOptions = ValueModelOptions<Temporal.ZonedDateTime>

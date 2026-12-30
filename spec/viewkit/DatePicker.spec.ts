@@ -4,7 +4,6 @@ import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { DatePicker } from "@toad/viewkit/DatePicker"
 import { expect } from "chai"
 import { afterEach, describe, it } from "vitest"
-import { Temporal } from "temporal-polyfill"
 
 function setup(value = "1969-07-20T20:17:40[America/New_York]") {
     const model = new ZonedDateTimeModel(Temporal.ZonedDateTime.from(value))

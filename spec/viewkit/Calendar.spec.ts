@@ -4,7 +4,6 @@ import { ZonedDateTimeModel } from "@toad/appkit/ZonedDateTimeModel"
 import { Calendar } from "@toad/viewkit/Calendar"
 import { expect } from "chai"
 import { afterEach, describe, it } from "vitest"
-import { Temporal } from "temporal-polyfill"
 
 function mount(model: PlainDateModel | ZonedDateTimeModel) {
     const calendar = new Calendar({ model })
